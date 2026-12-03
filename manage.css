@@ -49,3 +49,25 @@
 @media(max-width:620px){.collection-fields{padding:13px}.collection-fields-head{align-items:flex-start;flex-direction:column;gap:3px}}
 
 .collection-fields label[hidden], .collection-fields [hidden]{display:none!important}
+
+
+/* 多图编辑：完整比例缩略图、批量地址与封面选择 */
+#collectionImageEditor[hidden],#imageFields[hidden],#legacyImagePreview[hidden],.collection-image-editor [hidden],.preview [hidden]{display:none!important}
+.collection-image-editor{display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fafbfc;min-width:0}
+.collection-image-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.collection-image-summary span{font-size:12px;color:var(--sub)}
+.collection-image-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;align-items:start}
+.collection-image-row{display:grid;gap:10px;min-width:0;padding:12px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.collection-image-row.selected-cover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.collection-image-row-heading{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.collection-cover-flag{font-size:11px;color:#be1d44;background:#fff1f4;padding:3px 7px;border-radius:8px;white-space:nowrap}
+.collection-image-row input{width:100%;min-width:0}
+.collection-image-preview{display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr);place-items:center;height:clamp(230px,34vw,390px);overflow:hidden;background:#eef1f3;border-radius:9px;text-decoration:none;color:var(--sub)}
+.collection-image-preview img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain}
+.collection-image-hint{padding:12px;text-align:center;font-size:12px}
+.collection-image-actions{display:flex;flex-wrap:wrap;gap:5px}
+.collection-image-actions button{font-size:11px;padding:7px 8px}
+.collection-image-actions .remove-image{color:#b42340}
+.preview{height:clamp(280px,48vw,560px);grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.preview img,.preview video{display:block;width:100%;height:100%;min-height:0;min-width:0;max-width:100%;max-height:100%;object-fit:contain}
+@media(max-width:620px){.collection-image-editor{padding:12px}.collection-image-preview{height:clamp(240px,85vw,420px)}}
