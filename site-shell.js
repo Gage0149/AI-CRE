@@ -5,19 +5,19 @@
   const base = new URL('.', document.currentScript?.src || location.href);
   const siteFile = path => new URL(String(path).replace(/^\/+/, ''), base).href;
   const datasets = {
-    gallery: {path:'gallery/gallery.json', items:null, pending:null, error:null, filter:'全部', visible:[]},
-    works: {path:'gallery/works.json', items:null, pending:null, error:null, filter:'全部', visible:[]},
-    video: {path:'gallery/video-assets.json', items:null, pending:null, error:null, filter:'全部', visible:[]}
+    gallery: {path:'content/gallery.json', items:null, pending:null, error:null, filter:'全部', visible:[]},
+    portfolio: {path:'content/portfolio.json', items:null, pending:null, error:null, filter:'全部', visible:[]},
+    video: {path:'content/videos.json', items:null, pending:null, error:null, filter:'全部', visible:[]}
   };
   // 画廊、作品、视频的二级菜单统一来自独立文件；素材 subcategory / tags 不会自动创建菜单。
   // 分类 R18 与单条素材 R18 完全独立，素材未配置成人标记时默认公开。
-  const collectionFilters = {gallery:[],works:[],video:[]};
+  const collectionFilters = {gallery:[],portfolio:[],video:[]};
   let collectionFiltersPending;
   function loadCollectionFilters() {
-    if (!collectionFiltersPending) collectionFiltersPending = fetch(siteFile('gallery/collection-menus.json'), {cache:'no-cache'})
+    if (!collectionFiltersPending) collectionFiltersPending = fetch(siteFile('config/collection-menus.json'), {cache:'no-store'})
       .then(response => {if (!response.ok) throw Error('HTTP '+response.status);return response.json();})
       .then(config => {
-        for (const view of ['gallery','works','video']) {
+        for (const view of ['gallery','portfolio','video']) {
           const rows = config?.[view];
           collectionFilters[view] = Array.isArray(rows) ? rows.filter(row => row && typeof row.name === 'string' && row.name.trim()) : [];
         }
@@ -27,19 +27,29 @@
   // 画廊、作品共用顶部 R18 状态；未标记的素材默认公开。
   const isAdultItem = item => !!item && (item.adult === true || item.r18 === true || item.nsfw === true);
   const itemCategory = item => String(item?.subcategory || item?.category || '未分类').trim() || '未分类';
-  const normalizedPrompt = item => String(item?.prompt_zh || item?.prompt_en || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  const normalizedPrompt = item => String(item?.prompt_zh || '').trim().replace(/\s+/g,' ').toLowerCase() || String(item?.prompt_en || '').trim().replace(/\s+/g,' ').toLowerCase();
   function imageCollectionKey(item, fallbackIndex) {
+    if (item?.collection_mode === 'independent') return 'item:' + fallbackIndex;
     const manualId = String(item?.collection_id || '').trim();
     if (manualId) return 'id:' + manualId.toLocaleLowerCase();
     const prompt = normalizedPrompt(item);
-    return prompt ? 'prompt:' + prompt : 'item:' + String(item?.id || fallbackIndex);
+    return prompt ? 'prompt:' + prompt : 'item:' + fallbackIndex;
   }
   function groupImageCollections(items) {
     const groups = new Map();
     items.forEach((item, index) => {
       const key = imageCollectionKey(item, index);
       if (!groups.has(key)) groups.set(key, {key, items:[]});
-      groups.get(key).items.push(item);
+      const members = groups.get(key).items;
+      members.push(item);
+      const extra = Array.isArray(item.additional_images) ? item.additional_images : [];
+      const seen = new Set([String(item.image || item.thumbnail || '').trim()]);
+      for (const raw of extra) {
+        const url = typeof raw === 'string' ? raw.trim() : '';
+        if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
+        seen.add(url);
+        members.push({...item,image:url,thumbnail:url,collection_cover:false,additional_images:[]});
+      }
     });
     return [...groups.values()].map(group => {
       const cover = group.items.find(item => item.collection_cover === true) || group.items[0];
@@ -67,7 +77,7 @@
     const section = location.hash.slice(1).split('/')[0];
     if (!section || section === 'home') return 'home';
     if (section === 'gallery' || section === 'custom-gallery') return 'gallery';
-    if (section === 'works') return 'works';
+    if (['portfolio','works','work'].includes(section)) return 'portfolio';
     if (section === 'video') return 'video';
     return 'prompts';
   };
@@ -77,7 +87,7 @@
     if (!shell) return;
     const navs = {
       gallery: $('#galleryFilters'),
-      works: $('#worksFilters'),
+      portfolio: $('#portfolioFilters'),
       video: $('#videoFilters')
     };
     for (const [name, nav] of Object.entries(navs)) {
@@ -99,28 +109,28 @@
     });
     if (view === 'home') document.title = '绘影 · AI 摄影与视觉叙事';
     if (view === 'gallery') { document.title = '画廊 · 绘影'; load('gallery'); }
-    if (view === 'works') { document.title = '作品 · 绘影'; load('works'); }
+    if (view === 'portfolio') { document.title = '作品 · 绘影'; load('portfolio'); }
     if (view === 'video') { document.title = '视频 · 绘影'; load('video'); }
   }
   async function load(view) {
     const state = datasets[view];
     const filtersReady = loadCollectionFilters();
-    if (state.items !== null) { await filtersReady; render(view); return; }
+    if (state.items !== null && !state.error) { await filtersReady; if (viewForHash() === view) render(view); }
     if (!state.pending) {
-      state.pending = fetch(siteFile(state.path) + '?v=20261202-republish-1', {cache:'no-store'})
+      state.pending = fetch(siteFile(state.path), {cache:'no-store'})
         .then(response => {
           if (!response.ok) throw Error('HTTP ' + response.status);
           return response.json();
         })
         .then(data => {
-          state.items = Array.isArray(data) ? data : Array.isArray(data.items) ? data.items : [];
+          state.items = (Array.isArray(data) ? data : Array.isArray(data?.items) ? data.items : []).flat(Infinity).filter(item => item && typeof item === 'object' && !Array.isArray(item));
           state.error = null;
         })
         .catch(error => {
           state.items = [];
           state.error = '读取失败：' + error.message;
           console.warn(state.path, error);
-        });
+        }).finally(() => { state.pending = null; });
     }
     await Promise.all([state.pending, filtersReady]);
     if (document.body.dataset.view === view) render(view);
@@ -402,7 +412,7 @@
       empty.replaceChildren();
       if (state.error) {
         empty.append(element('strong', '', '视频内容读取失败'));
-        empty.append(element('p', '', state.error + '；请检查 gallery/video-assets.json'));
+        empty.append(element('p', '', state.error + '；请检查 content/videos.json'));
       } else if (items.length && adultHidden === items.length && !adultAllowed) {
         empty.append(element('strong', '', '当前视频均被 R18 开关隐藏'));
         empty.append(element('p', '', '如已年满 18 岁，可使用页面顶部 R18 开关查看。'));
@@ -414,7 +424,7 @@
         empty.append(element('p', '', '切换到“全部”继续浏览。'));
       } else {
         empty.append(element('strong', '', '视频栏目已经准备好了'));
-        empty.append(element('p', '', '添加视频数据后，就会在这里展示。数据文件：gallery/video-assets.json。每条内容可填写 title、video_url（MP4/WebM 直链）、thumbnail、description、prompt_zh 和 tags。'));
+        empty.append(element('p', '', '添加视频数据后，就会在这里展示。数据文件：content/videos.json。每条内容可填写 title、video_url（MP4/WebM 直链）、thumbnail、description、prompt_zh 和 tags。'));
       }
     }
   }
@@ -509,12 +519,12 @@
       } else if (items.length) {
         empty.append(element('strong', '', '这个分类暂时没有内容'));
         empty.append(element('p', '', '切换到“全部”继续浏览。'));
-      } else if (view === 'works') {
+      } else if (view === 'portfolio') {
         empty.append(element('strong', '', '作品集，等待第一幅创作。'));
-        empty.append(element('p', '', '编辑 GitHub 仓库里的 gallery/works.json，添加图片外链和作品介绍，这里便会显示瀑布流作品。'));
+        empty.append(element('p', '', '编辑 GitHub 仓库里的 content/portfolio.json，添加图片外链和作品介绍，这里便会显示瀑布流作品。'));
       } else {
         empty.append(element('strong', '', '画廊还没有图片'));
-        empty.append(element('p', '', '编辑 gallery/gallery.json 即可添加图片和提示词。'));
+        empty.append(element('p', '', '编辑 content/gallery.json 即可添加图片和提示词。'));
       }
     }
   }
@@ -664,7 +674,7 @@
   function openCard(collection) {
     if (!collection?.items?.length) return;
     selectedCollection = collection;
-    selectedCollectionIndex = 0;
+    selectedCollectionIndex = Math.max(0, collection.items.indexOf(collection.cover));
     const dialog = $('#collectionDialog');
     renderCollectionDialogThumbnails();
     renderCollectionDialogImage();
@@ -719,7 +729,7 @@
     if (columns !== state.columnCount) render(view);
   });
   function refreshAdult() {
-    if (selectedItem && isAdultItem(selectedItem) && !document.body.classList.contains('adult') && $('#collectionDialog').open) {
+    if (selectedCollection?.items.some(isAdultItem) && !document.body.classList.contains('adult') && $('#collectionDialog').open) {
       $('#collectionDialog').close();
     }
     const view = viewForHash();

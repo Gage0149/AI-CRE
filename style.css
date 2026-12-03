@@ -1268,7 +1268,7 @@ body:has(#tray:not([hidden])) #toast{bottom:auto;top:calc(var(--hdr,72px) + 8px)
 .hist-key b{color:var(--tx)}.hist-providers{font-size:12px}
 
 
-/* AIHUIHUA v2: 主页、提示词与独立瀑布流画廊（追加规则，不删除原图库样式） */
+/* AI-CRE v2: 主页、提示词与独立瀑布流画廊（追加规则，不删除原图库样式） */
 .top{gap:10px 20px;padding-top:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .site-main-nav{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .site-main-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 18px;color:var(--tx2);text-decoration:none;font-size:15px;font-weight:650;border-radius:999px;white-space:nowrap;transition:background .2s,color .2s}
@@ -1281,9 +1281,9 @@ body:has(#tray:not([hidden])) #toast{bottom:auto;top:calc(var(--hdr,72px) + 8px)
 .prompt-subnav-shell .tabs summary.nav-trigger{font-size:14px;padding:8px 18px}
 .prompt-subnav-shell .tabs .current>.nav-trigger{background:var(--tx);color:var(--bg)}
 .collection-subnav-shell{display:none;position:sticky;top:var(--hdr,72px);z-index:24;background:var(--bg);border-bottom:1px solid var(--line)}
-body[data-view="gallery"] #collectionSubnav,body[data-view="works"] #collectionSubnav,body[data-view="video"] #collectionSubnav{display:block}
+body[data-view="gallery"] #collectionSubnav,body[data-view="portfolio"] #collectionSubnav,body[data-view="video"] #collectionSubnav{display:block}
 .collection-subnav-shell .collection-filters{display:none;max-width:var(--w);min-height:0;align-items:center;gap:10px;flex-wrap:wrap;margin:0 auto;padding:8px 24px}
-body[data-view="gallery"] #galleryFilters,body[data-view="works"] #worksFilters,body[data-view="video"] #videoFilters{display:flex}
+body[data-view="gallery"] #galleryFilters,body[data-view="portfolio"] #portfolioFilters,body[data-view="video"] #videoFilters{display:flex}
 .collection-subnav-shell .collection-filters button{background:var(--sf);color:var(--tx2);border:1px solid var(--line);padding:8px 18px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
 .collection-subnav-shell .collection-filters button.active{background:var(--tx);border-color:var(--tx);color:var(--bg)}
 body:not([data-view="prompts"]) #promptSubnav{display:none!important}
@@ -1304,14 +1304,14 @@ body[data-view="gallery"] #empty,
 body[data-view="gallery"] #studio,
 body[data-view="gallery"] #histSec,
 body[data-view="gallery"] #workspaceDock,
-body[data-view="works"] .bar,
-body[data-view="works"] #filters,
-body[data-view="works"] #grid,
-body[data-view="works"] #sentinel,
-body[data-view="works"] #empty,
-body[data-view="works"] #studio,
-body[data-view="works"] #histSec,
-body[data-view="works"] #workspaceDock,
+body[data-view="portfolio"] .bar,
+body[data-view="portfolio"] #filters,
+body[data-view="portfolio"] #grid,
+body[data-view="portfolio"] #sentinel,
+body[data-view="portfolio"] #empty,
+body[data-view="portfolio"] #studio,
+body[data-view="portfolio"] #histSec,
+body[data-view="portfolio"] #workspaceDock,
 body[data-view="video"] .bar,
 body[data-view="video"] #filters,
 body[data-view="video"] #grid,
@@ -1320,10 +1320,10 @@ body[data-view="video"] #empty,
 body[data-view="video"] #studio,
 body[data-view="video"] #histSec,
 body[data-view="video"] #workspaceDock{display:none!important}
-#pageHome,#pageGallery,#pageWorks,#pageVideo{display:none}
+#pageHome,#pageGallery,#pagePortfolio,#pageVideo{display:none}
 body[data-view="home"] #pageHome{display:flex}
 body[data-view="gallery"] #pageGallery,
-body[data-view="works"] #pageWorks,
+body[data-view="portfolio"] #pagePortfolio,
 body[data-view="video"] #pageVideo{display:block}
 .page-home{position:relative;isolation:isolate;align-items:center;justify-content:center;min-height:calc(100dvh - var(--hdr,72px));overflow:hidden;background:radial-gradient(circle at 70% 10%,#8f8b9a 0,transparent 45%),linear-gradient(135deg,#1e2933,#39434b 42%,#161c29);color:#fff;text-align:center}
 .home-photo,.home-scrim{position:absolute;inset:0;width:100%;height:100%}
