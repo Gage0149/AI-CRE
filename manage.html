@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>内容与素材管理 · 绘影 AI-CRE</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="manage.css?v=8">
+  <link rel="stylesheet" href="manage.css?v=9">
 </head>
 <body>
   <header class="manage-top">
@@ -121,19 +121,23 @@
             <div id="collectionFields" class="collection-fields" hidden>
               <div class="collection-fields-head"><strong>专题分组</strong><span>只对画廊 / 作品生效</span></div>
               <label>专题归组方式<select id="itemCollectionMode"><option value="auto">自动识别相同提示词</option><option value="independent">独立展示（不与其他条目合并）</option><option value="manual">手动指定专题 ID</option></select></label>
-              <label class="checkbox-line"><input id="itemMultipleImages" type="checkbox">本条内容包含多张图片</label>
-              <label id="itemAdditionalImagesWrap" hidden>附加图片直链（每行一张，按顺序展示）<textarea id="itemAdditionalImages" rows="5" placeholder="https://img.example.com/02.png"></textarea></label>
               <div class="form-grid">
                 <label>专题 ID<input id="itemCollectionId" placeholder="例如：sweet-potato-set"></label>
                 <label>专题标题（选填）<input id="itemCollectionTitle" placeholder="例如：烤红薯，嘿嘿…"></label>
               </div>
               <label>专题简介（选填）<textarea id="itemCollectionDescription" rows="2" placeholder="简短介绍这一组图片"></textarea></label>
-              <label class="checkbox-line"><input id="itemCollectionCover" type="checkbox">将这张图片设为专题封面</label>
-              <p class="field-hint">默认自动归组；选择独立展示可禁止与其他条目合并。多图选项可一次添加同一内容的附加图片，展示图为第一张，附加图共用标题、提示词和分类。不同提示词可通过相同的手动专题 ID 合并。</p>
+              <p class="field-hint">默认自动归组；选择独立展示可禁止与其他条目合并。不同提示词可通过相同的手动专题 ID 合并。下方图片地址可直接添加多张图片并选择任意一张作为封面。</p>
             </div>
             <div class="image-editor-heading"><h4>图片地址</h4><span class="muted small">可分别修改缩略图、预览图、原图及多角度图片</span></div>
+            <section id="collectionImageEditor" class="collection-image-editor" hidden aria-label="作品图片管理">
+              <div class="collection-image-summary"><strong id="collectionImageCount">0 张图片</strong><span id="collectionCoverStatus" aria-live="polite">默认第一张为封面</span></div>
+              <label>批量添加图片直链<textarea id="collectionImageBatch" rows="3" placeholder="每行一个图片直链，可一次粘贴多张"></textarea></label>
+              <div class="row-actions"><button type="button" id="addBatchImages" class="primary">添加图片链接</button><button type="button" id="addImageRow" class="subtle">＋ 添加一张</button><button type="button" id="resetImageCover" class="subtle">恢复默认封面</button></div>
+              <div id="collectionImageRows" class="collection-image-rows"></div>
+              <p class="field-hint">支持单图与多图，无需切换开关。上移、下移可调整浏览顺序；点击「设为封面」可指定任意图片。未选择时默认专题内第一张。点击预览图可打开完整原图。图片须先上传到图床；本后台只保存直链。</p>
+            </section>
             <div id="imageFields" class="image-fields"></div>
-            <div class="preview"><img id="itemPreview" alt="图片或视频封面预览" hidden><video id="itemVideoPreview" controls playsinline preload="metadata" hidden></video><span id="previewHint">暂无可预览的图片或视频</span></div>
+            <div id="legacyImagePreview" class="preview"><img id="itemPreview" alt="图片或视频封面预览" hidden><video id="itemVideoPreview" controls playsinline preload="metadata" hidden></video><span id="previewHint">暂无可预览的图片或视频</span></div>
             <details class="raw-details"><summary>高级：直接编辑该条目的 JSON</summary><p class="muted small">点击「应用 JSON」会覆盖上方尚未保存的表单内容。适合修改原始素材的特殊字段。</p><textarea id="itemRaw" rows="12" spellcheck="false"></textarea><button type="button" class="subtle" id="applyRaw">校验并应用 JSON</button></details>
             <div class="editor-actions"><button type="submit" class="primary">保存当前条目</button><button type="button" class="subtle" id="copyCurrentItem">复制当前条目的 JSON</button><button type="button" class="subtle" id="copyCurrentSource">复制整个图库 JSON</button><span class="muted small">先保存，再复制；完整图库 JSON 可直接覆盖 GitHub 同名文件。</span></div>
           </form>
@@ -181,6 +185,6 @@
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="zip.js" defer></script>
-  <script src="manage.js?v=10" defer></script>
+  <script src="manage.js?v=11" defer></script>
 </body>
 </html>

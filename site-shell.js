@@ -42,16 +42,23 @@
     items.forEach((item, index) => {
       const key = imageCollectionKey(item, index);
       if (!groups.has(key)) groups.set(key, {key, items:[]});
-      const members = groups.get(key).items;
-      members.push(item);
-      const extra = Array.isArray(item.additional_images) ? item.additional_images : [];
-      const seen = new Set([String(item.image || item.thumbnail || '').trim()]);
-      for (const raw of extra) {
-        const url = typeof raw === 'string' ? raw.trim() : '';
-        if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
+      const members=groups.get(key).items;
+      const main=String(item.image||item.thumbnail||'').trim();
+      const extra=Array.isArray(item.additional_images)?item.additional_images:[];
+      const rawIndex=Number.isInteger(item.collection_cover_index)?item.collection_cover_index:0;
+      const selected=rawIndex===0?main:typeof extra[rawIndex-1]==='string'?extra[rawIndex-1].trim():'';
+      const seen=new Set();
+      const candidates=[main,...extra];
+      const validExtra=url=>/^https?:\/\//i.test(url);
+      const chosen=item.collection_cover===true&&selected&&(selected===main||validExtra(selected))?selected:main;
+      candidates.forEach((raw,position)=>{
+        const url=typeof raw==='string'?raw.trim():'';
+        if(!url||seen.has(url)||(position>0&&!validExtra(url)))return;
         seen.add(url);
-        members.push({...item,image:url,thumbnail:url,collection_cover:false,additional_images:[]});
-      }
+        const cover=item.collection_cover===true&&url===chosen;
+        members.push(position===0?{...item,collection_cover:cover}:{...item,image:url,thumbnail:url,collection_cover:cover,additional_images:[]});
+      });
+      if(!seen.size)members.push({...item,collection_cover:false});
     });
     return [...groups.values()].map(group => {
       const cover = group.items.find(item => item.collection_cover === true) || group.items[0];
