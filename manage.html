@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>内容与素材管理 · 绘影 AI-CRE</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="manage.css?v=10">
+  <link rel="stylesheet" href="manage.css?v=11">
 </head>
 <body>
   <header class="manage-top">
@@ -24,6 +24,7 @@
       <button id="quickPortfolio" type="button" class="quick-action"><span class="quick-icon">＋</span><span><strong>新增作品图片</strong><small>展示自己的 AI 作品</small></span></button>
       <button id="quickVideo" type="button" class="quick-action"><span class="quick-icon">▶</span><span><strong>新增视频</strong><small>管理独立视频栏目</small></span></button>
       <button id="quickCategories" type="button" class="quick-action"><span class="quick-icon">☷</span><span><strong>二级菜单管理</strong><small>画廊、作品、视频独立增减</small></span></button>
+      <button id="quickEagle" type="button" class="quick-action"><span class="quick-icon">⇩</span><span><strong>Eagle 批量导入</strong><small>CSV 与图床直链</small></span></button>
       <button id="quickPublish" type="button" class="quick-action"><span class="quick-icon">↗</span><span><strong>复制 JSON 发布</strong><small>更新 GitHub 对应文件</small></span></button>
     </div>
     <p class="workflow-hint"><strong>推荐顺序：</strong>① 分别配置提示词菜单和页面二级菜单 → ② 编辑图片或视频（先保存条目）→ ③ 复制对应 JSON → ④ 粘贴到 GitHub 并提交</p>
@@ -33,6 +34,7 @@
       <button type="button" data-panel="content" aria-selected="false">03 图片、视频与提示词</button>
       <button type="button" data-panel="migration" aria-selected="false">04 图床迁移</button>
       <button type="button" data-panel="export" aria-selected="false">05 导出与部署</button>
+      <button type="button" data-panel="eagle" aria-selected="false">06 Eagle 批量导入</button>
     </nav>
 
     <section id="panel-categories" class="workspace" aria-labelledby="categoriesHeading">
@@ -182,6 +184,29 @@
         <div class="notice"><strong>安全提示：</strong>本管理页面不会调用 GitHub 写入接口，也不会收集、保存或上传 GitHub 密钥。R18 仅是页面显示过滤，并不是私密图片访问控制。</div>
       </article>
     </section>
+    <section id="panel-eagle" class="workspace" hidden aria-labelledby="eagleHeading">
+      <div class="section-head"><h2 id="eagleHeading">Eagle 批量导入</h2><p>读取 Eagle CSV，替换图床链接并审核后追加图片。无需安装插件，不直接上传本地文件。</p></div>
+      <div class="panel edit-form eagle-panel">
+        <div class="panel-title"><h3>1. 导入 CSV</h3><button type="button" id="eagleReset" class="subtle">清空导入预览</button></div>
+        <label>选择 Eagle CSV<input type="file" id="eagleFile" accept=".csv,text/csv"></label>
+        <p id="eagleFileStatus" class="field-hint" role="status">支持 UTF-8 BOM、引号内逗号和多行提示词。</p>
+        <div class="form-grid"><label>目标栏目<select id="eagleTarget"><option value="portfolio">作品</option><option value="gallery">画廊</option></select></label><label>批量二级分类<select id="eagleCategory"><option value="">不设置分类</option></select></label></div>
+        <div class="row-actions"><button id="eagleApplyCategory" type="button" class="subtle">应用分类到选中条目</button><button id="eagleAutoCategory" type="button" class="subtle">按标签/文件夹匹配分类</button><button id="eagleAdultAll" type="button" class="subtle">选中标记 R18</button><button id="eaglePublicAll" type="button" class="subtle">选中标记普通</button></div>
+        <div class="panel-title"><h3>2. 批量填入图床链接</h3></div>
+        <label>每行一个直链，或 Eagle ID + Tab + 直链<textarea id="eagleLinks" rows="5" placeholder="https://img.wyfing.top/01.png&#10;https://img.wyfing.top/02.jpg"></textarea></label>
+        <div class="row-actions"><button type="button" id="eagleApplyLinks" class="primary">匹配并填入链接</button><button type="button" id="eagleCopyIds" class="subtle">复制选中 ID 与名称顺序</button></div>
+        <p class="field-hint">纯链接按 CSV 中选中条目的原始顺序匹配，数量必须一致。顺序不确定时使用 ID + Tab + 直链。若已修改 CSV 的 URL 列为图床直链，无需再次粘贴。</p>
+      </div>
+      <div class="panel eagle-panel">
+        <div class="panel-title"><h3>3. 预览与审核</h3><span id="eagleSummary" class="muted small" role="status">尚未导入 CSV</span></div>
+        <div class="row-actions"><button id="eagleSelectAll" type="button" class="subtle">全部选中</button><button id="eagleSelectNone" type="button" class="subtle">取消全选</button><button id="eagleSelectReady" type="button" class="subtle">仅选有直链的记录</button></div>
+        <p class="field-hint">默认相同提示词自动归组，勾选独立展示则不合并。请核对图片、提示词、分类与 R18。</p>
+        <div id="eagleRows" class="eagle-rows"></div>
+        <div class="row-actions eagle-page"><button type="button" id="eaglePrev" class="subtle">上一页</button><span id="eaglePage" class="muted small"></span><button type="button" id="eagleNext" class="subtle">下一页</button></div>
+        <div class="row-actions"><button type="button" id="eagleImport" class="primary" disabled>审核完成，追加选中内容</button><button type="button" id="eagleGoExport" class="subtle">进入导出与部署</button></div>
+        <p id="eagleResult" class="field-hint" role="status"></p>
+      </div>
+    </section>
   </main>
   <aside class="manage-floating-actions" aria-label="管理快捷工具">
     <button id="clearSessionNew" class="manage-float-clear" type="button" disabled title="仅清除本次会话新增且未发布的图片、视频；不删除已有内容"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg><span>清除本次新增</span><small id="sessionNewCount" hidden>0</small></button>
@@ -189,6 +214,7 @@
   </aside>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="zip.js" defer></script>
-  <script src="manage.js?v=12" defer></script>
+  <script src="eagle-import.js?v=1" defer></script>
+  <script src="manage.js?v=13" defer></script>
 </body>
 </html>

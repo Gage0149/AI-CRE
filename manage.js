@@ -18,6 +18,7 @@
   const states = new Map();
   const sessionNewItems = new WeakSet();
   let clearingNew=false;
+  let eaglePanel=null;
   let config = {groups:[],categories:[]};
   let menuConfig = {gallery:[],portfolio:[],video:[]};
   let configDirty = false, menuConfigDirty = false;
@@ -882,6 +883,7 @@
     if(key==='export'){
       updateDirty();refreshCopyFileOptions(dirtyPaths()[0]||sourcePath);renderJsonPreview();
     }
+    if(key==='eagle')eaglePanel?.refresh();
     if(key==='migration')sourceForMigration().then(result=>result&&reportMigration(result.source));
   }
   async function quickNew(path){
@@ -982,6 +984,23 @@
       $('.collection-visibility-section').scrollIntoView({behavior:'smooth',block:'start'});
     };
     $('#quickPublish').onclick=()=>activatePanel('export');
+    $('#quickEagle').onclick=()=>activatePanel('eagle');
+    if(window.EagleCSV)eaglePanel=window.EagleCSV.mount({
+      categories:view=>filterRows(view).map(x=>String(x.name||'').trim()).filter(Boolean),
+      toast,copy:copyText,
+      export:view=>{activatePanel('export');refreshCopyFileOptions(menuPaths[view]);renderJsonPreview();},
+      commit:async(view,items)=>{
+        if(!['gallery','portfolio'].includes(view))throw Error('请选择画廊或作品');
+        if(formDirty){toast('请先保存或取消当前编辑条目，再批量导入');return null;}
+        const path=menuPaths[view],source=await loadSource(path);
+        const result=window.EagleCSV.plan(items,source.items,filterRows(view).map(x=>x.name));
+        if(result.errors.length||!result.added.length)return result;
+        if(!confirm('将向'+(view==='portfolio'?'作品':'画廊')+'追加 '+result.added.length+' 条记录，跳过 '+result.skipped.length+' 条重复记录，不覆盖已有数据。确定？'))return {...result,cancelled:true};
+        for(const item of result.added){sessionNewItems.add(item);source.items.push(item);}
+        markDirty(path);if(sourcePath===path){renderItems();setText('#sourceStatus',source.items.length+' 条内容 · '+path);}
+        refreshCopyFileOptions(path);await renderCollectionFilterList();toast('已追加 '+result.added.length+' 条 Eagle 图片，请导出并提交 GitHub');return result;
+      }
+    });else setText('#eagleFileStatus','导入模块未加载，请强制刷新后台。');
     $('#newGroup').onclick=()=>selectGroup(-1);$('#groupForm').onsubmit=saveGroup;
     $('#newCategory').onclick=()=>selectCategory(-1);$('#categoryForm').onsubmit=saveCategory;
     $('#collectionFilterView').onchange=()=>selectCollectionFilter('');
@@ -1013,7 +1032,7 @@
     $('#previewPrefix').onclick=()=>previewPrefix(false);$('#applyPrefix').onclick=()=>previewPrefix(true);
     $('#applyMapping').onclick=applyMapping;$('#exportAll').onclick=exportAll;$('#exportCurrent').onclick=exportCurrent;
     $('#copyFileSelect').onchange=renderJsonPreview;$('#copySelectedFile').onclick=copySelectedFile;
-    window.addEventListener('beforeunload',event=>{if(dirtyPaths().length||formDirty){event.preventDefault();event.returnValue='';}});
+    window.addEventListener('beforeunload',event=>{if(dirtyPaths().length||formDirty||eaglePanel?.hasPending()){event.preventDefault();event.returnValue='';}});
   }
   async function initialize(){
     bind();
