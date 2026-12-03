@@ -77,6 +77,7 @@ flowchart LR
 | 独立展示相同提示词的图片 | 03 → 专题归组方式 → 独立展示 | 对应内容 JSON |
 | 指定专题封面、标题 | 03 → 专题分组 | 对应内容 JSON |
 | 新增视频 | 03 → 视频 | content/videos.json |
+| 新增关键词或提示词短句 | 07 → Tag 图库 | content/tags.json |
 | 新增画廊/作品/视频二级菜单 | 02 → 选择页面 → 新建 | config/collection-menus.json |
 | 重命名二级菜单 | 02 → 选择原分类并改名 | 菜单配置及受影响的内容文件 |
 | 新增提示词一级菜单 | 01 → 新增一级菜单 | config/prompt-menus.json |
@@ -100,6 +101,7 @@ flowchart LR
 | [content/gallery.json](content/gallery.json) | 收藏的 AI 图片、参考作品及提示词 | 增删改画廊、专题与附加图片 |
 | [content/portfolio.json](content/portfolio.json) | 自己创作的 AI 作品 | 增删改作品及多图专题 |
 | [content/videos.json](content/videos.json) | 视频直链、封面、分类、介绍和提示词 | 增删改视频 |
+| [content/tags.json](content/tags.json) | 中英文关键词和短句词条 | 管理 Tag 图库 |
 | [gallery/inspiration.json](gallery/inspiration.json) | 自定义「场景灵感·示例」图库 | 管理该提示词图库的素材 |
 | [gallery/furniture.json](gallery/furniture.json) | 自定义「家具参考·示例」图库 | 管理该自定义图库；不同于根目录 furniture.json |
 
@@ -139,6 +141,8 @@ flowchart LR
 | [manage.html](manage.html) | 后台编辑器的表单、菜单、预览和发布界面 | 新增或调整后台输入项 |
 | [manage.css](manage.css) | 后台布局及样式 | 修改后台视觉 |
 | [manage.js](manage.js) | 后台加载、编辑、校验、专题、分类、导出和图床迁移逻辑 | 修改后台数据处理 |
+| [tag-library.js](tag-library.js) | Tag 图库前台渲染、筛选、收藏及组合 | 修改词条浏览功能 |
+| [tag-manager.js](tag-manager.js) | Tag 词条后台编辑、批量添加 | 修改词条管理功能 |
 | [eagle-import.js](eagle-import.js) | Eagle CSV 解析、链接匹配、审核与去重 | 修改批量导入规则 |
 | [theme.js](theme.js) | 深色、浅色和跟随系统主题设置 | 修改主题切换 |
 | [i18n.js](i18n.js) | 界面多语言文字及翻译映射 | 调整语言显示 |

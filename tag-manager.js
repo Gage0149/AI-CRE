@@ -1,6 +1,6 @@
 'use strict';
 (function(root){
- const trim=v=>String(v??'').trim(),path='content/tags.json';
+ const trim=v=>String(v??'').trim();
  const safe=v=>{if(!trim(v))return true;try{const u=new URL(v);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password;}catch{return false;}};
  const key=r=>[r.category,r.type,r.zh,r.en].map(v=>trim(v).toLowerCase().replace(/\s+/g,' ')).join('\u001f');
  function bulkRows(input,category,type,adult){
@@ -45,7 +45,7 @@
   $('tagDelete').onclick=()=>{if(!ready()||!id)return;if(!confirm('删除当前词条？提交 JSON 后线上才会删除。'))return;const i=source.items.findIndex(r=>r.id===id);if(i>=0){source.items.splice(i,1);api.changed();}fill();draw();};
   $('tagBulkAdd').onclick=()=>{if(!ready())return;const rows=bulkRows($('tagBulk').value,trim($('tagEditCategory').value)||'未分类',$('tagEditType').value,$('tagEditAdult').checked),seen=new Set(source.items.map(key));let n=0,skip=0;for(const r of rows){if(!r.zh&&!r.en)continue;if(seen.has(key(r))){skip++;continue;}seen.add(key(r));r.id=uid();source.items.push(r);n++;}if(n)api.changed();$('tagBulk').value='';draw();api.toast('已添加 '+n+' 条，跳过重复 '+skip+' 条');};
   $('tagPublish').onclick=()=>{if(dirty||trim($('tagBulk').value)){api.toast('请先保存词条或处理批量输入');return;}api.export();};
-  return {refresh,hasPending:()=>dirty||!!trim($('tagBulk').value),reset:()=>{source=null;fill();$('tagBulk').value='';$('tagManageSearch').value='';draw();}};
+  return {refresh,isBusy:()=>loading,hasPending:()=>dirty||!!trim($('tagBulk').value),reset:()=>{source=null;fill();$('tagBulk').value='';$('tagManageSearch').value='';draw();}};
  }
  root.TagManager={mount,bulkRows,key};
 })(typeof window!=='undefined'?window:globalThis);
