@@ -1,0 +1,744 @@
+'use strict';
+/* 自定义主页、提示词、画廊、作品、视频五大页面；相对路径适配 GitHub Pages。 */
+(() => {
+  const $ = selector => document.querySelector(selector);
+  const base = new URL('.', document.currentScript?.src || location.href);
+  const siteFile = path => new URL(String(path).replace(/^\/+/, ''), base).href;
+  const datasets = {
+    gallery: {path:'gallery/gallery.json', items:null, pending:null, error:null, filter:'全部', visible:[]},
+    works: {path:'gallery/works.json', items:null, pending:null, error:null, filter:'全部', visible:[]},
+    video: {path:'gallery/video-assets.json', items:null, pending:null, error:null, filter:'全部', visible:[]}
+  };
+  // 画廊、作品、视频的二级菜单统一来自独立文件；素材 subcategory / tags 不会自动创建菜单。
+  // 分类 R18 与单条素材 R18 完全独立，素材未配置成人标记时默认公开。
+  const collectionFilters = {gallery:[],works:[],video:[]};
+  let collectionFiltersPending;
+  function loadCollectionFilters() {
+    if (!collectionFiltersPending) collectionFiltersPending = fetch(siteFile('gallery/collection-menus.json'), {cache:'no-cache'})
+      .then(response => {if (!response.ok) throw Error('HTTP '+response.status);return response.json();})
+      .then(config => {
+        for (const view of ['gallery','works','video']) {
+          const rows = config?.[view];
+          collectionFilters[view] = Array.isArray(rows) ? rows.filter(row => row && typeof row.name === 'string' && row.name.trim()) : [];
+        }
+      }).catch(error => console.warn('画廊/作品/视频二级菜单配置读取失败，使用空菜单', error));
+    return collectionFiltersPending;
+  }
+  // 画廊、作品共用顶部 R18 状态；未标记的素材默认公开。
+  const isAdultItem = item => !!item && (item.adult === true || item.r18 === true || item.nsfw === true);
+  const itemCategory = item => String(item?.subcategory || item?.category || '未分类').trim() || '未分类';
+  const normalizedPrompt = item => String(item?.prompt_zh || item?.prompt_en || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+  function imageCollectionKey(item, fallbackIndex) {
+    const manualId = String(item?.collection_id || '').trim();
+    if (manualId) return 'id:' + manualId.toLocaleLowerCase();
+    const prompt = normalizedPrompt(item);
+    return prompt ? 'prompt:' + prompt : 'item:' + String(item?.id || fallbackIndex);
+  }
+  function groupImageCollections(items) {
+    const groups = new Map();
+    items.forEach((item, index) => {
+      const key = imageCollectionKey(item, index);
+      if (!groups.has(key)) groups.set(key, {key, items:[]});
+      groups.get(key).items.push(item);
+    });
+    return [...groups.values()].map(group => {
+      const cover = group.items.find(item => item.collection_cover === true) || group.items[0];
+      const titled = group.items.find(item => String(item.collection_title || '').trim());
+      const described = group.items.find(item => String(item.collection_description || '').trim());
+      return {
+        key:group.key,
+        items:group.items,
+        cover,
+        title:String(titled?.collection_title || cover?.collection_title || cover?.title || '未命名专题').trim(),
+        description:String(described?.collection_description || cover?.collection_description || cover?.description || '').trim()
+      };
+    });
+  }
+  let selectedItem = null;
+  let selectedCollection = null;
+  let selectedCollectionIndex = 0;
+  const safeURL = value => {
+    try {
+      const result = new URL(String(value || ''), base);
+      return /^https?:$/.test(result.protocol) ? result.href : '';
+    } catch { return ''; }
+  };
+  const viewForHash = () => {
+    const section = location.hash.slice(1).split('/')[0];
+    if (!section || section === 'home') return 'home';
+    if (section === 'gallery' || section === 'custom-gallery') return 'gallery';
+    if (section === 'works') return 'works';
+    if (section === 'video') return 'video';
+    return 'prompts';
+  };
+  // 每个内容页面只显示自己的分类导航；没有配置分类时不保留空导航行。
+  function syncCollectionSubnav(view) {
+    const shell = $('#collectionSubnav');
+    if (!shell) return;
+    const navs = {
+      gallery: $('#galleryFilters'),
+      works: $('#worksFilters'),
+      video: $('#videoFilters')
+    };
+    for (const [name, nav] of Object.entries(navs)) {
+      if (!nav) continue;
+      nav.hidden = name !== view || nav.dataset.hasCategories !== 'true';
+    }
+    const active = navs[view];
+    shell.hidden = !active || active.hidden;
+  }
+  function sync() {
+    const view = viewForHash();
+    document.body.dataset.view = view;
+    syncCollectionSubnav(view);
+    document.querySelectorAll('[data-view-link]').forEach(link => {
+      const active = link.dataset.viewLink === view;
+      link.classList.toggle('active', active);
+      if (active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    if (view === 'home') document.title = '绘影 · AI 摄影与视觉叙事';
+    if (view === 'gallery') { document.title = '画廊 · 绘影'; load('gallery'); }
+    if (view === 'works') { document.title = '作品 · 绘影'; load('works'); }
+    if (view === 'video') { document.title = '视频 · 绘影'; load('video'); }
+  }
+  async function load(view) {
+    const state = datasets[view];
+    const filtersReady = loadCollectionFilters();
+    if (state.items !== null) { await filtersReady; render(view); return; }
+    if (!state.pending) {
+      state.pending = fetch(siteFile(state.path) + '?v=20261202-republish-1', {cache:'no-store'})
+        .then(response => {
+          if (!response.ok) throw Error('HTTP ' + response.status);
+          return response.json();
+        })
+        .then(data => {
+          state.items = Array.isArray(data) ? data : Array.isArray(data.items) ? data.items : [];
+          state.error = null;
+        })
+        .catch(error => {
+          state.items = [];
+          state.error = '读取失败：' + error.message;
+          console.warn(state.path, error);
+        });
+    }
+    await Promise.all([state.pending, filtersReady]);
+    if (document.body.dataset.view === view) render(view);
+  }
+  function element(tag, className, content) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (content !== undefined) node.textContent = String(content);
+    return node;
+  }
+  const HORIZONTAL_CATEGORY_NAVS = '.collection-filters, .horizontal-category-nav, [data-horizontal-categories]';
+  let horizontalCategoryViewportId = 0;
+  let horizontalCategoryDrag = null;
+  let ignoreHorizontalCategoryClickUntil = 0;
+  const observedCategoryNavs = new WeakSet();
+  const observedCategoryViewports = new WeakSet();
+  const categoryNavResizeObserver = typeof ResizeObserver === 'function'
+    ? new ResizeObserver(entries => {
+        entries.forEach(entry => {
+          const nav = entry.target.matches?.(HORIZONTAL_CATEGORY_NAVS)
+            ? entry.target : entry.target.closest?.(HORIZONTAL_CATEGORY_NAVS);
+          if (nav) syncHorizontalCategoryNav(nav);
+        });
+      })
+    : null;
+
+  function syncHorizontalCategoryNav(nav) {
+    const viewport = nav.querySelector(':scope > .collection-filter-viewport');
+    if (!viewport) return;
+    const previous = nav.querySelector(':scope > .collection-filter-arrow[data-scroll="prev"]');
+    const next = nav.querySelector(':scope > .collection-filter-arrow[data-scroll="next"]');
+    const max = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+    const overflow = max > 2;
+    nav.classList.toggle('has-overflow', overflow);
+    if (previous) {
+      previous.hidden = !overflow;
+      previous.disabled = viewport.scrollLeft <= 2;
+    }
+    if (next) {
+      next.hidden = !overflow;
+      next.disabled = viewport.scrollLeft >= max - 2;
+    }
+  }
+
+  function enhanceHorizontalCategoryNav(nav, restoreScroll = 0) {
+    if (!(nav instanceof HTMLElement)) return;
+    let viewport = nav.querySelector(':scope > .collection-filter-viewport');
+    if (!viewport) {
+      const content = [...nav.childNodes].filter(node =>
+        node.nodeType !== Node.TEXT_NODE || node.textContent.trim()
+      );
+      if (!content.some(node => node.nodeType === Node.ELEMENT_NODE)) return;
+
+      const track = element('div', 'collection-filter-track');
+      content.forEach(node => track.append(node));
+      viewport = element('div', 'collection-filter-viewport');
+      viewport.id = nav.id
+        ? nav.id + '-scroll'
+        : 'horizontal-category-scroll-' + (++horizontalCategoryViewportId);
+      viewport.tabIndex = 0;
+      viewport.setAttribute('role', 'group');
+      viewport.setAttribute('aria-label', (nav.getAttribute('aria-label') || '分类') + '选项');
+      viewport.append(track);
+
+      const previous = element('button', 'collection-filter-arrow');
+      previous.type = 'button';
+      previous.dataset.scroll = 'prev';
+      previous.setAttribute('aria-label', '向左滚动分类');
+      previous.setAttribute('aria-controls', viewport.id);
+      previous.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+      const next = element('button', 'collection-filter-arrow');
+      next.type = 'button';
+      next.dataset.scroll = 'next';
+      next.setAttribute('aria-label', '向右滚动分类');
+      next.setAttribute('aria-controls', viewport.id);
+      next.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+      nav.replaceChildren(previous, viewport, next);
+      viewport.scrollLeft = restoreScroll;
+      viewport.addEventListener('scroll', () => syncHorizontalCategoryNav(nav), {passive:true});
+      viewport.addEventListener('wheel', event => {
+        if (!event.cancelable || event.ctrlKey || event.shiftKey || event.deltaX || !event.deltaY) return;
+        const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+          : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? viewport.clientWidth : 1;
+        const start = viewport.scrollLeft;
+        viewport.scrollLeft += event.deltaY * unit;
+        if (viewport.scrollLeft !== start) event.preventDefault();
+      }, {passive:false});
+    } else {
+      // 允许未来页面在已初始化的菜单上继续追加分类按钮，自动收进滚动轨道。
+      const track = viewport.querySelector(':scope > .collection-filter-track');
+      if (track) {
+        [...nav.children].filter(node =>
+          node !== viewport && !node.classList.contains('collection-filter-arrow')
+        ).forEach(node => track.append(node));
+      }
+    }
+
+    if (nav.dataset.horizontalNavEvents !== 'true') {
+      nav.addEventListener('click', event => {
+        const arrow = event.target.closest('.collection-filter-arrow');
+        if (!arrow) return;
+        const scroller = nav.querySelector(':scope > .collection-filter-viewport');
+        if (!scroller) return;
+        scroller.scrollBy({
+          left: (arrow.dataset.scroll === 'next' ? 1 : -1) * Math.max(180, scroller.clientWidth * .78),
+          behavior: 'smooth'
+        });
+      });
+      nav.dataset.horizontalNavEvents = 'true';
+    }
+    if (categoryNavResizeObserver) {
+      if (!observedCategoryNavs.has(nav)) {
+        categoryNavResizeObserver.observe(nav);
+        observedCategoryNavs.add(nav);
+      }
+      if (!observedCategoryViewports.has(viewport)) {
+        categoryNavResizeObserver.observe(viewport);
+        observedCategoryViewports.add(viewport);
+      }
+    }
+    syncHorizontalCategoryNav(nav);
+  }
+
+  function scanHorizontalCategoryNavs(root = document) {
+    const navs = [];
+    if (root instanceof Element && root.matches(HORIZONTAL_CATEGORY_NAVS)) navs.push(root);
+    if (root.querySelectorAll) navs.push(...root.querySelectorAll(HORIZONTAL_CATEGORY_NAVS));
+    navs.forEach(nav => enhanceHorizontalCategoryNav(nav));
+  }
+
+  function renderCollectionFilterNav(filters, categories, selected, onSelect) {
+    const oldViewport = filters.querySelector(':scope > .collection-filter-viewport');
+    const scrollLeft = oldViewport?.scrollLeft || 0;
+    filters.dataset.hasCategories = String(categories.length > 0);
+    filters.replaceChildren();
+    ['全部', ...categories].forEach(category => {
+      const chip = element('button', category === selected ? 'active' : '', category);
+      chip.type = 'button';
+      chip.setAttribute('aria-pressed', String(category === selected));
+      chip.onclick = () => onSelect(category);
+      filters.append(chip);
+    });
+    enhanceHorizontalCategoryNav(filters, scrollLeft);
+    syncCollectionSubnav(viewForHash());
+  }
+
+  // 通用增强：以后新增的页面只要使用 .collection-filters、
+  // .horizontal-category-nav 或 data-horizontal-categories，就自动获得相同交互。
+  const categoryNavObserver = new MutationObserver(records => {
+    records.forEach(record => {
+      const target = record.target.nodeType === Node.ELEMENT_NODE
+        ? record.target : record.target.parentElement;
+      const owner = target?.closest?.(HORIZONTAL_CATEGORY_NAVS);
+      if (owner) enhanceHorizontalCategoryNav(owner);
+      record.addedNodes.forEach(node => {
+        if (node.nodeType === Node.ELEMENT_NODE) scanHorizontalCategoryNavs(node);
+      });
+    });
+  });
+  categoryNavObserver.observe(document.documentElement, {childList:true, subtree:true});
+  scanHorizontalCategoryNavs();
+
+  document.addEventListener('pointerdown', event => {
+    const viewport = event.target.closest?.('.collection-filter-viewport');
+    if (!viewport || event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('.collection-filter-arrow')) return;
+    horizontalCategoryDrag = {viewport, startX:event.clientX, startScroll:viewport.scrollLeft, moved:false};
+    viewport.classList.add('dragging');
+  });
+  document.addEventListener('pointermove', event => {
+    if (!horizontalCategoryDrag) return;
+    const dx = event.clientX - horizontalCategoryDrag.startX;
+    if (Math.abs(dx) > 4) horizontalCategoryDrag.moved = true;
+    if (horizontalCategoryDrag.moved) {
+      horizontalCategoryDrag.viewport.scrollLeft = horizontalCategoryDrag.startScroll - dx;
+      event.preventDefault();
+    }
+  });
+  function finishHorizontalCategoryDrag() {
+    if (!horizontalCategoryDrag) return;
+    horizontalCategoryDrag.viewport.classList.remove('dragging');
+    if (horizontalCategoryDrag.moved) ignoreHorizontalCategoryClickUntil = performance.now() + 250;
+    horizontalCategoryDrag = null;
+  }
+  document.addEventListener('pointerup', finishHorizontalCategoryDrag);
+  document.addEventListener('pointercancel', finishHorizontalCategoryDrag);
+  document.addEventListener('click', event => {
+    if (performance.now() < ignoreHorizontalCategoryClickUntil && event.target.closest?.('.collection-filter-viewport')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+  window.addEventListener('resize', () => scanHorizontalCategoryNavs());
+  function renderVideoCollection() {
+    const state = datasets.video;
+    const grid = $('#videoMasonry');
+    const filters = $('#videoFilters');
+    const empty = $('#videoEmpty');
+    if (!state || !grid || !filters || !empty) return;
+
+    const items = state.items || [];
+    const adultAllowed = document.body.classList.contains('adult');
+    const available = adultAllowed ? items : items.filter(item => !isAdultItem(item));
+    const adultHidden = items.length - available.length;
+    const categoryRules = new Map();
+    for (const rule of collectionFilters.video) {
+      const name = String(rule?.name || '').trim();
+      if (name && !categoryRules.has(name)) categoryRules.set(name, rule.adult === true);
+    }
+    const categories = [...categoryRules].filter(([,adult]) => adultAllowed || !adult).map(([name]) => name);
+    if (state.filter !== '全部' && !categories.includes(state.filter)) state.filter = '全部';
+
+    renderCollectionFilterNav(filters, categories, state.filter, category => {
+      state.filter = category;
+      renderVideoCollection();
+    });
+
+    const query = ($('#q')?.value || '').trim().toLowerCase();
+    state.visible = available.filter(item => {
+      const tags = Array.isArray(item.tags) ? item.tags : [];
+      const terms = [item.title, itemCategory(item), item.description, item.prompt_zh, item.prompt_en, ...tags].join(' ').toLowerCase();
+      return (state.filter === '全部' || itemCategory(item) === state.filter) && (!query || terms.includes(query));
+    });
+
+    $('#videoCount').textContent = state.visible.length + ' 个视频' + (adultHidden ? ' · ' + adultHidden + ' 个 R18 已隐藏' : '');
+    grid.replaceChildren();
+
+    state.visible.forEach(item => {
+      const title = item.title || '未命名视频';
+      const card = element('article', 'masonry-card video-card');
+      const visual = element('div', 'masonry-visual video-visual');
+      const rawVideo = item.video_url || item.video || item.src || '';
+      const videoUrl = rawVideo ? safeURL(rawVideo) : '';
+      const rawPoster = item.thumbnail || item.cover || item.image || '';
+      const posterUrl = rawPoster ? safeURL(rawPoster) : '';
+
+      if (videoUrl) {
+        const player = document.createElement('video');
+        player.controls = true;
+        player.preload = 'metadata';
+        player.playsInline = true;
+        player.src = videoUrl;
+        player.setAttribute('aria-label', title);
+        if (posterUrl) player.poster = posterUrl;
+        const fallback = element('span', 'masonry-image-error', '视频无法播放，请检查视频直链是否可访问');
+        fallback.hidden = true;
+        player.onerror = () => { player.hidden = true; fallback.hidden = false; };
+        visual.append(player, fallback);
+      } else if (posterUrl) {
+        const image = element('img');
+        image.src = posterUrl;
+        image.alt = title;
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.referrerPolicy = 'no-referrer';
+        visual.append(image, element('span', 'video-missing-source', '尚未填写视频地址'));
+      } else {
+        visual.append(element('span', 'masonry-image-error', '请为这条视频填写 video_url 和封面地址'));
+      }
+
+      if (item.demo) visual.append(element('span', 'masonry-demo', '示例 · 可替换'));
+      const caption = element('span', 'masonry-caption');
+      caption.append(element('span', 'masonry-cat', itemCategory(item)));
+      caption.append(element('strong', '', title));
+      if (item.description) caption.append(element('span', 'masonry-description', item.description));
+      card.append(visual, caption);
+
+      const prompt = item.prompt_zh || item.prompt_en;
+      if (prompt) {
+        const details = element('details', 'video-prompt');
+        details.append(element('summary', '', '查看视频提示词'));
+        details.append(element('p', '', prompt));
+        card.append(details);
+      }
+      grid.append(card);
+    });
+
+    empty.hidden = state.visible.length > 0;
+    if (!state.visible.length) {
+      empty.replaceChildren();
+      if (state.error) {
+        empty.append(element('strong', '', '视频内容读取失败'));
+        empty.append(element('p', '', state.error + '；请检查 gallery/video-assets.json'));
+      } else if (items.length && adultHidden === items.length && !adultAllowed) {
+        empty.append(element('strong', '', '当前视频均被 R18 开关隐藏'));
+        empty.append(element('p', '', '如已年满 18 岁，可使用页面顶部 R18 开关查看。'));
+      } else if (items.length && query) {
+        empty.append(element('strong', '', '没有找到匹配的视频'));
+        empty.append(element('p', '', '试试其他搜索词，或清空顶部搜索框。'));
+      } else if (items.length) {
+        empty.append(element('strong', '', '这个分类暂时没有视频'));
+        empty.append(element('p', '', '切换到“全部”继续浏览。'));
+      } else {
+        empty.append(element('strong', '', '视频栏目已经准备好了'));
+        empty.append(element('p', '', '添加视频数据后，就会在这里展示。数据文件：gallery/video-assets.json。每条内容可填写 title、video_url（MP4/WebM 直链）、thumbnail、description、prompt_zh 和 tags。'));
+      }
+    }
+  }
+  function render(view) {
+    if (view === 'video') { renderVideoCollection(); return; }
+    const state = datasets[view];
+    const grid = $('#' + view + 'Masonry');
+    const filters = $('#' + view + 'Filters');
+    const empty = $('#' + view + 'Empty');
+    const items = state.items || [];
+    const adultAllowed = document.body.classList.contains('adult');
+    const available = adultAllowed ? items : items.filter(item => !isAdultItem(item));
+    const adultHidden = items.length - available.length;
+    const categoryRules = new Map();
+    for (const rule of collectionFilters[view]) {
+      const name = rule.name.trim();
+      if (!categoryRules.has(name)) categoryRules.set(name, rule.adult === true);
+    }
+    // 即使当前分类下没有可见图片，分类按钮仍受自己的配置控制；图片和标签无法修改按钮集合。
+    const categories = [...categoryRules].filter(([,adult]) => adultAllowed || !adult).map(([name]) => name);
+    if (state.filter !== '全部' && !categories.includes(state.filter)) state.filter = '全部';
+    renderCollectionFilterNav(filters, categories, state.filter, category => {
+      state.filter = category;
+      render(view);
+    });
+    const query = ($('#q')?.value || '').trim().toLowerCase();
+    const grouped = groupImageCollections(available);
+    state.visible = grouped.filter(collection => {
+      const terms = [
+        collection.title, collection.description,
+        ...collection.items.flatMap(item => [
+          item.title, itemCategory(item), item.description, item.prompt_zh, item.prompt_en,
+          ...(Array.isArray(item.tags) ? item.tags : [])
+        ])
+      ].join(' ').toLowerCase();
+      const categoryMatch = state.filter === '全部' || collection.items.some(item => itemCategory(item) === state.filter);
+      return categoryMatch && (!query || terms.includes(query));
+    });
+    const visibleImageCount = state.visible.reduce((sum, collection) => sum + collection.items.length, 0);
+    $('#' + view + 'Count').textContent = state.visible.length + ' 个专题 · ' + visibleImageCount + ' 张图片' + (adultHidden ? ' · ' + adultHidden + ' 张 R18 已隐藏' : '');
+    grid.replaceChildren();
+    const width = grid.getBoundingClientRect().width;
+    const columnCount = width >= 1020 ? 6 : width >= 830 ? 5 : width >= 620 ? 4 : width >= 420 ? 3 : 2;
+    state.columnCount = columnCount;
+    grid.style.setProperty('--masonry-columns', String(columnCount));
+    const columns = Array.from({length: columnCount}, () => element('div', 'masonry-column'));
+    grid.append(...columns);
+    state.visible.forEach((collection, index) => {
+      const cover = collection.cover;
+      const title = collection.title || '未命名专题';
+      const button = element('button', 'masonry-card collection-set-card');
+      button.type = 'button';
+      button.setAttribute('aria-label', '查看 ' + title + ' 专题，共 ' + collection.items.length + ' 张图片');
+      button.onclick = () => openCard(collection);
+      const visual = element('span', 'masonry-visual');
+      const url = safeURL(cover.image || cover.thumbnail);
+      const error = element('span', 'masonry-image-error', '图片暂时无法加载，点击查看专题');
+      error.hidden = !!url;
+      if (url) {
+        const image = document.createElement('img');
+        image.src = url;
+        image.alt = title;
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.referrerPolicy = 'no-referrer';
+        image.onerror = () => {image.hidden = true; error.hidden = false; visual.classList.add('image-failed');};
+        visual.append(image);
+      }
+      visual.append(error);
+      if (collection.items.length > 1) visual.append(element('span', 'masonry-set-count', collection.items.length + ' 张'));
+      if (cover.demo) visual.append(element('span', 'masonry-demo', '示例 · 可替换'));
+      const caption = element('span', 'masonry-caption');
+      caption.append(element('span', 'masonry-cat', itemCategory(cover)));
+      caption.append(element('strong', '', title));
+      const excerpt = collection.description || (collection.items.length > 1 ? collection.items.length + ' 张同组作品' : cover.description || '');
+      if (excerpt) caption.append(element('span', 'masonry-description', excerpt));
+      button.append(visual, caption);
+      columns[index % columnCount].append(button);
+    });
+    empty.hidden = state.visible.length > 0;
+    if (!state.visible.length) {
+      empty.replaceChildren();
+      if (state.error) {
+        empty.append(element('strong', '', '内容读取失败'));
+        empty.append(element('p', '', state.error + '；请检查 ' + state.path));
+      } else if (items.length && adultHidden === items.length && !adultAllowed) {
+        empty.append(element('strong', '', '当前图片已被 R18 开关隐藏'));
+        empty.append(element('p', '', '如已年满 18 岁，可使用页面顶部 R18 开关查看这部分素材。'));
+      } else if (items.length && query) {
+        empty.append(element('strong', '', '没有找到匹配的内容'));
+        empty.append(element('p', '', '试试其他搜索词，或清空顶部搜索框。'));
+      } else if (items.length) {
+        empty.append(element('strong', '', '这个分类暂时没有内容'));
+        empty.append(element('p', '', '切换到“全部”继续浏览。'));
+      } else if (view === 'works') {
+        empty.append(element('strong', '', '作品集，等待第一幅创作。'));
+        empty.append(element('p', '', '编辑 GitHub 仓库里的 gallery/works.json，添加图片外链和作品介绍，这里便会显示瀑布流作品。'));
+      } else {
+        empty.append(element('strong', '', '画廊还没有图片'));
+        empty.append(element('p', '', '编辑 gallery/gallery.json 即可添加图片和提示词。'));
+      }
+    }
+  }
+  const promptPanels = [
+    {wrap:$('#collectionDialogPromptWrap'), box:$('#collectionDialogPromptBox'), text:$('#collectionDialogPrompt'), toggle:$('#collectionDialogPromptToggle')},
+    {wrap:$('#collectionDialogEnWrap'), box:$('#collectionDialogEnBox'), text:$('#collectionDialogPromptEn'), toggle:$('#collectionDialogEnToggle')}
+  ];
+  function resetPromptPanel(panel, content) {
+    panel.wrap.hidden = !content;
+    panel.text.textContent = content || '';
+    panel.box.classList.remove('expanded', 'is-overflowing');
+    panel.box.scrollTop = 0;
+    panel.toggle.hidden = true;
+    panel.toggle.textContent = '展开全文';
+    panel.toggle.setAttribute('aria-expanded', 'false');
+  }
+  function updatePromptOverflow() {
+    for (const panel of promptPanels) {
+      if (panel.wrap.hidden || panel.box.classList.contains('expanded')) continue;
+      const overflowing = panel.box.scrollHeight > panel.box.clientHeight + 2;
+      panel.toggle.hidden = !overflowing;
+      panel.box.classList.toggle('is-overflowing', overflowing);
+    }
+  }
+  for (const panel of promptPanels) {
+    panel.toggle.onclick = () => {
+      const expanded = panel.box.classList.toggle('expanded');
+      panel.box.classList.toggle('is-overflowing', !expanded);
+      if (!expanded) panel.box.scrollTop = 0;
+      panel.toggle.textContent = expanded ? '收起内容' : '展开全文';
+      panel.toggle.setAttribute('aria-expanded', String(expanded));
+    };
+  }
+  window.addEventListener('resize', () => {
+    if ($('#collectionDialog').open) requestAnimationFrame(updatePromptOverflow);
+  });
+  function renderReferenceImages(value) {
+    const wrap = $('#collectionDialogReferencesWrap');
+    const grid = $('#collectionDialogReferences');
+    grid.replaceChildren();
+    const entries = Array.isArray(value) ? value : typeof value === 'string' ? [value] : [];
+    const urls = entries.map(entry => typeof entry === 'string' ? entry : entry?.url || '').map(safeURL).filter(Boolean);
+    wrap.hidden = !urls.length;
+    $('#collectionDialogReferenceCount').textContent = urls.length ? `${urls.length} 张` : '';
+    urls.forEach((url, index) => {
+      const link = element('a', 'collection-reference-card');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label', `在新标签页查看参考图 ${index + 1}`);
+      const image = document.createElement('img');
+      image.src = url;
+      image.alt = `参考图 ${index + 1}`;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.referrerPolicy = 'no-referrer';
+      const fallback = element('span', 'collection-reference-fallback', '图片无法加载');
+      fallback.hidden = true;
+      image.onerror = () => { image.hidden = true; fallback.hidden = false; };
+      link.append(image, fallback, element('span', 'collection-reference-caption', `参考图 ${String(index + 1).padStart(2, '0')}`));
+      grid.append(link);
+    });
+  }
+  function renderCollectionDialogThumbnails() {
+    const wrap = $('#collectionDialogGalleryWrap');
+    const grid = $('#collectionDialogThumbnails');
+    const items = selectedCollection?.items || [];
+    grid.replaceChildren();
+    wrap.hidden = items.length <= 1;
+    items.forEach((item, index) => {
+      const button = element('button', 'collection-dialog-thumb' + (index === selectedCollectionIndex ? ' active' : ''));
+      button.type = 'button';
+      button.dataset.index = String(index);
+      button.setAttribute('aria-label', '查看第 ' + (index + 1) + ' 张图片');
+      const url = safeURL(item.image || item.thumbnail);
+      if (url) {
+        const image = document.createElement('img');
+        image.src = url;
+        image.alt = item.title || '专题图片 ' + (index + 1);
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.referrerPolicy = 'no-referrer';
+        button.append(image);
+      } else {
+        button.append(element('span', '', '图片 ' + (index + 1)));
+      }
+      button.onclick = () => {
+        selectedCollectionIndex = index;
+        renderCollectionDialogImage();
+      };
+      grid.append(button);
+    });
+  }
+  function renderCollectionDialogImage() {
+    if (!selectedCollection?.items?.length) return;
+    const items = selectedCollection.items;
+    const item = items[selectedCollectionIndex];
+    selectedItem = item;
+    const url = safeURL(item.image || item.thumbnail);
+    const image = $('#collectionDialogImage');
+    image.hidden = !url;
+    if (url) image.src = url; else image.removeAttribute('src');
+    image.alt = item.title || '图片';
+    $('#collectionDialogImageFallback').hidden = !!url;
+    $('#collectionDialogCategory').textContent = itemCategory(item);
+    $('#collectionDialogTitle').textContent = selectedCollection.title || '未命名专题';
+    $('#collectionDialogDescription').textContent = selectedCollection.description || item.description || '';
+    const indexText = String(selectedCollectionIndex + 1).padStart(2, '0') + ' / ' + String(items.length).padStart(2, '0');
+    $('#collectionDialogIndex').textContent = indexText;
+    $('#collectionDialogImageIndex').textContent = indexText;
+    $('#collectionDialogImageIndex').hidden = items.length <= 1;
+    $('#collectionDialogPrev').hidden = items.length <= 1;
+    $('#collectionDialogNext').hidden = items.length <= 1;
+    resetPromptPanel(promptPanels[0], item.prompt_zh);
+    resetPromptPanel(promptPanels[1], item.prompt_en);
+    renderReferenceImages(item.reference_images);
+    $('#collectionDialogTags').replaceChildren();
+    const tags = Array.isArray(item.tags) ? item.tags : [];
+    $('#collectionDialogTagsWrap').hidden = !tags.length;
+    tags.forEach(tag => $('#collectionDialogTags').append(element('span', '', tag)));
+    const link = $('#collectionDialogSource');
+    link.href = url || '#';
+    link.hidden = !url;
+    $('#collectionDialogFeedback').textContent = '';
+    $('#collectionDialogCopy').onclick = async () => {
+      const prompt = item.prompt_zh || item.prompt_en;
+      if (!prompt) { $('#collectionDialogFeedback').textContent = '这张图片尚未填写提示词'; return; }
+      try {
+        await navigator.clipboard.writeText(prompt);
+        $('#collectionDialogFeedback').textContent = '提示词已复制';
+      } catch {
+        $('#collectionDialogFeedback').textContent = '复制失败，请手动选择提示词复制';
+      }
+    };
+    $('#collectionDialogThumbnails').querySelectorAll('.collection-dialog-thumb').forEach((thumb, index) => {
+      thumb.classList.toggle('active', index === selectedCollectionIndex);
+      thumb.setAttribute('aria-current', index === selectedCollectionIndex ? 'true' : 'false');
+    });
+    requestAnimationFrame(updatePromptOverflow);
+  }
+  function moveCollectionImage(direction) {
+    const length = selectedCollection?.items?.length || 0;
+    if (length < 2) return;
+    selectedCollectionIndex = (selectedCollectionIndex + direction + length) % length;
+    renderCollectionDialogImage();
+  }
+  function openCard(collection) {
+    if (!collection?.items?.length) return;
+    selectedCollection = collection;
+    selectedCollectionIndex = 0;
+    const dialog = $('#collectionDialog');
+    renderCollectionDialogThumbnails();
+    renderCollectionDialogImage();
+    if (!dialog.open) dialog.showModal();
+    $('.collection-dialog-copy').scrollTop = 0;
+    requestAnimationFrame(updatePromptOverflow);
+  }
+  $('#collectionDialogImage').onerror = () => {
+    $('#collectionDialogImage').hidden = true;
+    $('#collectionDialogImageFallback').hidden = false;
+  };
+  $('#collectionDialogClose').onclick = () => $('#collectionDialog').close();
+  $('#collectionDialogPrev').onclick = () => moveCollectionImage(-1);
+  $('#collectionDialogNext').onclick = () => moveCollectionImage(1);
+  $('#collectionDialog').onclick = event => {
+    if (event.target === $('#collectionDialog')) event.target.close();
+  };
+  $('#collectionDialog').addEventListener('close', () => {
+    selectedItem = null;
+    selectedCollection = null;
+    selectedCollectionIndex = 0;
+  });
+  document.addEventListener('keydown', event => {
+    if (!$('#collectionDialog').open || !selectedCollection || selectedCollection.items.length < 2) return;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); moveCollectionImage(-1); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); moveCollectionImage(1); }
+  });
+  const search = $('#q');
+  search.addEventListener('input', () => {
+    const view = viewForHash();
+    if (datasets[view]) render(view);
+    if (view === 'home' && search.value.trim()) {
+      const term = search.value;
+      location.hash = '#pose';
+      setTimeout(() => {
+        search.value = term;
+        search.dispatchEvent(new Event('input', {bubbles:true}));
+      }, 50);
+    }
+  });
+  $('#qx').addEventListener('click', () => {
+    const view = viewForHash();
+    if (datasets[view]) setTimeout(() => render(view), 0);
+  });
+  $('#qDone').onclick = () => search.blur();
+  window.addEventListener('resize', () => {
+    const view = viewForHash();
+    const state = datasets[view];
+    if (!state || state.items === null) return;
+    const width = $('#' + view + 'Masonry').getBoundingClientRect().width;
+    const columns = width >= 1020 ? 6 : width >= 830 ? 5 : width >= 620 ? 4 : width >= 420 ? 3 : 2;
+    if (columns !== state.columnCount) render(view);
+  });
+  function refreshAdult() {
+    if (selectedItem && isAdultItem(selectedItem) && !document.body.classList.contains('adult') && $('#collectionDialog').open) {
+      $('#collectionDialog').close();
+    }
+    const view = viewForHash();
+    if (datasets[view]?.items !== null && datasets[view]?.items !== undefined) render(view);
+  }
+  // 主导航改为即时更新历史记录和视图，避免旧提示词页异步路由抢走首次点击。
+  document.querySelectorAll('[data-view-link]').forEach(link => {
+    if (link.dataset.viewLink === 'prompts') return;
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = link.getAttribute('href');
+      if (!target || !target.startsWith('#')) return;
+      event.preventDefault();
+      if (location.hash !== target) history.pushState(null, '', target);
+      sync();
+    });
+  });
+  window.addEventListener('hashchange', sync);
+  window.addEventListener('popstate', sync);
+  window.SITE_SHELL = {sync, refreshAdult};
+  sync();
+})();

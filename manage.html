@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>内容与素材管理 · 绘影 AIHUIHUA</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="manage.css?v=7">
+</head>
+<body>
+  <header class="manage-top">
+    <a class="manage-brand" href="./#home"><span class="brand-icon">◆</span><strong>绘影</strong><span>内容管理</span></a>
+    <div class="top-actions"><span class="state-pill" id="dirtyBadge">尚未修改</span><a href="./#home" target="_blank" rel="noopener">查看网站 ↗</a></div>
+  </header>
+  <main class="manage-main">
+    <div class="intro">
+      <p class="eyebrow">AIHUIHUA · CONTENT STUDIO</p>
+      <h1>分类与内容管理</h1>
+      <p>管理提示词分类、画廊图片、个人作品和独立视频栏目。编辑内容先保存在当前页面，再导出 JSON 发布到 GitHub。</p>
+    </div>
+    <div class="quick-actions" aria-label="快捷操作">
+      <button id="quickGallery" type="button" class="quick-action"><span class="quick-icon">＋</span><span><strong>新增画廊图片</strong><small>收藏提示词与参考图</small></span></button>
+      <button id="quickWorks" type="button" class="quick-action"><span class="quick-icon">＋</span><span><strong>新增作品图片</strong><small>展示自己的 AI 作品</small></span></button>
+      <button id="quickVideo" type="button" class="quick-action"><span class="quick-icon">▶</span><span><strong>新增视频</strong><small>管理独立视频栏目</small></span></button>
+      <button id="quickCategories" type="button" class="quick-action"><span class="quick-icon">☷</span><span><strong>二级菜单管理</strong><small>画廊、作品、视频独立增减</small></span></button>
+      <button id="quickPublish" type="button" class="quick-action"><span class="quick-icon">↗</span><span><strong>复制 JSON 发布</strong><small>更新 GitHub 对应文件</small></span></button>
+    </div>
+    <p class="workflow-hint"><strong>推荐顺序：</strong>① 分别配置提示词菜单和页面二级菜单 → ② 编辑图片或视频（先保存条目）→ ③ 复制对应 JSON → ④ 粘贴到 GitHub 并提交</p>
+    <nav class="manage-tabs" aria-label="管理功能">
+      <button class="active" type="button" data-panel="categories" aria-selected="true">01 提示词分类</button>
+      <button type="button" data-panel="collection-menus" aria-selected="false">02 二级菜单管理</button>
+      <button type="button" data-panel="content" aria-selected="false">03 图片、视频与提示词</button>
+      <button type="button" data-panel="migration" aria-selected="false">04 图床迁移</button>
+      <button type="button" data-panel="export" aria-selected="false">05 导出与部署</button>
+    </nav>
+
+    <section id="panel-categories" class="workspace" aria-labelledby="categoriesHeading">
+      <div class="section-head"><div><h2 id="categoriesHeading">管理提示词菜单</h2><p>原有「姿势、服装、人物造型、环境与物件」保持不变；这里管理以后新增的独立一级菜单和二级图库。</p></div></div>
+      <div class="manage-columns">
+        <article class="panel">
+          <div class="panel-title"><h3>新增一级菜单</h3><button type="button" class="subtle" id="newGroup">+ 新建</button></div>
+          <div class="muted small">例如：摄影技巧。这里管理提示词菜单；顶部独立「视频」栏目不在此处创建，请到「图片与视频」内容管理中维护。</div>
+          <div class="item-rows" id="groupList"></div>
+          <form id="groupForm" class="edit-form">
+            <label>菜单名称<input id="groupName" placeholder="如：摄影技巧" maxlength="30" required></label>
+            <label>英文 ID（创建后固定）<input id="groupId" placeholder="如：photography" pattern="[a-z0-9-]+" required></label>
+            <button class="primary" type="submit">保存一级菜单</button>
+          </form>
+        </article>
+        <article class="panel">
+          <div class="panel-title"><h3>二级图库</h3><button type="button" class="subtle" id="newCategory">+ 新建</button></div>
+          <div class="muted small">例如：摄影技巧 → 构图。也可以选择「环境与物件（默认）」来沿用原来的自定义图库位置。</div>
+          <div class="item-rows" id="categoryList"></div>
+          <form id="categoryForm" class="edit-form">
+            <label>图库名称<input id="categoryName" placeholder="如：摄影构图" maxlength="40" required></label>
+            <label>英文 ID（创建后固定）<input id="categoryId" placeholder="如：composition" pattern="[a-z0-9-]+" required></label>
+            <label>所属一级菜单<select id="categoryGroup"></select></label>
+            <label>JSON 文件位置<input id="categoryFile" placeholder="/gallery/composition.json" required></label>
+            <label>搜索建议（用英文逗号隔开）<input id="categorySuggestions" placeholder="三分法, 对称构图, 居中构图"></label>
+            <button class="primary" type="submit">保存二级图库</button>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section id="panel-collection-menus" class="workspace" hidden aria-labelledby="collectionMenusHeading">
+      <div class="collection-visibility-section">
+        <div class="section-head"><h2 id="collectionMenusHeading">画廊 / 作品 / 视频 · 二级菜单</h2><p>这是三个页面二级菜单的独立管理区。每个分类都是单独条目，可逐项新建、修改或移除；不与提示词一级菜单、二级图库混在一起。分类按钮的 R18 与单条图片 / 视频的 R18 独立设置。</p></div>
+        <div class="manage-columns">
+          <article class="panel">
+            <label class="collection-view-label">选择页面<select id="collectionFilterView"><option value="gallery">画廊</option><option value="works">作品</option><option value="video">视频</option></select></label>
+            <div class="muted small">只有下方「已配置分类」会成为对应页面的二级菜单。点击分类可修改显示规则；内容里出现但未登记的名称仅作为待处理提醒，不会自动生成菜单。</div>
+            <div id="collectionFilterList" class="item-rows" aria-label="画廊、作品和视频分类">正在读取分类…</div>
+            <div id="collectionUnconfigured" class="unconfigured-list" hidden></div>
+          </article>
+          <article class="panel">
+            <div class="panel-title"><h3>分类显示规则</h3><button type="button" id="newCollectionFilter" class="subtle">+ 新建</button></div>
+            <form id="collectionFilterForm" class="edit-form">
+              <label>分类名称（与图片 / 视频的 subcategory 一致）<input id="collectionFilterName" placeholder="如：艺术、性感、人物写真" maxlength="40" required></label>
+              <label class="checkbox-line"><input type="checkbox" id="collectionFilterAdult">仅在开启 R18 时显示这个分类按钮</label>
+              <div class="row-actions"><button type="submit" class="primary">保存分类规则</button><button type="button" id="resetCollectionFilter" class="subtle" disabled>设为普通分类</button><button type="button" id="removeCollectionFilter" class="danger" disabled>移除分类菜单</button></div>
+              <p class="muted small">这里仅控制<strong>二级菜单按钮</strong>；图片 / 视频的 R18 在「03 图片、视频与提示词」中单独设置。tags 只作描述和搜索使用，绝不创建菜单。名称需与素材的 subcategory 完全一致。</p>
+            </form>
+          </article>
+        </div>
+      </div>
+
+    </section>
+
+    <section id="panel-content" class="workspace" hidden aria-labelledby="contentHeading">
+      <div class="section-head"><div><h2 id="contentHeading">维护图片、视频与提示词</h2><p>在左侧选择画廊、作品、视频或提示词图库。视频栏目独立使用 gallery/video-assets.json，可填写视频直链、封面、标题、分类、介绍和提示词；保存后可导出完整 JSON。</p></div></div>
+      <div class="content-layout">
+        <aside class="panel content-sidebar">
+          <label>选择图库<select id="sourceSelect"></select></label>
+          <div class="source-status" id="sourceStatus">请选择图库</div>
+          <label>搜索编号、标题或分类<input id="itemSearch" type="search" placeholder="输入关键词筛选"></label>
+          <div class="row-actions"><button type="button" id="newItem" class="subtle">+ 新增图片</button><button type="button" id="duplicateItem" class="subtle">复制当前</button></div>
+          <div class="item-list" id="itemList" aria-label="素材列表"></div>
+          <p class="muted small" id="listNote"></p>
+        </aside>
+        <article class="panel editor-panel">
+          <div class="panel-title"><h3 id="editTitle">选择一条内容开始编辑</h3><button type="button" id="deleteItem" class="danger" disabled>删除条目</button></div>
+          <form id="itemForm" class="edit-form" hidden>
+            <div class="form-grid">
+              <label>素材 ID<input id="itemId" required></label>
+              <label id="titleLabel">图片标题<input id="itemTitle" placeholder="图片名称"></label>
+              <label id="itemCategoryTextWrap">二级分类<input id="itemCategory" placeholder="如：人物写真"></label>
+              <label id="itemCategorySelectWrap" hidden>二级分类（可选）<select id="itemCategorySelect"></select></label>
+              <label class="checkbox-line"><input id="itemAdult" type="checkbox"> R18 成人向（关闭开关时隐藏）</label>
+            </div>
+            <p id="itemCategoryHelp" class="field-hint">二级分类为选填；不设置时图片仍会在「全部」中显示，不会归入某个二级分类。</p>
+            <label id="videoUrlField" hidden>视频文件直链（MP4 / WebM）<input id="itemVideoUrl" type="url" placeholder="https://example.com/video.mp4"></label>
+            <div id="itemCategoryActions" class="row-actions" hidden><button type="button" id="goCategoryConfig" class="subtle">＋ 新增或管理二级分类</button></div>
+            <label>中文提示词<textarea id="itemZh" rows="3"></textarea></label>
+            <label>英文提示词<textarea id="itemEn" rows="3"></textarea></label>
+            <label id="referenceImagesField" hidden>参考图地址（每行一个，仅画廊 / 作品）<textarea id="itemReferenceImages" rows="3" placeholder="https://example.com/reference-01.webp&#10;https://example.com/reference-02.webp"></textarea><small class="muted small">选填。每行填写一张参考图的公开 HTTPS / HTTP 直链，最多可添加多张。</small></label>
+            <label>图片介绍<textarea id="itemDescription" rows="2"></textarea></label>
+            <label>图片标签（仅说明图片，不影响菜单）<input id="itemTags" placeholder="如：人像, 电影感, 写真"></label>
+            <p class="field-hint">标签会出现在图片详情中，也可以用于搜索；无论添加多少标签，都不会新增分类按钮。</p>
+            <div id="collectionFields" class="collection-fields" hidden>
+              <div class="collection-fields-head"><strong>专题分组</strong><span>只对画廊 / 作品生效</span></div>
+              <div class="form-grid">
+                <label>专题 ID（选填）<input id="itemCollectionId" placeholder="例如：sweet-potato-set"></label>
+                <label>专题标题（选填）<input id="itemCollectionTitle" placeholder="例如：烤红薯，嘿嘿…"></label>
+              </div>
+              <label>专题简介（选填）<textarea id="itemCollectionDescription" rows="2" placeholder="简短介绍这一组图片"></textarea></label>
+              <label class="checkbox-line"><input id="itemCollectionCover" type="checkbox">将这张图片设为专题封面</label>
+              <p class="field-hint">相同提示词的图片会自动归为一组。若想把不同提示词的图片放在一起，请给它们填写相同的专题 ID。封面可手动指定；没有指定时默认使用该组第一张图片。</p>
+            </div>
+            <div class="image-editor-heading"><h4>图片地址</h4><span class="muted small">可分别修改缩略图、预览图、原图及多角度图片</span></div>
+            <div id="imageFields" class="image-fields"></div>
+            <div class="preview"><img id="itemPreview" alt="图片或视频封面预览" hidden><video id="itemVideoPreview" controls playsinline preload="metadata" hidden></video><span id="previewHint">暂无可预览的图片或视频</span></div>
+            <details class="raw-details"><summary>高级：直接编辑该条目的 JSON</summary><p class="muted small">点击「应用 JSON」会覆盖上方尚未保存的表单内容。适合修改原始素材的特殊字段。</p><textarea id="itemRaw" rows="12" spellcheck="false"></textarea><button type="button" class="subtle" id="applyRaw">校验并应用 JSON</button></details>
+            <div class="editor-actions"><button type="submit" class="primary">保存当前条目</button><button type="button" class="subtle" id="copyCurrentItem">复制当前条目的 JSON</button><button type="button" class="subtle" id="copyCurrentSource">复制整个图库 JSON</button><span class="muted small">先保存，再复制；完整图库 JSON 可直接覆盖 GitHub 同名文件。</span></div>
+          </form>
+          <div id="emptyEditor" class="empty-editor">从左侧选择图片或视频，即可编辑对应直链、封面、提示词和 R18 标记。</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="panel-migration" class="workspace" hidden aria-labelledby="migrationHeading">
+      <div class="section-head"><div><h2 id="migrationHeading">批量替换图床直链</h2><p>只修改图片字段，不修改提示词、原始编号及作者来源说明。请先把图片真正上传到自己的 K-Vault / R2。</p></div></div>
+      <article class="panel migration-panel">
+        <label>操作图库<select id="migrationSource"></select></label>
+        <div class="form-grid">
+          <label>旧地址前缀<input id="oldPrefix" placeholder="https://pwimg.0vo.pro/p/t/"></label>
+          <label>新地址前缀<input id="newPrefix" placeholder="https://img.example.com/poses/thumb/"></label>
+        </div>
+        <div class="row-actions"><button type="button" id="previewPrefix" class="subtle">预览可替换数量</button><button type="button" id="applyPrefix" class="primary">应用前缀替换</button></div>
+        <div class="subsection"><h3>或使用精确 URL 映射</h3><p class="muted small">粘贴 JSON 对象，键为旧图片地址，值为对应的新图片地址；适合图片改名或目录结构不同的情况。</p><textarea id="mappingText" rows="7" spellcheck="false" placeholder='{"https://旧图床/001.webp":"https://新图床/001.webp"}'></textarea><button type="button" id="applyMapping" class="subtle">应用精确映射</button></div>
+        <div id="migrationReport" class="notice">选择图库后，可以先检查其中还包含哪些第三方图片域名。</div>
+      </article>
+    </section>
+
+    <section id="panel-export" class="workspace" hidden aria-labelledby="exportHeading">
+      <div class="section-head"><div><h2 id="exportHeading">复制 JSON，发布到 GitHub</h2><p>不必每次下载 ZIP。只改一个文件时，直接复制该文件的完整 JSON，粘贴到 GitHub 同名文件的编辑器，再提交即可。</p></div></div>
+      <article class="panel export-panel">
+        <h3>本次待发布的文件</h3><div id="changedFiles" class="changed-files">暂无修改</div>
+        <div class="copy-json-panel">
+          <label>选择要发布的 JSON 文件<select id="copyFileSelect"></select></label>
+          <div class="row-actions"><button id="copySelectedFile" type="button" class="primary">复制此文件完整 JSON</button><button id="exportCurrent" type="button" class="subtle">下载此文件 JSON</button><a id="githubEditFile" href="https://github.com/Gage0149/AIHUIHUA" target="_blank" rel="noopener" class="link-button">在 GitHub 打开对应文件 ↗</a></div>
+          <p id="copyFileNote" class="field-hint">完整内容将复制到剪贴板，可直接用于替换 GitHub 同名文件。</p>
+          <textarea id="jsonPreview" readonly spellcheck="false" aria-label="JSON 内容预览" placeholder="选择文件后显示 JSON 预览"></textarea>
+          <p id="jsonPreviewNote" class="muted small"></p>
+        </div>
+        <div class="divider-heading"><h3>或批量下载</h3><span class="muted small">一次修改多个文件时更方便</span></div>
+        <div class="row-actions"><button id="exportAll" type="button" class="subtle">下载本次修改 ZIP</button></div>
+        <ol class="steps">
+          <li>复制方式：选择对应文件，点击「复制此文件完整 JSON」，在 GitHub 打开同名文件 → 编辑 → 全选原内容 → 粘贴 → 提交。</li>
+          <li>ZIP 方式：下载后先解压，按压缩包中的相对路径逐个上传/覆盖文件；不要直接上传 ZIP 文件。</li>
+          <li>新建的图库 JSON 文件不存在时，需先在 GitHub 创建该文件；提交到 <code>main</code> 分支后，GitHub Pages 才会更新。</li>
+          <li>刷新网站并检查图片，必要时按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>。</li>
+        </ol>
+        <div class="notice"><strong>安全提示：</strong>本管理页面不会调用 GitHub 写入接口，也不会收集、保存或上传 GitHub 密钥。R18 仅是页面显示过滤，并不是私密图片访问控制。</div>
+      </article>
+    </section>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="zip.js" defer></script>
+  <script src="manage.js?v=8" defer></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>绘影 · AI 摄影与视觉叙事</title>
+<meta name="description" content="绘影：探索 AI 摄影与视觉叙事的边界。收藏提示词、参考图库与个人 AI 绘画作品。">
+<meta name="keywords" content="绘画参考,姿势参考,服装参考,提示词,Stable Diffusion,Midjourney,姿势库,服装库">
+<meta name="theme-color" content="#ffffff"><meta property="og:title" content="绘影素材库：AI 绘画参考图库"><meta property="og:description" content="288 个姿势、1407 套服装、1760 套动画服装、1499 张人像，附中英文提示词，可上传照片试穿。"><meta property="og:type" content="website"><meta property="og:image" content="https://pwimg.0vo.pro/s/t/E001_above.webp"><meta property="og:url" content="https://gage0149.github.io/AIHUIHUA/"><link rel="canonical" href="https://gage0149.github.io/AIHUIHUA/"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<script src="theme.js"></script>
+<link rel="preload" href="poses.json" as="fetch" crossorigin><link rel="stylesheet" href="style.css?v=20261202-v23">
+<script>try{document.documentElement.dataset.lang=JSON.parse(localStorage.lang||'"zh"');}catch(e){}</script></head><body data-view="home">
+<a class="skip" href="#pageHome">跳到内容</a>
+<header class="top" id="top"><a class="brand" href="#home" aria-label="绘影首页"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="6.6" r="4" fill="currentColor"/><path d="M16 13.4 3.4 25.6h25.2z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/></svg></span><span class="wm"><b>绘影</b><small>Gallery</small></span></a>
+<nav class="site-main-nav" aria-label="主导航">
+<a href="#home" data-view-link="home">首页</a>
+<a href="#pose" data-view-link="prompts">提示词</a>
+<a href="#gallery" data-view-link="gallery">画廊</a>
+<a href="#works" data-view-link="works">作品</a>
+<a href="#video" data-view-link="video">视频</a>
+</nav>
+<div class="search"><svg class="sic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="搜索提示词、灵感与作品" autocomplete="off" aria-label="搜索"><button id="qx" class="qx" aria-label="清除搜索" hidden>✕</button><button id="qDone" type="button">完成</button></div><div class="tools"><button id="adultSw" class="asw" role="switch" aria-checked="false" aria-label="显示成人向内容（18+）" title="成人向内容，默认关闭"><span class="trk" aria-hidden="true"><span class="kn"></span></span><b>18+</b></button><details name="header-popover" id="languageMenu" class="lang-menu"><summary class="icon" aria-label="语言设置" title="语言设置"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></summary><div class="lang-panel"><label for="uiLocale">界面语言</label><select id="uiLocale" translate="no"><option value="zh">简体中文</option><option value="en">English</option><option value="ja">日本語</option></select><span>素材描述语言</span><div class="seg" role="group" aria-label="描述语言"><button data-lang="zh" lang="zh" translate="no">中文</button><button data-lang="en" lang="en" translate="no">English</button></div></div></details><details id="themeMenu" class="shell-menu" name="header-popover"><summary id="theme" class="icon" title="外观（T）" aria-label="外观"><svg aria-hidden="true" class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg aria-hidden="true" class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></summary>
+<div class="shell-pop theme-pop" role="group" aria-label="外观">
+<button type="button" data-theme-choice="system" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8m-4-4v4"/></svg><span>跟随系统</span></button>
+<button type="button" data-theme-choice="light" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>浅色</span></button>
+<button type="button" data-theme-choice="dark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>深色</span></button>
+</div></details><details id="noticeMenu" class="shell-menu" name="header-popover"><summary class="icon" aria-label="通知" title="通知"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16c1.4-1.4 1.8-3.4 1.8-6a5.2 5.2 0 0 1 10.4 0c0 2.6.4 4.6 1.8 6l.6 1H4.4zM10 20a2.5 2.5 0 0 0 4 0"/></svg></summary>
+<section class="shell-pop notice-pop" aria-label="通知"><h2>通知</h2><button id="noticeReload" class="sm" hidden>更新已就绪，刷新页面</button>
+<p id="noticeAction" hidden></p><article id="officialNotice"><strong>关于本站</strong><p>本站基于开源 PoseWear 改造，非 PoseWear 官方网站。图库图片均通过第三方资源链接加载，部分示例素材的授权及访问情况以原作者说明为准。</p></article><article id="releaseNotice"><strong>图库更新</strong><p>支持自定义分类及外链图片；复制提示词可附参考图链接。</p></article>
+<button id="help" class="notice-help" type="button">快捷键</button></section></details></div>
+</header>
+<div id="promptSubnav" class="prompt-subnav-shell"><nav class="tabs" aria-label="提示词分类">
+<details class="shell-menu" name="header-popover" id="poseMenu" data-library-menu><summary class="nav-trigger"><span>姿势</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m8 10 4 4 4-4"/></svg></summary>
+<div class="shell-pop library-menu solo stats"><section><h2>姿态</h2><button type="button" data-tab="pose"><span>姿势</span><i class="nav-count" id="nPose"><b data-stat="pose" data-n="98" data-na="288">98</b></i></button><button type="button" data-tab="depth"><span>深度姿势</span><i class="nav-count" id="nDepth"><b data-stat="depth" data-n="233" data-na="288">233</b></i></button></section></div></details>
+<details class="shell-menu" name="header-popover" id="styleMenu" data-library-menu><summary class="nav-trigger"><span>服装</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m8 10 4 4 4-4"/></svg></summary>
+<div class="shell-pop library-menu solo stats"><section><h2>服饰</h2><button type="button" data-tab="costume"><span>服装</span><i class="nav-count" id="nCos"><b data-stat="cos" data-n="1068" data-na="1407">1068</b></i></button><button type="button" data-tab="anime"><span>动画服装</span><i class="nav-count" id="nAni"><b data-stat="ani" data-n="1380" data-na="1760">1380</b></i></button><button type="button" data-tab="dyn"><span>历代服饰</span><i class="nav-count" id="nDyn"><b data-stat="dyn" data-n="57" data-na="57">57</b></i></button></section></div></details>
+<details class="shell-menu" name="header-popover" id="characterMenu" data-library-menu><summary class="nav-trigger"><span>人物造型</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m8 10 4 4 4-4"/></svg></summary>
+<div class="shell-pop library-menu solo stats"><section><h2>人物造型</h2><button type="button" data-tab="portrait"><span>人像</span><i class="nav-count" id="nPor"><b data-stat="por" data-n="1499" data-na="1499">1499</b></i></button><button type="button" data-tab="expr"><span>表情</span><i class="nav-count" id="nExp"><b data-stat="exp" data-n="95" data-na="95">95</b></i></button><button type="button" data-tab="hair"><span>发型</span><i class="nav-count" id="nHair"><b data-stat="hair" data-n="122" data-na="122">122</b></i></button></section></div></details>
+<details class="shell-menu" name="header-popover" id="environmentMenu" data-library-menu><summary class="nav-trigger"><span>环境与物件</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m8 10 4 4 4-4"/></svg></summary>
+<div class="shell-pop library-menu solo stats"><section><h2>环境与物件</h2><button type="button" data-tab="scene"><span>场景</span><i class="nav-count" id="nSce"><b data-stat="scene" data-n="64" data-na="64">64</b></i></button><button type="button" data-tab="light"><span>光影</span><i class="nav-count" id="nLig"><b data-stat="light" data-n="50" data-na="50">50</b></i></button><button type="button" data-tab="prop"><span>道具</span><i class="nav-count" id="nPro"><b data-stat="prop" data-n="32" data-na="32">32</b></i></button><button type="button" data-tab="furn"><span>家具</span><i class="nav-count" id="nFur"><b data-stat="furn" data-n="41" data-na="41">41</b></i></button></section>
+<section id="customLibraryGroup" hidden><h2>自定义图库</h2></section></div></details>
+<button type="button" class="nav-trigger" data-tab="custom-gallery" aria-label="画廊">画廊</button>
+<button type="button" class="nav-trigger" data-tab="studio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM19 15v5m-2.5-2.5h5"/></svg><span>工作台</span></button>
+<details class="shell-menu" name="header-popover" id="personalMenu"><summary class="nav-trigger"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16L12 17l-5.5 3.5z"/></svg><span id="personalLabel">我的</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m8 10 4 4 4-4"/></svg></summary>
+<div class="shell-pop personal-menu"><button type="button" data-tab="fav">收藏<i id="nFav"></i></button><button type="button" data-tab="recent">最近<i id="nRec"></i></button><button type="button" data-tab="history">生成记录<i id="nHist"></i></button></div></details>
+</nav></div>
+<div id="collectionSubnav" class="collection-subnav-shell" aria-label="画廊、作品与视频二级菜单" hidden>
+  <nav id="galleryFilters" class="collection-filters" data-horizontal-categories aria-label="画廊分类" hidden></nav>
+  <nav id="worksFilters" class="collection-filters" data-horizontal-categories aria-label="作品分类" hidden></nav>
+  <nav id="videoFilters" class="collection-filters" data-horizontal-categories aria-label="视频分类" hidden></nav>
+</div>
+<section id="pageHome" class="page-home" aria-labelledby="homeTitle">
+  <img class="home-photo" src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=2200&amp;auto=format&amp;fit=crop&amp;q=86" alt="" aria-hidden="true" fetchpriority="high" referrerpolicy="no-referrer">
+  <div class="home-scrim" aria-hidden="true"></div>
+  <div class="home-content">
+    <p class="home-eyebrow">AI ART &amp; VISUAL STORYTELLING</p>
+    <h1 id="homeTitle">探索 AI 摄影与视觉叙事的边界</h1>
+    <p class="home-lead">从灵感、镜头语言到一幅完整的画面。发现适合你的视觉表达方式。</p>
+    <a class="home-cta" href="#pose">探索 AI</a>
+  </div>
+  <p class="home-footnote">CURATED PROMPTS · INSPIRATION · CREATIONS</p>
+</section>
+<section id="pageGallery" class="collection-page" aria-label="画廊">
+  <div class="collection-heading"><span class="collection-counter" id="galleryCount"></span></div>
+  <div class="masonry" id="galleryMasonry" aria-live="polite"></div>
+  <div class="collection-empty" id="galleryEmpty" hidden></div>
+</section>
+<section id="pageWorks" class="collection-page" aria-label="作品">
+  <div class="collection-heading"><span class="collection-counter" id="worksCount"></span></div>
+  <div class="masonry" id="worksMasonry" aria-live="polite"></div>
+  <div class="collection-empty" id="worksEmpty" hidden></div>
+</section>
+<section id="pageVideo" class="collection-page" aria-label="视频">
+  <div class="collection-heading"><span class="collection-counter" id="videoCount"></span></div>
+  <div class="masonry" id="videoMasonry" aria-live="polite"></div>
+  <div class="collection-empty" id="videoEmpty" hidden></div>
+</section>
+<dialog id="collectionDialog" class="collection-dialog" aria-labelledby="collectionDialogTitle">
+  <div class="collection-dialog-layout"><div class="collection-dialog-media"><div class="collection-dialog-stage"><img id="collectionDialogImage" alt="" referrerpolicy="no-referrer"><p id="collectionDialogImageFallback" hidden>图片无法加载，可以通过右侧链接查看原图。</p><button id="collectionDialogPrev" class="collection-dialog-nav prev" type="button" aria-label="上一张">‹</button><button id="collectionDialogNext" class="collection-dialog-nav next" type="button" aria-label="下一张">›</button><span id="collectionDialogImageIndex" class="collection-dialog-image-index" hidden>01 / 01</span></div></div>
+  <div class="collection-dialog-copy"><div class="collection-dialog-top"><span id="collectionDialogCategory"></span><button id="collectionDialogClose" class="collection-close" type="button" aria-label="关闭">×</button></div>
+  <h2 id="collectionDialogTitle"></h2><p id="collectionDialogDescription"></p>
+  <section id="collectionDialogGalleryWrap" class="collection-dialog-gallery" hidden><div class="collection-dialog-gallery-heading"><span>本组图片</span><span id="collectionDialogIndex">01 / 01</span></div><div id="collectionDialogThumbnails" class="collection-dialog-thumbnails"></div></section>
+  <div id="collectionDialogPromptWrap" class="collection-prompt-section"><h3>中文提示词</h3><div id="collectionDialogPromptBox" class="collection-prompt-box"><p id="collectionDialogPrompt"></p></div><button id="collectionDialogPromptToggle" class="collection-prompt-toggle" type="button" aria-controls="collectionDialogPromptBox" aria-expanded="false" hidden>展开全文</button></div>
+  <div id="collectionDialogEnWrap" class="collection-prompt-section"><h3>英文提示词</h3><div id="collectionDialogEnBox" class="collection-prompt-box"><p id="collectionDialogPromptEn"></p></div><button id="collectionDialogEnToggle" class="collection-prompt-toggle" type="button" aria-controls="collectionDialogEnBox" aria-expanded="false" hidden>展开全文</button></div>
+  <section id="collectionDialogReferencesWrap" class="collection-reference-section" hidden><div class="collection-reference-heading"><h3>参考图</h3><span id="collectionDialogReferenceCount"></span></div><div id="collectionDialogReferences" class="collection-reference-grid"></div></section>
+  <div id="collectionDialogTagsWrap" class="collection-dialog-tags-wrap"><h3>标签</h3><div id="collectionDialogTags" class="collection-dialog-tags"></div></div>
+  <div class="collection-dialog-actions"><button id="collectionDialogCopy" type="button">复制提示词</button><a id="collectionDialogSource" href="#" target="_blank" rel="noopener noreferrer">查看原图 ↗</a></div>
+  <p id="collectionDialogFeedback" role="status" aria-live="polite"></p></div></div>
+</dialog>
+<h1 class="vh" id="collectionTitle">姿势库</h1>
+<section class="bar" id="bar">
+<div class="tbar"><span id="count" aria-live="polite"></span><button id="fBtn" class="fbtn" aria-label="更多筛选" title="更多筛选" aria-controls="filters" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>更多筛选</span><b id="fN"></b></button><div id="active"></div><button id="clearAll" class="ghost sm" hidden>清空全部</button><span class="sp"></span>
+<span id="favTools" hidden><button id="exp" class="sm">导出收藏</button><button id="imp" class="sm">导入</button><button id="clrFav" class="sm">清空</button><input id="impF" type="file" accept=".json" hidden></span><button id="clrRec" class="sm" hidden>清空记录</button>
+<select id="sort" aria-label="排序"><option value="def">默认排序</option><option value="id">编号倒序</option><option value="shuf">随机打乱</option><option value="fav">收藏优先</option><option value="rank" hidden>人气榜</option></select>
+<button id="rand" class="pri" aria-label="随机一个" title="随机一个"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c4 0 7 12 11 12h4m-4-4 4 4-4 4M3 18h3c1.6 0 3.1-1.8 4.6-4.2M13.3 9.9C14.7 7.6 16 6 17.5 6H21m-4-4 4 4-4 4"/></svg><span>随机一个</span></button></div></section>
+<div id="filters" class="filters"></div>
+<main id="grid" class="grid" aria-live="polite"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></main><div id="sentinel"></div>
+<div id="empty" hidden><div class="emo">🔍</div><h3 id="emptyT">没有找到匹配的内容</h3><p id="emptyP">换个关键词，或清空筛选条件试试</p><div id="sugg"></div><div id="emptyGo" class="ego"></div><button id="reset" class="pri">清空筛选</button></div>
+<section id="studio" hidden aria-labelledby="stT">
+<header class="studio-head"><h1 id="stT" tabindex="-1">创作工作台</h1><div class="seg modes" role="group" aria-label="工作模式"><button data-mode="tryon">试穿</button><button data-mode="gen">生图</button></div></header>
+<div class="st-app">
+<aside class="st-l" aria-label="参考素材">
+<div class="primary-materials">
+<section class="step person-step" data-s="1" aria-labelledby="s1T">
+<div class="sh"><svg class="material-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg><b id="s1T">人物</b><span class="sp"></span><button class="lnk pick-more" data-pick="portrait" hidden>从人像库选</button><label class="lnk upload-link" id="wbDrop" tabindex="0" role="button" title="上传人物照" aria-label="上传人物照">上传<input type="file" id="wbFile" accept="image/*" multiple hidden></label></div>
+<div class="persons" id="wbPersons"></div><button class="empty0" id="wbPortraitPick" data-pick="portrait"><span><b>选择人物</b></span></button>
+<details id="wbChar"><summary>模特类型</summary><div class="chips" id="wbChars"></div><textarea id="wbCharTxt" rows="2" placeholder="自定义模特描述，例如：25 岁成年女性，黑色长直发，清淡妆容，身材纤细"></textarea></details></section>
+<section class="step" data-s="2" aria-labelledby="s2T">
+<div class="sh"><svg class="material-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6a2.5 2.5 0 1 1 4.6 1.4C13.4 8.5 12 8.9 12 10v1l8.5 5.4a1.3 1.3 0 0 1-.7 2.4H4.2a1.3 1.3 0 0 1-.7-2.4L12 11"/></svg><b id="s2T">服装</b><span class="sp"></span><button class="lnk pick-more" data-pick="costume" hidden>从库中选</button><label class="lnk upload-link" tabindex="0" role="button" title="上传服装图" aria-label="上传服装图">上传<input type="file" id="wbGFile" accept="image/*" multiple hidden></label></div>
+<div class="slot" id="wbG"></div></section>
+<section class="step" data-s="3" aria-labelledby="s3T">
+<div class="sh"><svg class="material-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="m5 11 5-3 4 1 5-2M12 9l-1 6-5 5m5-5 4 1 2 5"/></svg><b id="s3T">姿势</b><span class="sp"></span><button class="lnk pick-more" data-pick="pose" hidden>从库中选</button></div>
+<div class="slot" id="wbPo"></div><div class="row r3"><button class="sm ghost" id="wbAllAng" hidden>全部角度</button><span class="sp"></span><div class="seg sm" id="wbBatch" role="group" aria-label="多姿势出图方式" hidden><button data-bm="each">分开出</button><button data-bm="sheet">拼一张</button></div></div></section>
+</div>
+<details class="material-extras" id="wbOther"><summary><svg class="material-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7M17.5 14v7"/></svg><b>其他素材</b><span class="sp"></span><span class="other-preview" id="wbOtherPreview"></span><b id="wbOtherCount" hidden></b><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
+<div class="other-types" id="wbOtherTypes" role="group" aria-label="素材分类"></div><div class="slot" id="wbEx"></div><div class="slot" id="wbOtherRefs"></div></details>
+</aside>
+<main class="st-c" aria-labelledby="wbCanvasTitle"><header class="canvas-head"><h2 id="wbCanvasTitle">参考画板</h2><span id="wbCanvasRatio"></span></header>
+<div class="stage" id="wbStage"><div class="reference-board" id="wbPh0"><div class="board-cards" id="wbBoardCards"></div><button id="wbExample" type="button" class="board-use" hidden>使用这组参考</button></div>
+<div class="cmp" id="wbCmp" hidden><img id="wbAfter" alt="生成结果"><div class="bef" id="wbBefW"><img id="wbBefore" alt="原始照片"></div><div class="hdl" id="wbHdl"><span></span></div><input type="range" id="wbRange" min="0" max="100" value="50" aria-label="前后对比"><em class="l">原图</em><em class="r">结果</em></div>
+<div class="busy" id="wbBusy" hidden><div class="skel0"></div><progress id="wbProg" aria-label="生成进度"></progress><b id="wbStage1">正在上传素材…</b><small id="wbTime">0 秒</small><button class="sm ghost" id="wbStop">取消</button></div>
+<div class="err" id="wbErr" hidden></div></div>
+<div class="warn" id="wbWarn" hidden></div>
+<div class="res" id="wbRes" hidden></div>
+<div class="row out-act" id="wbOutAct" hidden><button class="sm" id="wbDl">下载</button><button class="sm" id="wbZip" hidden>全部打包</button><button class="sm" id="wbAgain">重来</button><button class="sm" id="wbUse">当原图</button><button class="sm ghost" id="wbCmpT">对比</button><span class="sp"></span><small id="wbMeta"></small></div>
+</main>
+<aside class="st-r">
+<button id="wbCfg" class="cfg"><span class="dot" id="wbDot"></span><span id="wbProv">未配置 API</span><b>设置</b></button>
+
+<div class="quick"><div class="lab0">风格</div><div class="chips" id="wbStyles"></div><div class="row q2"><div class="row"><label class="lab">画幅<select id="wbAR"><option value="auto">自动</option><option value="2:3">竖 2:3</option><option value="3:4">竖 3:4</option><option value="9:16">竖 9:16</option><option value="1:1">方 1:1</option><option value="4:3">横 4:3</option><option value="16:9">横 16:9</option></select></label><label class="lab">数量<select id="wbN"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div></div></div>
+<section class="prompt-panel" aria-labelledby="wbPromptTitle"><div class="sh"><b id="wbPromptTitle">生图提示词</b></div><textarea id="wbPrompt" rows="4" aria-labelledby="wbPromptTitle" placeholder="描述你想生成的画面"></textarea><div class="prompt-tools"><div class="seg sm" role="group" aria-label="提示词语言"><button data-pl="en">英文</button><button data-pl="zh">中文</button></div><span class="sp"></span><button class="sm ghost" id="wbCopyP" type="button">复制</button><button class="sm ghost" id="wbReP" type="button">重置</button></div></section>
+<details class="adv"><summary>高级设置</summary><div class="adv-b"><label class="tg mt"><input type="checkbox" id="wbKeepBg"><span><b>保留原照片背景与光线</b></span></label><label class="tg mt"><input type="checkbox" id="wbNeutral"><span><b>减少误拦截</b><small>用更中性的描述发送，减少正常穿搭被误判，不改变服装和姿势</small></span></label><textarea id="wbExtra" rows="2" placeholder="补充要求（可选），例如：海边日落、半身构图、手拿咖啡…"></textarea></div></details>
+<div class="hist"><div class="sh"><b>生成记录</b><span class="sp"></span><button class="sm ghost" data-go="history">全部</button><button class="sm ghost" id="wbHClr">清空</button></div><div class="hl" id="wbHist"></div></div>
+<div class="gobar"><div class="gb-i"><span><b id="wbEst">将生成 1 张</b></span><button class="cfgchip" id="wbCfg2" type="button"><span class="dot" id="wbDot2"></span><span id="wbProv2">未配置</span></button></div><button id="wbGo" class="pri big">生成</button></div>
+</aside>
+</div></section>
+
+<div id="pk" hidden role="dialog" aria-modal="true" aria-label="选择素材"><div class="pk-box"><div class="pk-h"><b id="pkT">选择服装</b><input id="pkQ" type="search" placeholder="搜索…" autocomplete="off"><button class="sm pri" id="pkDone" hidden>完成</button><button class="icon" id="pkX" aria-label="关闭">✕</button></div><div id="pkPoseTypes" class="seg sm" role="group" aria-label="姿势图类型" hidden><button type="button" data-pk-type="pose" aria-pressed="true" class="on">线稿</button><button type="button" data-pk-type="depth" aria-pressed="false">深度图</button></div><div class="pk-types" id="pkMaterialTypes" role="group" aria-label="素材分类" hidden></div><div class="pk-g" id="pkG"></div></div></div>
+<div id="cfg" hidden role="dialog" aria-modal="true" aria-labelledby="cfgT"><div class="cfg-box"><div class="pk-h"><b id="cfgT">API 设置</b><button class="icon" id="cfgX" aria-label="关闭">✕</button></div>
+<div class="cfg-b">
+<div class="grp">服务商</div><div class="prov" role="radiogroup" aria-label="服务商"><label><input type="radio" name="prov" value="openai"><span><i class="lg" style="background:#111">O</i><b>OpenAI</b><small>gpt-image-1 · edits</small></span></label><label><input type="radio" name="prov" value="gemini"><span><i class="lg" style="background:#4f7cff">G</i><b>Gemini</b><small>Nano Banana</small></span></label><label><input type="radio" name="prov" value="seedream"><span><i class="lg" style="background:#ff6a00">豆</i><b>豆包 Seedream</b><small>火山方舟 · 国内直连</small></span></label><label><input type="radio" name="prov" value="custom"><span><i class="lg" style="background:#7a7a7a">中</i><b>自定义中转</b><small>OpenAI 兼容</small></span></label></div>
+
+<details class="fine" id="cfLocalSetup"><summary>在本机使用 ComfyUI</summary><p>在项目目录运行 <code>npm start</code>，然后 <a href="http://127.0.0.1:8787/#studio" target="_blank" rel="noopener">打开本机工作台</a></p></details>
+<p class="fine" id="cfHelp"></p><label class="fld" id="cfCheckpointW" hidden>本机模型<select id="cfCheckpoint"></select></label><div class="grp">连接</div><label class="fld">Base URL<input id="cfBase" placeholder="https://api.openai.com" spellcheck="false"></label>
+<label class="fld">API Key<span class="kw"><input id="cfKey" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false"><button class="sm ghost" id="cfEye" type="button">显示</button></span></label>
+<label class="fld">模型<input id="cfModel" list="cfModels" spellcheck="false"><datalist id="cfModels"></datalist></label>
+<div class="grp">高级</div><label class="fld" id="cfProtoW">接口协议<select id="cfProto"><option value="edits">images/edits · multipart（OpenAI 官方格式）</option><option value="json">images/generations · JSON 多图（多数中转 / gpt-image-2）</option><option value="xai">xAI · images/edits JSON（Grok Imagine）</option><option value="gemini">Gemini · models/:generateContent（Nano Banana 等）</option></select></label><label class="fld" id="cfFieldW">图片字段名<select id="cfField"><option value="image[]">image[]（官方，多图）</option><option value="image">image（部分中转）</option></select></label>
+<label class="tg"><input type="checkbox" id="cfProxy" disabled><span><b>通过本站代理转发</b><small>直连时，浏览器将密钥和图片发给填写的地址；此静态版本暂未启用本站代理。</small></span></label>
+<div class="note">API Key 保存在此浏览器。使用公共设备后，请清除密钥。</div>
+<p class="fine" id="cfMsg" aria-live="polite"></p>
+</div>
+<div class="cfg-f"><button class="ghost sm" id="cfClr">清除密钥</button><button class="ghost sm" id="cfExp">导出</button><button class="ghost sm" id="cfImp">导入</button><input type="file" id="cfImpF" accept=".json" hidden><span class="sp"></span><button class="sm" id="cfTest">测试连接</button><button class="pri sm" id="cfSave">保存</button></div></div></div>
+<div id="workspaceDock">
+<button id="trayFab" class="dock-launch" type="button" hidden aria-controls="tray" aria-expanded="false" title="打开生图工作台" aria-label="打开生图工作台">
+ <span class="dock-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="15" height="14" rx="3"/><path d="m6.5 16 3.4-3.6 2.5 2.5 1.8-1.8 1.8 2"/><path class="dock-spark" d="m18 2 .9 2.8 2.8.9-2.8.9L18 9.4l-.9-2.8-2.8-.9 2.8-.9z"/></svg></span><span class="dock-launch-name">创作台</span><span id="trayFilm" aria-hidden="true"></span><em id="trayFabN" hidden>0</em><svg class="dock-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg>
+</button>
+<aside id="tray" hidden tabindex="-1" aria-labelledby="trayTitle">
+ <div class="tray-b"><div class="dock-materials"><section class="dock-block"><div class="dock-heading"><h3>参考素材</h3><small class="tg-empty" id="tgEmpty" hidden>尚未选材</small><button id="trayClear" class="sm ghost">清空</button></div><div class="tray-items" id="trayItems"></div><div class="tg-add" id="tgAddRow"><button data-add="portrait"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg>人像</button><button data-add="costume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-5 3 2.5 4 2-1v10h9V10l2 1L21 7l-5-3c-.8 1.3-2.1 2-4 2s-3.2-.7-4-2z"/></svg>服装</button><button data-add="pose" title="姿势线稿与深度图" aria-label="姿势线稿与深度图"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="4.5" r="1.5"/><path d="m5 10 6-2 4 4 4-1m-7-3-2 6 5 2 2 5m-7-7-1 4-4 3"/></svg>姿势</button><details id="tgMore"><summary title="其他素材" aria-label="其他素材"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></summary><div><button data-add="expr">表情</button><button data-add="hair">发型</button><button data-add="scene">场景</button><button data-add="light">光影</button><button data-add="prop">道具</button><button data-add="furn">家具</button></div></details></div></section>
+<details id="trayComboBox" class="dock-combo"><summary>组合描述</summary><div class="seg sm"><button data-tl="zh">中文</button><button data-tl="en">英文</button></div><pre id="trayText"></pre><div class="tray-act"><button id="trayCopyZh" class="sm">复制中文描述</button><button id="trayCopyEn" class="sm">复制英文提示词</button></div></details>
+</div><div class="tgen"><div class="dock-heading"><label for="tgPrompt">生图提示词</label><button id="tgCopyDraft" class="dock-icon" title="复制提示词" aria-label="复制提示词"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M15 5V4H5v11h1"/></svg></button></div><textarea id="tgPrompt" rows="3" aria-label="生图提示词" placeholder="输入或编辑提示词"></textarea>
+<div class="tgen-row"><label>张数<select id="tgN"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>比例<select id="tgAR"><option value="auto">自动</option><option value="2:3">竖 2:3</option><option value="3:4">竖 3:4</option><option value="9:16">竖 9:16</option><option value="1:1">方 1:1</option><option value="4:3">横 4:3</option><option value="16:9">横 16:9</option></select></label></div>
+<p class="tgen-stat" id="tgStat" role="status" hidden></p><div class="tgen-res" id="tgRes"></div></div></div>
+ <footer class="dock-foot"><h2 class="dock-title"><button id="trayMin" type="button" aria-controls="tray" aria-expanded="true" title="收起工作台" aria-label="收起工作台"><span class="dock-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="15" height="14" rx="3"/><path d="m6.5 16 3.4-3.6 2.5 2.5 1.8-1.8 1.8 2"/><path class="dock-spark" d="m18 2 .9 2.8 2.8.9-2.8.9L18 9.4l-.9-2.8-2.8-.9 2.8-.9z"/></svg></span><span id="trayTitle">创作台</span><small id="trayN" role="status" aria-atomic="true"></small><svg class="dock-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 14 5-5 5 5"/></svg></button></h2>
+ <div class="dock-actions"><button id="tgStudio" class="dock-icon" title="完整工作台" aria-label="完整工作台"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h7v7M20 4l-9 9"/><path d="M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></button><button id="tgCfg" class="sm ghost" aria-label="API 设置" title="API 设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h5m4 0h5M5 17h8m4 0h2"/><circle cx="12" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg><i class="dot" aria-hidden="true"></i><span id="tgProv">未配置 API</span></button><button id="tgGo" class="pri">生成图片</button><button id="tgStop" class="ghost" hidden>停止</button></div></footer>
+</aside>
+</div>
+<div id="tgView" hidden role="dialog" aria-modal="true" aria-label="生成结果"><div class="tgv-bg"></div><figure><img id="tgViewImg" alt="生成结果"><figcaption><button id="tgDl" class="pri sm">下载</button><button id="tgHist" class="sm">在生成记录中查看</button><button id="tgViewX" class="sm ghost">关闭</button></figcaption></figure></div>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="大图预览"><div class="lb-bg"></div><div class="lb-box"><button class="lb-x icon" title="关闭（Esc）" aria-label="关闭">✕</button><button class="lb-nav prev icon" aria-label="上一张">‹</button><button class="lb-nav next icon" aria-label="下一张">›</button>
+<div class="lb-img"><img id="lbImg" alt="" referrerpolicy="no-referrer"><a id="lbMiss" class="lb-miss" href="https://ai-pose-depth-gallery.pages.dev/" target="_blank" rel="noopener">请前往原站查看</a><div class="spin"></div></div><div class="lb-side" id="lbSide"></div></div></div>
+<div id="drawerBg" hidden></div>
+<div id="helpBox" hidden role="dialog" aria-modal="true" aria-label="快捷键"><div class="hb"><h3>快捷键</h3><dl><dt><kbd>/</kbd></dt><dd>聚焦搜索</dd><dt><kbd>R</kbd></dt><dd>随机一个</dd><dt><kbd>T</kbd></dt><dd>切换深浅色</dd><dt><kbd>L</kbd></dt><dd>切换描述语言（中 / 英）</dd><dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>切换栏目</dd><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>大图：上一张 / 下一张</dd><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>大图：切换拍摄角度</dd><dt><kbd>F</kbd></dt><dd>大图：收藏</dd><dt><kbd>A</kbd></dt><dd>大图：加入 / 移出组合</dd><dt><kbd>C</kbd></dt><dd>大图：复制中文描述</dd><dt><kbd>S</kbd></dt><dd>大图：复制分享链接</dd><dt><kbd>Esc</kbd></dt><dd>关闭</dd></dl><button class="pri" data-close>知道了</button></div></div>
+<button id="toTop" class="icon" title="回到顶部" aria-label="回到顶部">↑</button><div id="toast" role="status"></div>
+<section id="histSec" hidden aria-labelledby="histSecT">
+<h2 id="histSecT" class="vh">生成记录</h2>
+<div class="hist-bar" id="histBar"><div class="tbar">
+<span id="histCount" aria-live="polite"></span>
+<label class="hist-sel-all"><input type="checkbox" id="histSelAll"><span>全选</span></label>
+<span id="histSelN" hidden>已选 <b>0</b> 张</span>
+<span class="sp"></span>
+<button id="histZip" class="sm" disabled>打包下载</button>
+<button id="histExp" class="sm" disabled>导出 ZIP</button>
+<button id="histClr" class="sm ghost">清空</button>
+</div></div>
+<div id="histStats" class="hist-stats"></div>
+<main id="histGrid" class="grid hist-grid" aria-live="polite"></main>
+<div id="histEmpty" hidden><div class="emo">🎨</div><h3>还没有生成记录</h3><p>在试穿工作台生成的图片会保存在这里</p><button class="pri sm" data-go="studio">去试穿</button></div>
+</section>
+<footer class="foot"><div class="foot-line"><small>绘影素材库 · 基于 PoseWear 改造</small><a href="#" id="privO">隐私说明</a><a href="https://github.com/atuizz/posewear" target="_blank" rel="noopener">开源项目</a></div><details id="credits"><summary>素材来源与许可</summary><div class="credit-list">
+<p><a href="https://ai-pose-gallery.pages.dev/" target="_blank" rel="noopener">AI Pose Gallery</a> · <a href="https://ai-pose-depth-gallery.pages.dev/" target="_blank" rel="noopener">AI Pose Depth Gallery</a> · <a href="https://ai-costume-gallery.pages.dev/" target="_blank" rel="noopener">AI Costume Gallery</a> · <a href="https://ai-costume-anime-gallery.pages.dev/" target="_blank" rel="noopener">AI Costume Anime Gallery</a> · <a href="https://x.com/giaaibusi" target="_blank" rel="noopener">@giaaibusi</a><span>。非官方整理。图片权利归原作者，转载或商用前请联系原作者。</span></p>
+<p><a href="https://ai-portrait-gallery.pages.dev/" target="_blank" rel="noopener">AI Portrait Gallery</a> · <a href="https://x.com/agi_aibusi" target="_blank" rel="noopener">@agi_aibusi</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a><span>。人像为虚构人物。原作者希望避免原样批量转载。</span></p>
+<p><a href="https://charadb-2fi.pages.dev/" target="_blank" rel="noopener">CharaDB</a> · たき AI<span>。发型与部分动画服装使用原站图片，标签为 CC0，图片版权归原作者。</span></p>
+<p>WaveSpeed AI Emotion Gallery · ICT Face Model Light<span>。表情参考使用 ICT-FaceKit 头模，© USC Institute for Creative Technologies，MIT。</span></p>
+<p>Shisei · wquguru<span>。历代服饰、场景、光影、道具与家具采用 CC0 1.0。</span></p>
+</div></details><!-- category-index --></footer><div id="ageBox" class="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="ageT"><div class="hb"><h3 id="ageT">显示成人向内容？</h3><p id="ageP">包括双人互动、性感类姿势、深度姿势里的双人图，以及内衣、性感类服装。仅适合已满 18 岁的用户。只需确认一次，之后用顶部的「18+」开关随时打开或关闭。</p><div class="row"><button class="sm ghost" id="ageN">暂不</button><button class="sm pri" id="ageY">我已满 18 岁，打开</button></div></div></div><div id="privBox" class="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="privT"><div class="hb"><h3 id="privT">隐私说明</h3><ul class="pl"><li><b>本机存储</b>：收藏、浏览记录、筛选偏好、成人内容开关和试穿记录只保存在你的浏览器（localStorage / IndexedDB），不上传。清除浏览器数据即可删除。</li><li><b>API 密钥</b>：密钥保存在此浏览器。直连时，请求发往所选服务商；此版本不提供本站 API 代理。</li><li><b>代理限制</b>：本站代理在此静态版本中不可用，请使用服务商允许的浏览器直连方式。</li><li><b>统计</b>：站点部署者可以开启 Cloudflare Web Analytics。</li><li><b>图片</b>：姿势、服装、人像和深度姿势均使用外部链接加载，来自 AI Pose Gallery、AI Costume Gallery、AI Costume Anime Gallery、AI Pose Depth Gallery（@giaaibusi）与 AI Portrait Gallery（@agi_aibusi）。发型与部分动画服装的图片由 CharaDB 原站托管、页面直接加载，对方能看到请求的 IP。</li></ul><div class="row"><button class="sm pri" data-close>知道了</button></div></div></div>
+<script src="i18n.js" defer></script><script src="references.js" defer></script><script src="app.js?v=20261129-v14" defer></script><script src="zip.js" defer></script><script src="extras.js" defer></script><script src="image-providers.js" defer></script><script src="studio.js" defer></script><script src="history.js" defer></script><script src="site-shell.js?v=20261202-v21" defer></script></body></html>
