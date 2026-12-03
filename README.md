@@ -4,6 +4,8 @@
 >
 > 文档核对日期：2026-12-02（太平洋时间）。代码基准：`be301a58`。
 
+主网页右上角的「管理后台」按钮可直接跳转到内容管理页面；窄屏时显示管理图标。此入口仅为导航，不提供登录或访问控制。
+
 **常用入口：** [正式网站](https://ai.wyfing.top/) · [内容管理后台](https://ai.wyfing.top/manage.html) · [GitHub 仓库](https://github.com/Gage0149/AI-CRE) · [Actions 部署记录](https://github.com/Gage0149/AI-CRE/actions) · [Pages 设置](https://github.com/Gage0149/AI-CRE/settings/pages)
 
 备用 GitHub Pages 地址：[gage0149.github.io/AI-CRE/](https://gage0149.github.io/AI-CRE/)（配置自定义域名后可能重定向）。

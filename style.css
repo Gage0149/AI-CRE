@@ -1701,3 +1701,11 @@ body[data-view="video"] #pageVideo{display:block}
   .collection-dialog-thumbnails{grid-template-columns:repeat(4,minmax(0,1fr))}
   .masonry-set-count{right:8px;top:8px;padding:5px 8px;font-size:10px}
 }
+
+
+/* Content manager shortcut: shared header, responsive and theme-aware. */
+.top .tools .manage-link{flex:none;width:auto;min-width:40px;height:40px;padding:0 12px;gap:7px;border-radius:999px;color:var(--tx2);background:var(--sf);font-size:13px;font-weight:650;white-space:nowrap;transition:background .2s,color .2s}
+.top .tools .manage-link:hover{background:var(--sf2);color:var(--tx)}
+.top .tools .manage-link svg{width:19px;height:19px;flex:none}
+@media(max-width:1200px){.top .tools .manage-link{width:40px;padding:0}.top .tools .manage-link span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media(max-width:480px){.top{grid-template-columns:auto minmax(0,1fr) auto;column-gap:6px}.top .tools{gap:2px}.top .tools .icon{width:32px}.top .tools .manage-link{width:32px;min-width:32px}.top .search{min-width:0}}
