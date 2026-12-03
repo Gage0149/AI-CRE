@@ -668,7 +668,7 @@ function navigate(tab){
 async function setTab(t,openId,workbenchId){
  // 避免异步旧分类在用户刚切至画廊/作品时重新夺回页面路由。
  const section=location.hash.slice(1).split('/')[0];
- if(!section||section==='home'||section==='gallery'||section==='portfolio'||section==='works'||section==='work'||section==='video'||section==='custom-gallery')return;
+ if(!section||section==='home'||section==='gallery'||section==='portfolio'||section==='works'||section==='work'||section==='video'||section==='tags'||section==='custom-gallery')return;
  const request=++tabRequest,changed=st.tab!==t;
  clearTimeout(qt);
  if(changed&&st.tab&&!isWorkspace(st.tab)&&isWorkspace(t)){
@@ -867,7 +867,7 @@ function openById(id){
 }
 function route(){const [t,id,ref]=location.hash.slice(1).split('/');
  // 首页、画廊、作品由 site-shell.js 管理；不允许旧图库路由重写其 hash。
- if(!t||t==='home'||t==='gallery'||t==='portfolio'||t==='works'||t==='work'||t==='video'||t==='custom-gallery')return;
+ if(!t||t==='home'||t==='gallery'||t==='portfolio'||t==='works'||t==='work'||t==='video'||t==='tags'||t==='custom-gallery')return;
  if(t==='workbench')return setTab(Object.hasOwn(PFX,id)?id:'pose',null,ref||'');
  const tab=TABS.includes(t)?t:'pose';if(!id&&tab==st.tab&&st.list.length)return;if(tab!=st.tab||!st.list.length||!id)setTab(tab,id&&decodeURIComponent(id));else openById(decodeURIComponent(id))}
 // 成人内容开关

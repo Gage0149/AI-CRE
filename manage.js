@@ -17,7 +17,7 @@
   const imageKeys = new Set(['image','thumbnail','cover','poster','preview','original','t','m','i','o']);
   const states = new Map();
   let clearingAll=false, managerReady=false;
-  let eaglePanel=null;
+  let eaglePanel=null,tagPanel=null;
   let config = {groups:[],categories:[]};
   let menuConfig = {gallery:[],portfolio:[],video:[]};
   let configDirty = false, menuConfigDirty = false;
@@ -69,12 +69,13 @@
     {path:'content/gallery.json',name:'画廊',kind:'gallery'},
     {path:'content/portfolio.json',name:'作品',kind:'portfolio'},
     {path:'content/videos.json',name:'视频',kind:'video'},
+    {path:'content/tags.json',name:'Tag 图库',kind:'tags'},
     ...config.categories.filter(c => c.id !== 'gallery' && validPath(c.file)).map(c => ({path:cleanPath(c.file),name:`自定义 · ${c.name}`,kind:'custom'})),
     ...builtins.map(([id,name,path]) => ({path,name:`原图库 · ${name}`,kind:'builtin',id}))
   ];
   const descriptor = path => filenames().find(x => x.path === path);
   function refreshSourceOptions() {
-    const sources = filenames();
+    const sources = filenames().filter(src=>src.kind!=='tags');
     for(const selector of ['#sourceSelect','#migrationSource']){
       const select = $(selector),before = select.value;select.replaceChildren();
       for(const src of sources){const option=document.createElement('option');option.value=src.path;option.textContent=src.name;select.append(option);}
@@ -784,7 +785,7 @@
   }
   function refreshCopyFileOptions(preferred=''){
     const select=$('#copyFileSelect'),before=preferred||select.value;
-    const paths=[configPath,menuConfigPath,'content/gallery.json','content/portfolio.json','content/videos.json',sourcePath,...dirtyPaths()];
+    const paths=[configPath,menuConfigPath,'content/gallery.json','content/portfolio.json','content/videos.json','content/tags.json',sourcePath,...dirtyPaths()];
     const unique=[...new Set(paths)];select.replaceChildren();
     for(const path of unique){
       const option=document.createElement('option');option.value=path;
@@ -883,6 +884,7 @@
       updateDirty();refreshCopyFileOptions(dirtyPaths()[0]||sourcePath);renderJsonPreview();
     }
     if(key==='eagle')eaglePanel?.refresh();
+    if(key==='tags')tagPanel?.refresh();
     if(key==='migration')sourceForMigration().then(result=>result&&reportMigration(result.source));
   }
   async function quickNew(path){
@@ -936,7 +938,7 @@
       for(const path of paths)targets.push({path,source:await prepareClearSource(path)});
       const total=targets.reduce((n,t)=>n+t.source.items.length,0);
       const lines=targets.filter(t=>t.source.items.length).map(t=>(descriptor(t.path)?.name||t.path)+'：'+t.source.items.length+' 条');
-      const hasDraft=!!draft,hasEagle=!!eaglePanel?.hasRows();
+      const hasDraft=!!draft||!!tagPanel?.hasPending(),hasEagle=!!eaglePanel?.hasRows();
       if(!total&&!hasDraft&&!hasEagle)return toast('所选范围内已无内容');
       const message='确定清空 '+total+' 条记录'+(includeBuiltins?'（包含网站自带原始图库）':'（保留网站自带原始图库）')+'？\n'+lines.join('\n')+'\n\n当前编辑表单及 Eagle 导入预览也会清除。菜单和图床文件保留。提交所有对应 JSON 后线上内容才会删除。继续吗？';
       if(!confirm(message))return;
@@ -953,7 +955,7 @@
       collectionImageDraft=[];collectionCoverIndex=null;
       $('#collectionImageBatch').value='';$('#collectionImageRows').replaceChildren();
       $('#itemForm').reset();$('#itemSearch').value='';
-      eaglePanel?.reset();
+      eaglePanel?.reset();tagPanel?.reset();
       renderEditor();renderItems();renderCategories();
       const active=states.get(sourcePath);
       if(active)setText('#sourceStatus',active.items.length+' 条内容 · '+sourcePath);
@@ -977,6 +979,11 @@
       $('.collection-visibility-section').scrollIntoView({behavior:'smooth',block:'start'});
     };
     $('#quickPublish').onclick=()=>activatePanel('export');
+    if(window.TagManager)tagPanel=window.TagManager.mount({
+      load:()=>{if(!managerReady)throw Error('后台尚未初始化');return loadSource('content/tags.json');},
+      changed:()=>{markDirty('content/tags.json');refreshCopyFileOptions('content/tags.json');},
+      toast,export:()=>{activatePanel('export');refreshCopyFileOptions('content/tags.json');renderJsonPreview();}
+    });
     $('#quickEagle').onclick=()=>activatePanel('eagle');
     if(window.EagleCSV)eaglePanel=window.EagleCSV.mount({
       categories:view=>filterRows(view).map(x=>String(x.name||'').trim()).filter(Boolean),
@@ -1025,7 +1032,7 @@
     $('#previewPrefix').onclick=()=>previewPrefix(false);$('#applyPrefix').onclick=()=>previewPrefix(true);
     $('#applyMapping').onclick=applyMapping;$('#exportAll').onclick=exportAll;$('#exportCurrent').onclick=exportCurrent;
     $('#copyFileSelect').onchange=renderJsonPreview;$('#copySelectedFile').onclick=copySelectedFile;
-    window.addEventListener('beforeunload',event=>{if(dirtyPaths().length||formDirty||eaglePanel?.hasPending()){event.preventDefault();event.returnValue='';}});
+    window.addEventListener('beforeunload',event=>{if(dirtyPaths().length||formDirty||eaglePanel?.hasPending()||tagPanel?.hasPending()){event.preventDefault();event.returnValue='';}});
   }
   async function initialize(){
     bind();
@@ -1043,7 +1050,7 @@
       refreshGroupChoices();renderGroups();renderCategories();selectGroup(-1);selectCategory(-1);
       refreshSourceOptions();await changeSource(sourcePath);await renderCollectionFilterList();updateDirty();
       refreshCopyFileOptions(sourcePath);
-      managerReady=true;updateClearContentButton();
+      managerReady=true;updateClearContentButton();if(location.hash==='#tags')activatePanel('tags');
     }catch(error){toast('读取分类配置失败：'+error.message);setText('#sourceStatus',error.message);}
   }
   document.addEventListener('DOMContentLoaded',initialize);

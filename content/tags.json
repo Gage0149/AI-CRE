@@ -1,0 +1,452 @@
+[
+  {
+    "id": "seed-tag-1",
+    "category": "光影",
+    "type": "tag",
+    "zh": "柔和漫射光",
+    "en": "soft diffused light",
+    "description": "适用于自然人像与静物，减少强烈硬阴影",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-2",
+    "category": "光影",
+    "type": "tag",
+    "zh": "窗边自然光",
+    "en": "natural window light",
+    "description": "室内日常摄影",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-3",
+    "category": "光影",
+    "type": "tag",
+    "zh": "轮廓光",
+    "en": "rim lighting",
+    "description": "勾勒主体边缘",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-4",
+    "category": "光影",
+    "type": "tag",
+    "zh": "低调布光",
+    "en": "low-key lighting",
+    "description": "强调暗部和明暗对比",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-5",
+    "category": "光影",
+    "type": "tag",
+    "zh": "黄金时刻",
+    "en": "golden hour lighting",
+    "description": "暖色自然光",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-6",
+    "category": "光影",
+    "type": "tag",
+    "zh": "斑驳光影",
+    "en": "dappled light",
+    "description": "树叶或窗帘形成的光斑",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-7",
+    "category": "构图",
+    "type": "tag",
+    "zh": "三分法构图",
+    "en": "rule of thirds",
+    "description": "平衡主体与留白",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-8",
+    "category": "构图",
+    "type": "tag",
+    "zh": "居中构图",
+    "en": "centered composition",
+    "description": "强调主体",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-9",
+    "category": "构图",
+    "type": "tag",
+    "zh": "负空间",
+    "en": "negative space",
+    "description": "利用留白突出主体",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-10",
+    "category": "构图",
+    "type": "tag",
+    "zh": "框架式构图",
+    "en": "frame within a frame",
+    "description": "借门窗或前景构成画框",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-11",
+    "category": "构图",
+    "type": "tag",
+    "zh": "对角线构图",
+    "en": "diagonal composition",
+    "description": "营造方向感",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-12",
+    "category": "镜头与视角",
+    "type": "tag",
+    "zh": "浅景深",
+    "en": "shallow depth of field",
+    "description": "弱化背景细节",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-13",
+    "category": "镜头与视角",
+    "type": "tag",
+    "zh": "俯视视角",
+    "en": "high-angle view",
+    "description": "从较高位置拍摄",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-14",
+    "category": "镜头与视角",
+    "type": "tag",
+    "zh": "垂直俯拍",
+    "en": "top-down view",
+    "description": "从正上方拍摄",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-15",
+    "category": "镜头与视角",
+    "type": "tag",
+    "zh": "平视视角",
+    "en": "eye-level view",
+    "description": "自然观察视角",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-16",
+    "category": "镜头与视角",
+    "type": "tag",
+    "zh": "环境人像",
+    "en": "environmental portrait",
+    "description": "人物与环境共同叙事",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-17",
+    "category": "摄影质感",
+    "type": "tag",
+    "zh": "真实皮肤纹理",
+    "en": "natural skin texture",
+    "description": "保留自然细节",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-18",
+    "category": "摄影质感",
+    "type": "tag",
+    "zh": "细腻胶片颗粒",
+    "en": "fine film grain",
+    "description": "轻微颗粒感",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-19",
+    "category": "摄影质感",
+    "type": "tag",
+    "zh": "自然抓拍",
+    "en": "candid photography",
+    "description": "避免僵硬摆拍",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-20",
+    "category": "摄影质感",
+    "type": "tag",
+    "zh": "轻微运动模糊",
+    "en": "subtle motion blur",
+    "description": "表现运动瞬间",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-21",
+    "category": "色彩与氛围",
+    "type": "tag",
+    "zh": "低饱和色彩",
+    "en": "muted color palette",
+    "description": "克制柔和的配色",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-22",
+    "category": "色彩与氛围",
+    "type": "tag",
+    "zh": "暖中性色调",
+    "en": "warm neutral tones",
+    "description": "奶油色、米色等自然色调",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-23",
+    "category": "色彩与氛围",
+    "type": "tag",
+    "zh": "冷暖色对比",
+    "en": "warm and cool color contrast",
+    "description": "用色温形成层次",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-24",
+    "category": "色彩与氛围",
+    "type": "tag",
+    "zh": "清透空气感",
+    "en": "airy atmosphere",
+    "description": "轻盈明亮的视觉感受",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-25",
+    "category": "材质与细节",
+    "type": "tag",
+    "zh": "细腻织物纹理",
+    "en": "fine fabric texture",
+    "description": "强调服装面料",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-26",
+    "category": "材质与细节",
+    "type": "tag",
+    "zh": "自然垂坠褶皱",
+    "en": "natural draped folds",
+    "description": "体现真实布料结构",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-27",
+    "category": "材质与细节",
+    "type": "tag",
+    "zh": "柔和丝绸光泽",
+    "en": "soft silk sheen",
+    "description": "表现丝绸材质",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-28",
+    "category": "材质与细节",
+    "type": "tag",
+    "zh": "磨砂表面",
+    "en": "matte finish",
+    "description": "降低反光",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-29",
+    "category": "艺术风格",
+    "type": "tag",
+    "zh": "电影感摄影",
+    "en": "cinematic photography",
+    "description": "叙事性光影与画面",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-30",
+    "category": "艺术风格",
+    "type": "tag",
+    "zh": "杂志编辑摄影",
+    "en": "editorial photography",
+    "description": "适用于时尚与生活方式",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-31",
+    "category": "艺术风格",
+    "type": "tag",
+    "zh": "水彩插画",
+    "en": "watercolor illustration",
+    "description": "柔和透明的色彩层次",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-32",
+    "category": "艺术风格",
+    "type": "tag",
+    "zh": "半写实插画",
+    "en": "semi-realistic illustration",
+    "description": "结合写实结构和插画表达",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-33",
+    "category": "场景与环境",
+    "type": "tag",
+    "zh": "现代简约室内",
+    "en": "modern minimalist interior",
+    "description": "克制的家居空间",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-34",
+    "category": "场景与环境",
+    "type": "tag",
+    "zh": "生活化背景",
+    "en": "everyday lived-in background",
+    "description": "自然生活氛围",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-35",
+    "category": "场景与环境",
+    "type": "tag",
+    "zh": "干净背景",
+    "en": "clean background",
+    "description": "减少无关干扰",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-36",
+    "category": "人物与姿态",
+    "type": "tag",
+    "zh": "自然放松的姿态",
+    "en": "relaxed natural posture",
+    "description": "减少僵硬感",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-37",
+    "category": "人物与姿态",
+    "type": "tag",
+    "zh": "自然表情",
+    "en": "natural facial expression",
+    "description": "减少夸张表演",
+    "adult": false
+  },
+  {
+    "id": "seed-tag-38",
+    "category": "人物与姿态",
+    "type": "tag",
+    "zh": "自然人体比例",
+    "en": "natural body proportions",
+    "description": "保持合理人体结构",
+    "adult": false
+  },
+  {
+    "id": "seed-phrase-1",
+    "category": "摄影质感",
+    "type": "phrase",
+    "zh": "保留细微皮肤纹理、自然毛孔及柔和的光影过渡，避免过度磨皮。",
+    "en": "Preserve subtle skin texture, natural pores, and soft light-to-shadow transitions; avoid excessive smoothing.",
+    "description": "自然写实人像",
+    "adult": false
+  },
+  {
+    "id": "seed-phrase-2",
+    "category": "镜头与视角",
+    "type": "phrase",
+    "zh": "从斜上方进行自然抓拍，人物与背景保持真实空间关系。",
+    "en": "Capture a candid view from a slightly elevated angle, preserving realistic spatial relationships between the subject and background.",
+    "description": "日常照片构图",
+    "adult": false
+  },
+  {
+    "id": "seed-phrase-3",
+    "category": "光影",
+    "type": "phrase",
+    "zh": "让窗外自然光柔和地照亮主体，在阴影区域保留可辨识的细节。",
+    "en": "Let soft natural window light illuminate the subject while retaining readable detail in the shadows.",
+    "description": "室内自然光",
+    "adult": false
+  },
+  {
+    "id": "seed-phrase-4",
+    "category": "材质与细节",
+    "type": "phrase",
+    "zh": "呈现面料真实的垂坠、褶皱和接缝，保持服装结构清晰。",
+    "en": "Render realistic fabric drape, folds, and seams while keeping the garment structure clear.",
+    "description": "服装展示",
+    "adult": false
+  },
+  {
+    "id": "seed-phrase-5",
+    "category": "参考图控制",
+    "type": "phrase",
+    "zh": "保留参考图中的人物五官、发型、表情与拍摄角度，仅修改指定元素。",
+    "en": "Preserve the facial features, hairstyle, expression, and camera angle of the reference image; modify only the specified elements.",
+    "description": "局部编辑指令",
+    "adult": false
+  },
+  {
+    "id": "seed-phrase-6",
+    "category": "参考图控制",
+    "type": "phrase",
+    "zh": "保持参考图的整体构图与背景不变，使新增元素符合原始光照和透视。",
+    "en": "Keep the composition and background of the reference unchanged; match any added elements to the original lighting and perspective.",
+    "description": "图片编辑",
+    "adult": false
+  },
+  {
+    "id": "seed-phrase-7",
+    "category": "画面质量",
+    "type": "phrase",
+    "zh": "保持人体结构、手部细节及物体透视自然，避免重复结构和不合理变形。",
+    "en": "Keep anatomy, hand details, and object perspective natural; avoid duplicated structures and unrealistic distortions.",
+    "description": "通用质量控制",
+    "adult": false
+  },
+  {
+    "id": "seed-phrase-8",
+    "category": "画面质量",
+    "type": "phrase",
+    "zh": "减少不必要的装饰与背景杂物，突出主体并保留适量留白。",
+    "en": "Reduce unnecessary decoration and background clutter, emphasizing the subject with balanced negative space.",
+    "description": "画面简化",
+    "adult": false
+  },
+  {
+    "id": "seed-phrase-9",
+    "category": "色彩与氛围",
+    "type": "phrase",
+    "zh": "使用柔和、低饱和的综合色调，保留自然的肤色和材质色差。",
+    "en": "Use a soft, muted color palette while retaining natural skin tones and material color differences.",
+    "description": "真实摄影",
+    "adult": false
+  },
+  {
+    "id": "seed-phrase-10",
+    "category": "场景与环境",
+    "type": "phrase",
+    "zh": "营造真实居住空间的生活感，让物品的位置和比例符合日常使用逻辑。",
+    "en": "Create a believable lived-in space with object placement and proportions consistent with everyday use.",
+    "description": "家居生活场景",
+    "adult": false
+  },
+  {
+    "id": "seed-phrase-11",
+    "category": "构图",
+    "type": "phrase",
+    "zh": "在主体周围保留呼吸空间，用前景、中景和背景形成清晰层次。",
+    "en": "Leave breathing room around the subject, using foreground, midground, and background to create clear depth.",
+    "description": "空间构图",
+    "adult": false
+  },
+  {
+    "id": "seed-phrase-12",
+    "category": "人物与姿态",
+    "type": "phrase",
+    "zh": "人物姿势自然放松，视线和手部动作与当前场景相符。",
+    "en": "Keep the subject's posture relaxed and natural, with gaze and hand gestures consistent with the scene.",
+    "description": "人像动作",
+    "adult": false
+  }
+]

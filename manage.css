@@ -116,3 +116,8 @@
 .clear-original-option input{width:17px;height:17px;accent-color:#ad2946;flex:none;margin-top:3px}
 .clear-content-dialog .row-actions{justify-content:flex-end}
 .clear-content-dialog .clear-confirm{background:#ad2946;color:#fff;border:1px solid #ad2946;border-radius:10px;padding:10px 15px}
+
+.tag-manage-list{display:grid;gap:6px;max-height:640px;overflow:auto}
+.tag-manage-list .item-choice{text-align:left;white-space:normal;overflow-wrap:anywhere}
+.tag-manage-preview{width:100%;height:220px;object-fit:contain;background:#f2f4f6;border-radius:10px}
+.tag-manage-preview[hidden]{display:none!important}

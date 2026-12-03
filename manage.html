@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>内容与素材管理 · 绘影 AI-CRE</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="manage.css?v=12">
+  <link rel="stylesheet" href="manage.css?v=13">
 </head>
 <body>
   <header class="manage-top">
@@ -35,6 +35,7 @@
       <button type="button" data-panel="migration" aria-selected="false">04 图床迁移</button>
       <button type="button" data-panel="export" aria-selected="false">05 导出与部署</button>
       <button type="button" data-panel="eagle" aria-selected="false">06 Eagle 批量导入</button>
+      <button type="button" data-panel="tags" aria-selected="false">07 Tag 图库</button>
     </nav>
 
     <section id="panel-categories" class="workspace" aria-labelledby="categoriesHeading">
@@ -207,6 +208,22 @@
         <p id="eagleResult" class="field-hint" role="status"></p>
       </div>
     </section>
+    <section id="panel-tags" class="workspace" hidden>
+      <div class="section-head"><h2>Tag 图库管理</h2><p>收藏关键词和优质短句；无需图片，配图和来源均可选。保存后导出 content/tags.json 发布。</p></div>
+      <div class="manage-columns">
+        <article class="panel edit-form"><div class="panel-title"><h3>词条列表</h3><button id="tagNew" type="button" class="primary">＋ 新增词条</button></div><label>搜索词条<input id="tagManageSearch" type="search" placeholder="中英文、分类、备注"></label><div id="tagManageList" class="tag-manage-list"></div><p id="tagManageCount" class="field-hint"></p></article>
+        <article class="panel"><form id="tagManageForm" class="edit-form">
+          <div class="panel-title"><h3 id="tagEditTitle">新增词条</h3></div>
+          <div class="form-grid"><label>分类<input id="tagEditCategory" list="tagCategoryOptions" placeholder="输入新分类或选择已有分类"><datalist id="tagCategoryOptions"></datalist></label><label>类型<select id="tagEditType"><option value="tag">关键词</option><option value="phrase">短句 / 指令</option></select></label></div>
+          <label>中文内容<textarea id="tagEditZh" rows="3"></textarea></label><label>英文内容<textarea id="tagEditEn" rows="3"></textarea></label>
+          <label>用途说明 / 备注<textarea id="tagEditDesc" rows="3"></textarea></label><label>搜索关键词（逗号分隔）<input id="tagEditKeywords"></label>
+          <label>参考图片直链（可选）<input id="tagEditImage" type="url" placeholder="https://img.wyfing.top/..."></label><img id="tagEditPreview" class="tag-manage-preview" alt="参考图预览" hidden>
+          <label>来源网址（可选）<input id="tagEditSource" type="url"></label><label class="checkbox-line"><input id="tagEditAdult" type="checkbox">R18，仅开启后显示</label>
+          <div class="row-actions"><button class="primary" type="submit">保存词条</button><button id="tagDelete" type="button" class="subtle" disabled>删除当前词条</button><button id="tagPublish" type="button" class="subtle">导出与部署</button></div>
+        </form></article>
+      </div>
+      <article class="panel edit-form" style="margin-top:18px"><h3>批量添加</h3><p class="field-hint">每行一个关键词或短句；中英文配对时使用 Tab 分隔。沿用上方分类和类型。相同分类、内容、类型的词条会跳过。</p><label>批量内容<textarea id="tagBulk" rows="6" placeholder="柔和光线&#9;soft lighting&#10;浅景深&#9;shallow depth of field"></textarea></label><div class="row-actions"><button id="tagBulkAdd" type="button" class="primary">批量添加</button></div></article>
+    </section>
   </main>
   <aside class="manage-floating-actions" aria-label="管理快捷工具">
     <button id="clearAllContent" class="manage-float-clear" type="button" disabled title="清空后台内容（含历史及已发布记录）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg><span>一键清空内容</span></button>
@@ -215,7 +232,7 @@
   <dialog id="clearContentDialog" class="clear-content-dialog" aria-labelledby="clearContentTitle">
     <form method="dialog">
       <h2 id="clearContentTitle">一键清空后台内容</h2>
-      <p>默认清空画廊、作品、视频、自定义提示词图库中的全部内容，包括历史添加、已发布、未发布的记录及当前表单、Eagle 导入预览。不受当前栏目、搜索或 R18 筛选限制。</p>
+      <p>默认清空画廊、作品、视频、Tag 图库、自定义提示词图库中的全部内容，包括历史添加、已发布、未发布的记录及当前表单、Eagle 导入预览。不受当前栏目、搜索或 R18 筛选限制。</p>
       <label class="clear-original-option"><input id="clearIncludeBuiltins" type="checkbox">同时清空网站自带的原始提示词图库（姿势、服装、人像等）</label>
       <p class="notice warning">保留一级/二级菜单、网站程序及图床文件。清空结果暂存在后台；只有导出并提交所有对应 JSON 后才会删除线上展示内容。建议先备份。</p>
       <div class="row-actions"><button value="cancel" class="subtle" autofocus>取消</button><button id="confirmClearContent" value="proceed" class="clear-confirm">继续，核对清空范围</button></div>
@@ -224,6 +241,7 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="zip.js" defer></script>
   <script src="eagle-import.js?v=2" defer></script>
-  <script src="manage.js?v=14" defer></script>
+  <script src="tag-manager.js?v=1" defer></script>
+  <script src="manage.js?v=15" defer></script>
 </body>
 </html>

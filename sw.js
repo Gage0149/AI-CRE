@@ -1,5 +1,5 @@
-const VERSION = 'aihuihua-ai-cre-clear-all-v18';
-const PRECACHE = ['./','index.html','theme.js','style.css','app.js','image-providers.js','studio.js','extras.js','zip.js','history.js','i18n.js','references.js','site-shell.js','content/gallery.json','content/portfolio.json','config/prompt-menus.json','config/collection-menus.json','content/videos.json','favicon.svg'];
+const VERSION = 'aihuihua-ai-cre-tag-library-v19';
+const PRECACHE = ['./','index.html','theme.js','style.css','app.js','image-providers.js','studio.js','extras.js','zip.js','history.js','i18n.js','references.js','site-shell.js','content/gallery.json','content/portfolio.json','config/prompt-menus.json','config/collection-menus.json','content/videos.json','content/tags.json','tag-library.js','favicon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
