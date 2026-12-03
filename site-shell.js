@@ -12,17 +12,19 @@
   // 画廊、作品、视频的二级菜单统一来自独立文件；素材 subcategory / tags 不会自动创建菜单。
   // 分类 R18 与单条素材 R18 完全独立，素材未配置成人标记时默认公开。
   const collectionFilters = {gallery:[],portfolio:[],video:[]};
-  let collectionFiltersPending;
+  let collectionFiltersPending, collectionFiltersLoadedAt=0;
   function loadCollectionFilters() {
-    if (!collectionFiltersPending) collectionFiltersPending = fetch(siteFile('config/collection-menus.json'), {cache:'no-store'})
+    if (!collectionFiltersPending && Date.now()-collectionFiltersLoadedAt>10000) collectionFiltersPending = fetch(siteFile('config/collection-menus.json'), {cache:'no-store'})
       .then(response => {if (!response.ok) throw Error('HTTP '+response.status);return response.json();})
       .then(config => {
+        if (!config || typeof config!=='object' || Array.isArray(config)) throw Error('二级菜单配置格式错误');
         for (const view of ['gallery','portfolio','video']) {
           const rows = config?.[view];
           collectionFilters[view] = Array.isArray(rows) ? rows.filter(row => row && typeof row.name === 'string' && row.name.trim()) : [];
         }
-      }).catch(error => console.warn('画廊/作品/视频二级菜单配置读取失败，使用空菜单', error));
-    return collectionFiltersPending;
+        collectionFiltersLoadedAt=Date.now();
+      }).catch(error => console.warn('画廊/作品/视频二级菜单配置读取失败，使用现有菜单', error)).finally(()=>{collectionFiltersPending=null;});
+    return collectionFiltersPending || Promise.resolve();
   }
   // 画廊、作品共用顶部 R18 状态；未标记的素材默认公开。
   const isAdultItem = item => !!item && (item.adult === true || item.r18 === true || item.nsfw === true);
@@ -69,7 +71,8 @@
   let selectedCollectionIndex = 0;
   const safeURL = value => {
     try {
-      const result = new URL(String(value || ''), base);
+      const raw=String(value||'').trim();if(!raw)return '';
+      const result = new URL(raw, base);
       return /^https?:$/.test(result.protocol) ? result.href : '';
     } catch { return ''; }
   };

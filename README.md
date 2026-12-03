@@ -189,7 +189,7 @@ AI-CRE/                       ← GitHub 仓库根目录
 - 在「03 图片、视频与提示词」选择一条作品，把「二级分类」选为「电影感」。
 - 发布 `config/collection-menus.json` 和 `content/portfolio.json`。
 
-仅给图片添加 `tags: ["电影感"]` 不会生成「电影感」按钮；`tags` 是标签，`subcategory` 才是归类字段，且按钮名称必须先登记到 `collection-menus.json`。
+仅给图片添加 `tags: ["电影感"]` 不会生成「电影感」按钮；`tags` 是标签，`subcategory` 才是归类字段，且按钮名称必须先登记到 `config/collection-menus.json`。
 
 #### 哪些情况绝对不要改代码？
 
@@ -453,7 +453,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 | --- | --- | --- |
 | `id` | 唯一编号 | 同一视频文件中不能重复 |
 | `title` | 视频标题 | 显示在视频卡片上 |
-| `subcategory` | 视频二级分类 | 必须与 `collection-menus.json` 中已登记的分类名称一致；可留空 |
+| `subcategory` | 视频二级分类 | 必须与 `config/collection-menus.json` 中已登记的分类名称一致；可留空 |
 | `video_url` | 视频文件直链 | 必填，必须可公开访问；前台也兼容 `video` 或 `src` |
 | `thumbnail` | 视频封面图 | 建议填写；前台也兼容 `cover` 或 `image` |
 | `description` | 视频介绍 | 显示在视频卡片上 |
@@ -508,7 +508,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 }
 ```
 
-**这只是结构示例，不要整段覆盖当前的 `categories.json`！** 正式修改时应保留文件中现有的 `categories`，只向 `groups` 和 `categories` 数组追加新对象。
+**这只是结构示例，不要整段覆盖当前的 `config/prompt-menus.json`！** 正式修改时应保留文件中现有的 `categories`，只向 `groups` 和 `categories` 数组追加新对象。
 
 字段解释：
 
@@ -547,7 +547,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 ### 8.3 重命名、排序、删除自定义分类
 
 - **改显示名称**：在管理页面点击对应项目再编辑名称，或手动修改 `name`；一般无需更改 ID/文件名。
-- **调整顺序**：使用管理页面的上/下箭头，最后导出 `categories.json`。
+- **调整顺序**：使用管理页面的上/下箭头，最后导出 `config/prompt-menus.json`。
 - **删除一级菜单**：管理页面会把原来属于它的二级图库移回默认「环境与物件」，**不会删除图片**。
 - **从菜单移除二级图库**：只移除 `categories` 配置；已上传到 GitHub 的 JSON 文件**不会自动删除**。
 - **不要轻易改 ID 和文件路径**：可能影响收藏、链接和其他数据引用；建议新建分类并逐步迁移，而不是直接改已投入使用的 ID。
@@ -754,7 +754,7 @@ costumes/         ← 逐步迁移的服装参考
 | `true` | `false` | **菜单按钮隐藏**，非成人素材仍可在「全部」中看到 | 都显示 |
 | `true` | `true` | 菜单按钮和素材都隐藏 | 都显示 |
 
-分类配置不会自动修改素材的 R18 标记；素材的 R18 标记也不会自动决定菜单按钮是否显示。只有明确登记在 `collection-menus.json` 的分类才会生成按钮；未登记的内容分类不会生成菜单，但内容本身不受影响。提示词页面的菜单仍由 `categories.json` 中的 `groups` / `categories` 控制。
+分类配置不会自动修改素材的 R18 标记；素材的 R18 标记也不会自动决定菜单按钮是否显示。只有明确登记在 `config/collection-menus.json` 的分类才会生成按钮；未登记的内容分类不会生成菜单，但内容本身不受影响。提示词页面的菜单仍由 `config/prompt-menus.json` 中的 `groups` / `categories` 控制。
 
 R18 不提供私密访问保护；不应把需要真正保密的图片、视频或提示词放在公开的 GitHub Pages JSON 或公开图床中。
 
@@ -1307,7 +1307,7 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 
 - **删除画廊/作品/视频分类菜单**：只会从 `config/collection-menus.json` 移除菜单规则，不会自动删除已有图片或视频。原记录仍可在「全部」中看到，但不会再有对应筛选按钮。
 - **删除图片/视频记录**：在后台选中记录，点击「删除条目」，再导出并发布对应 JSON 后才会真正从网站数据中移除。
-- **重命名画廊/作品/视频分类**：除了修改 `collection-menus.json` 中的名称，还要把对应内容记录的 `subcategory` 全部改成完全相同的新名称；否则旧记录不会进入新分类。
+- **重命名画廊/作品/视频分类**：除了修改 `config/collection-menus.json` 中的名称，还要把对应内容记录的 `subcategory` 全部改成完全相同的新名称；否则旧记录不会进入新分类。
 - **重命名提示词自定义一级菜单**：修改 `config/prompt-menus.json` 中对应 group 的 `name` 即可，通常不要改 `id`。
 - **重命名提示词自定义二级图库**：修改对应 category 的 `name` 即可；不要随意改 `id` 和 `file` 路径。
 - **从提示词菜单移除自定义图库**：移除 `config/prompt-menus.json` 中的 category 配置不会自动删除 JSON 文件；如果确定不再需要，先备份，再单独删除不再引用的数据文件。

@@ -204,7 +204,7 @@
       const source=await loadSource(menuPaths[view]);
       if(view!==$('#collectionFilterView').value)return;
       for(const item of source.items){
-        const name=String(item.subcategory||item.category||'其他').trim();
+          const name=String(item.subcategory||item.category||'未分类').trim();
         if(name&&name!=='未分类'&&!records.has(name)&&!unconfigured.includes(name))unconfigured.push(name);
       }
     }catch(error){toast('分类读取失败：'+error.message);}
@@ -486,7 +486,7 @@
     $('#itemCategorySelectWrap').firstChild.textContent=isVideo?'视频分类（可选）':'二级分类（可选）';
     $('#goCategoryConfig').textContent=isVideo?'＋ 新增或管理视频分类':'＋ 新增或管理二级分类';
     safeSelect('#itemCategory',draft[keys.categoryKey]||'');
-    if(menuView)refreshItemCategoryChoices(String(draft[keys.categoryKey]||'').trim());
+    if(menuView)refreshItemCategoryChoices(itemCategoryValue(draft,info).trim());
     else $('#itemCategoryHelp').textContent='这是提示词图库的数据分类；提示词菜单在「01 提示词分类」管理。tags 不会创建菜单。';
     safeSelect('#itemZh',draft[keys.zhKey]||'');safeSelect('#itemEn',draft[keys.enKey]||'');
     safeSelect('#itemDescription',draft.description||'');safeSelect('#itemTags',Array.isArray(draft.tags)?draft.tags.join(', '):'');
@@ -529,7 +529,7 @@
     const collection=!!collectionKind(sourcePath),menuView=menuKind(sourcePath);
     const category=menuView?$('#itemCategorySelect').value.trim():$('#itemCategory').value.trim();
     if(menuView){
-      if(category)draft[keys.categoryKey]=category;
+      if(category){draft[keys.categoryKey]=category;delete draft.category;delete draft.cat;}
       else {delete draft.subcategory;delete draft.category;delete draft.cat;}
     }else draft[keys.categoryKey]=category;
     draft[keys.zhKey]=$('#itemZh').value.trim();draft[keys.enKey]=$('#itemEn').value.trim();
@@ -551,7 +551,9 @@
       const extra=$('#itemMultipleImages').checked?[...new Set($('#itemAdditionalImages').value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean))]:[];
       if($('#itemMultipleImages').checked&&!extra.length)return toast('请填写至少一张附加图片的直链，或关闭多图选项');
       if(extra.some(v=>!validUrl(v)))return toast('附加图片地址必须为完整 HTTP(S) 直链');
-      if(extra.length)draft.additional_images=extra;else delete draft.additional_images;
+      const uniqueExtra=extra.filter(url=>url!==String(draft.image||draft.thumbnail||'').trim());
+      if($('#itemMultipleImages').checked&&!uniqueExtra.length)return toast('附加图片不能和展示图重复');
+      if(uniqueExtra.length)draft.additional_images=uniqueExtra;else delete draft.additional_images;
       if(collectionTitle)draft.collection_title=collectionTitle;else delete draft.collection_title;
       if(collectionDescription)draft.collection_description=collectionDescription;else delete draft.collection_description;
       if($('#itemCollectionCover').checked)draft.collection_cover=true;else delete draft.collection_cover;
@@ -609,7 +611,7 @@
       if(Array.isArray(value))return value.forEach(visit);
       if(!value||typeof value!=='object')return;
       for(const [key,v] of Object.entries(value)){
-        if(key==='reference_images'&&Array.isArray(v)){
+        if((key==='reference_images'||key==='additional_images')&&Array.isArray(v)){
           v.forEach((url,index)=>{
             if(typeof url!=='string')return;
             const next=transform(url);
