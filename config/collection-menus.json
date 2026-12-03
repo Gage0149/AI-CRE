@@ -15,6 +15,10 @@
     {
       "name": "二次元",
       "adult": false
+    },
+    {
+      "name": "封面",
+      "adult": false
     }
   ],
   "portfolio": [
