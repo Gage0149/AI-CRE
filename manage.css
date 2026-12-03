@@ -71,3 +71,16 @@
 .preview{height:clamp(280px,48vw,560px);grid-template:minmax(0,1fr)/minmax(0,1fr)}
 .preview img,.preview video{display:block;width:100%;height:100%;min-height:0;min-width:0;max-width:100%;max-height:100%;object-fit:contain}
 @media(max-width:620px){.collection-image-editor{padding:12px}.collection-image-preview{height:clamp(240px,85vw,420px)}}
+
+/* 全局管理快捷工具：返回顶部与清除本次新增 */
+.manage-floating-actions{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.manage-floating-actions button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:43px;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);box-shadow:0 4px 18px #17233112;font-size:12px;font-weight:650}
+.manage-floating-actions svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.manage-floating-actions .manage-float-clear{color:#ad2946}
+.manage-floating-actions .manage-float-clear:not(:disabled):hover{background:#fff3f5;border-color:#ecc3cf}
+.manage-floating-actions .manage-float-top:hover{background:#f3f5f6}
+.manage-floating-actions button:disabled{opacity:.55;cursor:default}
+.manage-floating-actions small{min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px;border-radius:999px;background:#fff0f3;color:#ad2946;font-size:10px}
+.manage-floating-actions small[hidden]{display:none}
+.manage-main{padding-bottom:144px}
+@media(max-width:620px){.manage-floating-actions{right:10px;bottom:calc(10px + env(safe-area-inset-bottom));gap:6px}.manage-floating-actions button{min-height:42px;padding:9px 11px}.manage-main{padding-bottom:132px}}

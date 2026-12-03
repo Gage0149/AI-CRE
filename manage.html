@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>内容与素材管理 · 绘影 AI-CRE</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="manage.css?v=9">
+  <link rel="stylesheet" href="manage.css?v=10">
 </head>
 <body>
   <header class="manage-top">
@@ -183,8 +183,12 @@
       </article>
     </section>
   </main>
+  <aside class="manage-floating-actions" aria-label="管理快捷工具">
+    <button id="clearSessionNew" class="manage-float-clear" type="button" disabled title="仅清除本次会话新增且未发布的图片、视频；不删除已有内容"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg><span>清除本次新增</span><small id="sessionNewCount" hidden>0</small></button>
+    <button id="manageToTop" class="manage-float-top" type="button" title="返回页面顶部" aria-label="返回页面顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>返回顶部</span></button>
+  </aside>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="zip.js" defer></script>
-  <script src="manage.js?v=11" defer></script>
+  <script src="manage.js?v=12" defer></script>
 </body>
 </html>
