@@ -1,5 +1,36 @@
 [
 {
+  "id": "new-1795760847642",
+  "title": "漫画风角色拼贴画",
+  "subcategory": "二次元",
+  "image": "https://k-vault-eaj.pages.dev/file/tgs_eyJ2IjoxLCJmIjoiQlFBQ0FnRUFBeUVHQUFUbmpFVXJBQU5CYXdrakE1ZTNkdnJxVTZKcEhMeFFtc2FGWUZJQUFwUUtBQUpuWlZCRWxGbmtqWldfclBVOUJBIiwiZSI6ImpwZyIsIm4iOiJIWUVrR3llYVVBQXVWWFcuanBnIiwibSI6ImltYWdlL2pwZWciLCJzIjo1NTc3NTgsInQiOjE3OTU3NjA5MDAwNTEsIm1pZCI6NjV9.FmNAQ7Yx6iXgZse0GL-41IKDJ_ouNW5uAR9TEZtpPZs.jpg",
+  "prompt_zh": "“风格”：日本动漫漫画风格，线条简洁明了，带有柔和的渲染效果。“宽高比”：3:4。“构图”：垂直分层的角色拼贴画，包含四个女性角色。中央有一个较大的特写肖像，周围还有三个较小的肖像，这些肖像自然地相互重叠。“角色描述”：  \n“女孩 1”：短发黑色发型，圆框眼镜，黑色服装，表情平静。  \n“女孩 2”：头发乱糟糟地扎着，穿着蓝色高领毛衣，侧身站立。  \n“女孩 3”：长发卷曲，棕色头发，穿着奶油色毛衣，表情沉思。  \n“女孩 4”：长直发，颜色为深色，穿着红色连帽衫，表情温柔。  \n“角色设计”：每个角色都有独特的面部特征、发型、发长、姿势、表情和服装。没有重复的角色形象。  \n“色彩”：全彩插图，各角色的服装颜色鲜艳但平衡搭配，皮肤色调自然，头发细节丰富，背景颜色以淡色调为主。\",  \"background\": \"简洁的白色背景，上面有柔和颜色的几何图案。\",  \"quality\": \"高质量的动画插图，眼睛细节丰富，面部表情生动，头发渲染精美。\",  \"negative_prompt\": \"没有文字，没有水印，没有标志，不是灰度效果，不是单色效果，没有重复字符，没有相同的面部表情。\"}",
+  "prompt_en": "",
+  "adult": false,
+  "tags": [
+    "角色",
+    "漫画风格",
+    "拼贴"
+  ]
+},
+{
+  "id": "new-1795922367042",
+  "title": "线条人像",
+  "subcategory": "艺术",
+  "image": "https://img.wyfing.top/r2_1795922403881_hdblyy.png",
+  "prompt_zh": "请参照参考图片的构图、姿势、发型以及服装的轮廓，将这些元素保留下来，然后将其转换为以下 3D 线稿样式。\n\n【风格与表现】\n・3D Wireframe Mesh 风格，类似 CAD 建模界面的样式\n・背景是完全漆黑色的（单色黑色背景）\n・所拍摄物体的立体感是通过仅使用细而均匀的白色发光网格线（多边形网格）来表现的。\n・完全避免了肌肤的质感和阴影、纹理以及肤色的表现\n\n【禁止事项・屏幕清理（请务必遵守）】\n・完全不显示文本、字符、英数字、符号、用户界面元素、坐标轴（X/Y/Z 轴、箭头）、相机信息、网格布局等元素（完全文本 less 模式）\n\n【面部和发型的设计（最为重要）】\n・完全排除面部五官的描绘：不绘制眼睛、眼皮、眉毛、鼻子、嘴唇、嘴巴、牙齿等面部特征，而是使用光滑的曲面网格来构建出一个“完全无特征的、机械般的假人形头部”。\n・发型细节再现：前额的发束、侧面的短发流型，以及头部的立体结构，都通过精确细致的线条描画出来，完全遵循了参考图片的样式。\n・服装（Tanktop）和身体线条均采用白色多边形网状结构材质制成。",
+  "prompt_en": "",
+  "adult": false,
+  "tags": [
+    "人像",
+    "艺术",
+    "线条"
+  ],
+  "reference_images": [
+    "https://img.wyfing.top/r2_1795922403969_xxryql.png"
+  ]
+},
+{
   "id": "new-1795759202026",
   "title": "黑丝ρʕ•̫͡•ʔϠ",
   "subcategory": "性感",
@@ -14,18 +45,128 @@
   "description": "grok"
 },
 {
-  "id": "new-1795760847642",
-  "title": "漫画风角色拼贴画",
-    "subcategory": "二次元",
-  "image": "https://k-vault-eaj.pages.dev/file/tgs_eyJ2IjoxLCJmIjoiQlFBQ0FnRUFBeUVHQUFUbmpFVXJBQU5CYXdrakE1ZTNkdnJxVTZKcEhMeFFtc2FGWUZJQUFwUUtBQUpuWlZCRWxGbmtqWldfclBVOUJBIiwiZSI6ImpwZyIsIm4iOiJIWUVrR3llYVVBQXVWWFcuanBnIiwibSI6ImltYWdlL2pwZWciLCJzIjo1NTc3NTgsInQiOjE3OTU3NjA5MDAwNTEsIm1pZCI6NjV9.FmNAQ7Yx6iXgZse0GL-41IKDJ_ouNW5uAR9TEZtpPZs.jpg",
-  "prompt_zh": "“风格”：日本动漫漫画风格，线条简洁明了，带有柔和的渲染效果。“宽高比”：3:4。“构图”：垂直分层的角色拼贴画，包含四个女性角色。中央有一个较大的特写肖像，周围还有三个较小的肖像，这些肖像自然地相互重叠。“角色描述”：  \n“女孩 1”：短发黑色发型，圆框眼镜，黑色服装，表情平静。  \n“女孩 2”：头发乱糟糟地扎着，穿着蓝色高领毛衣，侧身站立。  \n“女孩 3”：长发卷曲，棕色头发，穿着奶油色毛衣，表情沉思。  \n“女孩 4”：长直发，颜色为深色，穿着红色连帽衫，表情温柔。  \n“角色设计”：每个角色都有独特的面部特征、发型、发长、姿势、表情和服装。没有重复的角色形象。  \n“色彩”：全彩插图，各角色的服装颜色鲜艳但平衡搭配，皮肤色调自然，头发细节丰富，背景颜色以淡色调为主。\",  \"background\": \"简洁的白色背景，上面有柔和颜色的几何图案。\",  \"quality\": \"高质量的动画插图，眼睛细节丰富，面部表情生动，头发渲染精美。\",  \"negative_prompt\": \"没有文字，没有水印，没有标志，不是灰度效果，不是单色效果，没有重复字符，没有相同的面部表情。\"}",
+  "id": "new-1796264881052",
+  "title": "女性低饱和度居家自拍照",
+  "subcategory": "人像",
+  "image": "https://img.wyfing.top/r2_1796264815424_hpjgz6.jpg",
+  "prompt_zh": "",
+  "prompt_en": "A young adult woman taking a low-saturation, casual home-style selfie portrait in front of a solid light beige indoor wall. She has long, straight black hair reaching her waist, with smooth, naturally glossy strands and no obvious perm or dyed styling. Some strands fall naturally along the sides of her face and over her shoulders, creating a clean and effortless look.  \n\nShe is standing facing the camera, with her arms crossed over her chest. Her head is lowered and slightly tilted to one side. Her long hair naturally drapes down, partially covering her face. Her posture is relaxed and quiet, creating a cool, understated, cozy indoor atmosphere.  \n\nHer makeup is fresh, natural, and translucent, featuring a delicate matte base, subtle eye makeup, long curled eyelashes, and naturally nude-toned lips, creating a convincing no-makeup makeup look.  \n\nOutfit: A fitted, cropped, light gray long-sleeved top with black fabric panels at the cuffs. The garment features natural fabric wrinkles and subtly accentuates her waistline. A black thin-strap top is worn underneath.  \n\nPhotography style: Vertical portrait, authentic native smartphone front-camera snapshot, ultra-realistic portrait photography, natural shallow depth of field with slight background blur, soft natural indoor lighting. Realistic skin texture with clearly visible fine pores and subtle facial peach fuzz. Low-saturation color grading and a simple, clean background.  \n\nNo heavy makeup, no excessive skin retouching, no artificial plastic-looking skin, no text, no subtitles, no decorative typography, no stickers, no watermarks, and no interface elements.",
+  "adult": false,
+  "tags": [
+    "人像",
+    "自拍",
+    "写真"
+  ]
+},
+{
+  "id": "new-1796265240453",
+  "title": "地板低角度拍摄",
+  "subcategory": "人像",
+  "image": "https://img.wyfing.top/r2_1796265190994_ucevir.jpg",
+  "prompt_zh": "",
   "prompt_en": "",
   "adult": false,
   "tags": [
-    "角色",
-    "漫画风格",
-    "拼贴"
+    "人像"
   ]
+},
+{
+  "id": "new-1796265359676",
+  "title": "女性手机自拍摄影风",
+  "subcategory": "人像",
+  "image": "https://img.wyfing.top/r2_1796265349000_7kvdzb.jpg",
+  "prompt_zh": "写实手机自拍摄影风格，成年亚洲女性室内楼梯间自拍写真，竖版构图，近距离半身到大腿取景，真实手机前置摄像头拍摄质感，低机位近距离拍摄，带有自然手机广角透视效果。\n\n女性拥有黑色长卷发，头发自然披散在肩膀两侧，发丝柔顺有轻微蓬松感，发尾带自然弧度，额前有轻薄空气刘海和碎发修饰脸型。五官精致柔和，眼睛明亮有神，皮肤白皙细腻，妆容精致但自然，带淡粉色腮红，水润玻璃感唇妆，脸颊有自然高光，表情温柔微笑，眼神看向镜头，呈现轻松随性的自拍氛围。\n\n人物身体微微前倾靠近镜头，采用低角度自拍视角，肩膀略微倾斜，脸靠近镜头，形成近距离人像压迫感。一只手自然放在身体侧后方，另一侧手臂弯曲，姿势放松，像在楼梯间随手记录生活照片。\n\n穿着白色宽松针织开衫外套，长袖设计，柔软细腻针织材质，前方自然敞开，袖口略宽松，带有轻微垂坠感。内搭白色吊带背心/细肩带上衣，简约款式，柔软棉质面料，领口自然贴合身体，整体呈现干净清新的居家休闲风。下身搭配黑色修身长裤，深色弹性面料，贴合腿部线条，与白色上衣形成明显黑白色彩对比。\n\n佩戴精致银色项链，吊坠位于锁骨中央，简约闪亮，增加高级感。整体造型为温柔、干净、成熟又自然的日常穿搭。\n\n背景为现代室内楼梯区域，米白色石材台阶，黑色金属玻璃扶手，暖黄色顶部灯光照明，墙面简洁高级，具有酒店、公寓或高级住宅楼梯间氛围。环境干净，没有杂乱物品。\n\n摄影效果：真实手机自拍照片质感，前置摄像头视角，轻微广角畸变，近距离人像摄影，暖色室内灯光，柔和阴影，高动态范围，真实皮肤纹理，轻微背景虚化，生活写真风格，不像商业棚拍。\n\n画面比例：竖版9:16，高清真实摄影，4K细节，自然色彩，手机随手拍效果。\n\n负面提示词：\n不要改变白色针织外套，不要改成西装或卫衣，不要改变白色内搭，不要去掉黑色长裤，不要改变楼梯间背景，不要增加帽子或其他配饰，不要浓妆，不要夸张磨皮，不要塑料皮肤，不要动漫风，不要AI脸，不要改变自拍角度，不要错误手指，不要多余肢体。",
+  "prompt_en": "",
+  "adult": false,
+  "tags": [
+    "人像",
+    "自拍",
+    "写真"
+  ]
+},
+{
+  "id": "new-1796265608860",
+  "title": "极简时尚封面感",
+  "subcategory": "海报",
+  "image": "https://img.wyfing.top/r2_1796265493350_3qsj8t.jpg",
+  "prompt_zh": "极简时尚封面感，editorial 人像摄影，独立艺术企划主视觉，一位具有冷静、疏离、强烈自我意识的人物站在画面前景，低机位大透视构图，人物身体形成锐利纵深线条，面部被伦勃朗光塑造出清晰明暗三角，深色背景中叠加三重曝光影像：城市建筑剪影、模糊的人群轨迹、抽象纸张纹理，整体像艺术杂志封面，留出明确标题区域，版式克制，高级留白，人物衣服带有写着 “VOXCAT” 的吊牌，身上有细小 “VOX CAT” 纹身，画面左上角有 stylized V 与猫元素组成的图形 logo，右下角有 “voxCAT” 签名，画面干净清晰，颗粒感克制，手部结构自然准确，面部清晰，姿态有表现力。",
+  "prompt_en": "",
+  "adult": false,
+  "tags": [
+    "时尚",
+    "摄影",
+    "封面"
+  ]
+},
+{
+  "id": "new-1796265821772",
+  "title": "电影感叠影视觉作品",
+  "image": "https://img.wyfing.top/r2_1796265783861_4b64mj.jpg",
+  "prompt_zh": "围绕任意主题对象生成一张具有电影感叠影关系的视觉作品：画面先让一个巨幅近距离主题主形体占据背景，局部被大胆裁切，只露出最能承载情绪的纹理、轮廓或凝视点，使它像记忆中的巨大存在压在整张画面之后；前景放入一个小尺度但清晰的主题载体，位置靠近下方视觉重心，保持完整轮廓和明确姿态，与背景巨像形成远近、大小、沉默与行动的张力。背景主形体以低饱和、柔雾化、颗粒感的影像方式处理，边缘自然消隐，保留皮肤般或材质般的细腻灰阶、轻微暗角和胶片噪点；前景主题载体使用从主题自身材质、情绪和叙事中提取的高识别强调色，少量而集中，作为唯一强情绪色块。色彩系统保留大面积冷静中性底、清晰深浅层次、低饱和支撑色和小面积明亮强调色的关系，整体情绪克制、亲密、带一点压迫感但仍干净通透，暗部要清晰不浑浊，颗粒是影像质感而不是脏污。文字作为图像结构的一部分而非说明书：使用稀疏字距的小号信息字横向分布，中心叠加一处更有手写痕迹或书法速度感的主标题，让文字穿过前景与背景之间，形成被记忆覆盖又被重新看见的停顿。整体避免热闹叙事和复杂场景，保留大块安静留白、单一强焦点、层层叠压的阅读路径，以及一种像电影片名画面般的悬念和余味。\n\n——————\n发布预热: 竖版 9:16，背景是手机镜头模组的巨大裁切近景，玻璃反光像一只沉默的眼睛，前景下方放完整手机立在桌边\n屏幕文案: 主标题“看见夜的边界”，小字写“新品直播 / 6月18日 20:00 / 预约提醒已开启”\n产品细节: 只让电源键旁的一条冷白提示灯发亮，桌面不要放多余配件",
+  "prompt_en": "",
+  "adult": false,
+  "tags": [
+    "电影感",
+    "视觉作品"
+  ]
+},
+{
+  "id": "new-1796266163644",
+  "title": "电影宣传气质人物画面",
+  "subcategory": "海报",
+  "image": "https://img.wyfing.top/r2_1796266015116_dqtso8.jpg",
+  "prompt_zh": "围绕具体主题内容生成一张具有电影宣传气质的人物画面：让核心人物处在被自然环境层层包裹出的观察窗口中，人物位于视觉重心附近，身体被前景枝叶、藤蔓或主题环境材质部分遮挡，只露出脸部与少量上半身，视线向上或望向画外，使画面像从密集世界里偶然捕捉到一个安静瞬间。前景要形成真实的深度包围，边缘密、中央开，叶片或同类主题元素有清晰大小层次、遮挡关系和湿润光泽，背景保持柔化散景与通风感，人物面部接受柔和自然光，肤色干净，神情克制、好奇、带一点成长前的沉默。色彩从具体主题自身的环境、材质、季节与情绪中提取，保留大面积清透明亮的基底、较深结构色压住边缘、少量高明度受光面引导视线、白色信息文字作为最干净的视觉锚点；整体保持明亮、清新、湿润、洁净的情绪，色阶清晰，饱和度受控，暗部透明而不浑浊。文字系统以手写感片名作为核心记忆点，白色笔触厚薄不均，像被自然包围后从画面中央偏下长出来，旁边配少量细瘦署名信息；顶部可安排小尺度奖项或标识符号，左右边缘放极细的制作名单，底部保留手写口吻的日期或短句，让信息密度服务于电影感而不抢走人物。整体质感为自然光胶片摄影，细腻颗粒、轻微柔焦、真实景深、安静留白与被植物包围的亲密压迫并存，避免变成普通人像写真或平铺装饰插画。\n\n——————\n应援屏竖图: 竖版 3:4，以成毅式古装清冷气质作为氛围参考，但画面是新的成年演员感人物，不做真人复制或官方活动暗示\n画面里的字: 手写白字“春山有信”，边缘细字写生日快乐 / 愿你一路有光\n场景选择: 人物从竹叶、浅色帷幔和雨雾之间望向画外，适合粉丝做线下大屏或超话封面",
+  "prompt_en": "",
+  "adult": false,
+  "tags": [
+    "电影",
+    "宣传",
+    "海报"
+  ]
+},
+{
+  "id": "new-1796266260852",
+  "title": "梦幻纸艺展览视觉海报",
+  "subcategory": "海报",
+  "image": "https://img.wyfing.top/r2_1796266248276_iz56yr.jpg",
+  "prompt_zh": "生成一张 4:5 竖版、高完成度的梦幻纸艺展览视觉海报，主题为《打开她的梦 / OPEN HER DREAM》。\n\n整张画面是一张完整的展览海报，而不是普通人物插画。画面采用“纸雕立体书 / pop-up book / layered paper art”的创意机制：底部是一本文字书页被打开的立体书，书页中央向上展开一个层层叠叠的梦境纸雕世界。人物站在纸雕梦境世界中央，像从打开的梦境中走出。\n\n画面主体是一位 23–30 岁年轻成年东方女性，明确成年，温柔耐看脸，五官精致自然，不幼态，不网红化，长发自然披散，发丝微卷，有轻微风感。人物正面面向镜头，表情温柔、安静、浪漫成熟，带一点神秘感和梦境女主气质。\n\n人物身形为高级丰满感，比例自然协调，曲线优雅成熟。通过礼裙轮廓和姿态审美化表现胸线、腰线、小腹线条、腰臀比例和整体女性轮廓，但不要夸张，不要低俗，不要色情化。姿态为正面优雅站姿，一只手轻轻抬起或触碰发丝 / 肩颈，另一只手轻拉裙摆，身体重心轻微偏移，形成柔和流动感。\n\n服装为贴合曲线的梦幻高级礼裙，礼裙融合深蓝紫、烟熏紫、玫瑰粉、月光金、象牙白高光。上半身为精致修身礼服结构，带金色花枝刺绣、星点装饰、薄纱披覆与细腻珠光；裙摆为层叠薄纱与花瓣状结构，轻盈流动，带梦境感、绽放感和女性成长感。\n\n整体主色调改为深色梦幻系：深午夜蓝、靛蓝、蓝紫色、烟熏紫、灰玫瑰粉、月光金、柔和象牙白。背景为深蓝夜幕与星空，画面中有金色弯月、细碎星点、云层、蝴蝶、花朵、拱门、纸雕城堡、旋转台阶、纸艺植物和层叠窗格。所有元素都像精致纸艺切割与层叠而成，具有纵深感、空间感和展览装置感。\n\n纸雕梦境层次要围绕人物身体展开：拱门从人物背后向上包围，花朵和蝴蝶从裙摆两侧生长，纸艺台阶通向月亮与城堡，蓝紫色花叶与金色线条形成梦境动线。画面要华丽、丰富、梦幻，但不能杂乱。\n\n海报必须加入清晰且高级的文字排版，形成完整展览视觉。左侧加入大标题：\n“打开她的梦”\n英文副标题：\n“OPEN HER DREAM”\n顶部小字：\n“纸艺梦境主题展览”\n加入展览信息模块：\n“每一个梦的打开，都是一次温柔的成长”\n“Every dream opened is a gentle growth.”\n“展览时间 2025 06.21 — 08.31”\n“展览地点 光屿美术馆 · 梦境厅”\n右侧加入小字标签：\n“DREAM / GROWTH / BLOOM”\n“梦 / 成长 / 绽放”\n右下角加入圆形徽章：\n“沉浸式纸艺梦境展 / Immersive Paper Art Dreamland Exhibition”\n底部加入一句英文：\n“Open her dream, and let the beautiful within her bloom.”\n以及关键词：\n“梦境｜成长｜自我｜绽放”\n\n文字排版要求优雅、清晰、有展览海报感，使用高级衬线字体、细线分隔、金色与玫瑰金文字，不要廉价字体，不要信息杂乱。\n\n画面光线为梦境柔焦光 + 月光金色高光 + 深蓝夜幕环境光。人物面部清晰，皮肤细腻自然，礼裙材质有薄纱、珠光、刺绣和金属细节。整体效果要像高级纸艺梦境展览主视觉，华丽但不杂乱，人物主体明确，梦境层次丰富，文字完整，具有女性成长、绽放、自我发现和浪漫成熟的艺术海报气质。",
+  "prompt_en": "",
+  "adult": false,
+  "tags": []
+}，
+{
+  "id": "new-1796266344724",
+  "title": "宣传海报",
+  "subcategory": "海报",
+  "image": "https://img.wyfing.top/r2_1796266336270_zs8o7f.jpg",
+  "prompt_zh": "",
+  "prompt_en": "",
+  "adult": false,
+  "tags": [],
+  "additional_images": [
+    "https://img.wyfing.top/r2_1796266331631_k64s8x.jpg"
+  ],
+  "collection_cover": true
+},
+{
+  "id": "new-1796266462659",
+  "title": "品牌宣发海报",
+  "subcategory": "海报",
+  "image": "https://img.wyfing.top/r2_1796266439410_65few8.jpg",
+  "prompt_zh": "比例：9:16\n主题：品牌宣发海报大片：美女站在两块半透明磨砂玻璃中间（注意：是玻璃，不是玻璃门，不要带门把手），身穿携带Brand's Name/Logo的衣服；\nBrand：星巴克\n风格：半写实日漫混合UE5超写实风格；\n美女：井野 from NARUTO\n美女服饰：spaghetti camisole cropped top & denim hot shorts；服饰色盘需要与角色在动漫作品中align；\n美女外貌：首先需要与该美女在动漫中的形象保持align，然后融合{韩系精致风格，面容精致，鹅蛋脸尖下巴，高鼻梁，水润唇彩，牛奶肤质，大而清透的眼睛，长睫毛，精致眼线，细腻柔和的鼻唇线条，白皙透亮的高级柔光奶油肌，皮肤带轻微高光，自然肌理}；\n构图：\n- 左侧50%左侧磨砂玻璃，顶部有Brand's Name & Logo，下半部有美女的名字（英文+日文）；其他负空间包含和美女或者Brand相关的小号文字；\n- 中间是美女，美女以‘后3/4视图’ 对着镜头；注意：美女面向左侧，因此美女的【左侧肩膀】刚好在画面宽度的中点位置；\n- 右侧30%是右侧磨砂玻璃；\n美女肌肤细节：detailed skin texture, detailed pores, few moles, 真实PBR肌肤质感，保留自然毛孔，微细纹理和柔和皮肤反光，弱光下有轻微细微汗意；\n镜头位置：slight low-angle, 中近景，美女大腿及以上入镜；\n磨砂玻璃细节：两块磨砂玻璃透明度90%，完全平行于镜头；玻璃上有水汽不均匀分布的痕迹；再次提醒：磨砂玻璃不是玻璃门，不要倾斜，不要像门那样有打开关上的角度，就是完全平行于镜头的两块静态玻璃！\n景别： \n- 前景：右侧玻璃 \n- 中景：美女 \n- 后景：左侧玻璃",
+  "prompt_en": "",
+  "adult": false,
+  "tags": []
+}，
+{
+  "id": "new-1796266577868",
+  "title": "涂鸦剪影",
+  "subcategory": "艺术",
+  "image": "https://img.wyfing.top/r2_1796266601135_zyzamw.jpg",
+  "prompt_zh": "",
+  "prompt_en": "An urban graffiti glow silhouette of a skateboarder, with a bold outline against a backdrop of vibrant neon-pink and electric-blue graffiti art on a brick wall. The scene should have a gritty, urban feel --ar 3:2 --v 8.1",
+  "adult": false,
+  "tags": []
 }
 
 ]
