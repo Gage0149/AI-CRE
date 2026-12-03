@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>内容与素材管理 · 绘影 AIHUIHUA</title>
+  <title>内容与素材管理 · 绘影 AI-CRE</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="manage.css?v=7">
+  <link rel="stylesheet" href="manage.css?v=8">
 </head>
 <body>
   <header class="manage-top">
@@ -15,13 +15,13 @@
   </header>
   <main class="manage-main">
     <div class="intro">
-      <p class="eyebrow">AIHUIHUA · CONTENT STUDIO</p>
+      <p class="eyebrow">AI-CRE · CONTENT STUDIO</p>
       <h1>分类与内容管理</h1>
       <p>管理提示词分类、画廊图片、个人作品和独立视频栏目。编辑内容先保存在当前页面，再导出 JSON 发布到 GitHub。</p>
     </div>
     <div class="quick-actions" aria-label="快捷操作">
       <button id="quickGallery" type="button" class="quick-action"><span class="quick-icon">＋</span><span><strong>新增画廊图片</strong><small>收藏提示词与参考图</small></span></button>
-      <button id="quickWorks" type="button" class="quick-action"><span class="quick-icon">＋</span><span><strong>新增作品图片</strong><small>展示自己的 AI 作品</small></span></button>
+      <button id="quickPortfolio" type="button" class="quick-action"><span class="quick-icon">＋</span><span><strong>新增作品图片</strong><small>展示自己的 AI 作品</small></span></button>
       <button id="quickVideo" type="button" class="quick-action"><span class="quick-icon">▶</span><span><strong>新增视频</strong><small>管理独立视频栏目</small></span></button>
       <button id="quickCategories" type="button" class="quick-action"><span class="quick-icon">☷</span><span><strong>二级菜单管理</strong><small>画廊、作品、视频独立增减</small></span></button>
       <button id="quickPublish" type="button" class="quick-action"><span class="quick-icon">↗</span><span><strong>复制 JSON 发布</strong><small>更新 GitHub 对应文件</small></span></button>
@@ -69,7 +69,7 @@
         <div class="section-head"><h2 id="collectionMenusHeading">画廊 / 作品 / 视频 · 二级菜单</h2><p>这是三个页面二级菜单的独立管理区。每个分类都是单独条目，可逐项新建、修改或移除；不与提示词一级菜单、二级图库混在一起。分类按钮的 R18 与单条图片 / 视频的 R18 独立设置。</p></div>
         <div class="manage-columns">
           <article class="panel">
-            <label class="collection-view-label">选择页面<select id="collectionFilterView"><option value="gallery">画廊</option><option value="works">作品</option><option value="video">视频</option></select></label>
+            <label class="collection-view-label">选择页面<select id="collectionFilterView"><option value="gallery">画廊</option><option value="portfolio">作品</option><option value="video">视频</option></select></label>
             <div class="muted small">只有下方「已配置分类」会成为对应页面的二级菜单。点击分类可修改显示规则；内容里出现但未登记的名称仅作为待处理提醒，不会自动生成菜单。</div>
             <div id="collectionFilterList" class="item-rows" aria-label="画廊、作品和视频分类">正在读取分类…</div>
             <div id="collectionUnconfigured" class="unconfigured-list" hidden></div>
@@ -79,7 +79,7 @@
             <form id="collectionFilterForm" class="edit-form">
               <label>分类名称（与图片 / 视频的 subcategory 一致）<input id="collectionFilterName" placeholder="如：艺术、性感、人物写真" maxlength="40" required></label>
               <label class="checkbox-line"><input type="checkbox" id="collectionFilterAdult">仅在开启 R18 时显示这个分类按钮</label>
-              <div class="row-actions"><button type="submit" class="primary">保存分类规则</button><button type="button" id="resetCollectionFilter" class="subtle" disabled>设为普通分类</button><button type="button" id="removeCollectionFilter" class="danger" disabled>移除分类菜单</button></div>
+              <div class="row-actions"><button type="submit" class="primary">保存分类规则</button><button type="button" id="publishCollectionMenus" class="subtle">发布此菜单配置 ↗</button><button type="button" id="resetCollectionFilter" class="subtle" disabled>设为普通分类</button><button type="button" id="removeCollectionFilter" class="danger" disabled>移除分类菜单</button></div>
               <p class="muted small">这里仅控制<strong>二级菜单按钮</strong>；图片 / 视频的 R18 在「03 图片、视频与提示词」中单独设置。tags 只作描述和搜索使用，绝不创建菜单。名称需与素材的 subcategory 完全一致。</p>
             </form>
           </article>
@@ -89,7 +89,7 @@
     </section>
 
     <section id="panel-content" class="workspace" hidden aria-labelledby="contentHeading">
-      <div class="section-head"><div><h2 id="contentHeading">维护图片、视频与提示词</h2><p>在左侧选择画廊、作品、视频或提示词图库。视频栏目独立使用 gallery/video-assets.json，可填写视频直链、封面、标题、分类、介绍和提示词；保存后可导出完整 JSON。</p></div></div>
+      <div class="section-head"><div><h2 id="contentHeading">维护图片、视频与提示词</h2><p>在左侧选择画廊、作品、视频或提示词图库。视频栏目独立使用 content/videos.json，可填写视频直链、封面、标题、分类、介绍和提示词；保存后可导出完整 JSON。</p></div></div>
       <div class="content-layout">
         <aside class="panel content-sidebar">
           <label>选择图库<select id="sourceSelect"></select></label>
@@ -120,13 +120,16 @@
             <p class="field-hint">标签会出现在图片详情中，也可以用于搜索；无论添加多少标签，都不会新增分类按钮。</p>
             <div id="collectionFields" class="collection-fields" hidden>
               <div class="collection-fields-head"><strong>专题分组</strong><span>只对画廊 / 作品生效</span></div>
+              <label>专题归组方式<select id="itemCollectionMode"><option value="auto">自动识别相同提示词</option><option value="independent">独立展示（不与其他条目合并）</option><option value="manual">手动指定专题 ID</option></select></label>
+              <label class="checkbox-line"><input id="itemMultipleImages" type="checkbox">本条内容包含多张图片</label>
+              <label id="itemAdditionalImagesWrap" hidden>附加图片直链（每行一张，按顺序展示）<textarea id="itemAdditionalImages" rows="5" placeholder="https://img.example.com/02.png"></textarea></label>
               <div class="form-grid">
-                <label>专题 ID（选填）<input id="itemCollectionId" placeholder="例如：sweet-potato-set"></label>
+                <label>专题 ID<input id="itemCollectionId" placeholder="例如：sweet-potato-set"></label>
                 <label>专题标题（选填）<input id="itemCollectionTitle" placeholder="例如：烤红薯，嘿嘿…"></label>
               </div>
               <label>专题简介（选填）<textarea id="itemCollectionDescription" rows="2" placeholder="简短介绍这一组图片"></textarea></label>
               <label class="checkbox-line"><input id="itemCollectionCover" type="checkbox">将这张图片设为专题封面</label>
-              <p class="field-hint">相同提示词的图片会自动归为一组。若想把不同提示词的图片放在一起，请给它们填写相同的专题 ID。封面可手动指定；没有指定时默认使用该组第一张图片。</p>
+              <p class="field-hint">默认自动归组；选择独立展示可禁止与其他条目合并。多图选项可一次添加同一内容的附加图片，展示图为第一张，附加图共用标题、提示词和分类。不同提示词可通过相同的手动专题 ID 合并。</p>
             </div>
             <div class="image-editor-heading"><h4>图片地址</h4><span class="muted small">可分别修改缩略图、预览图、原图及多角度图片</span></div>
             <div id="imageFields" class="image-fields"></div>
@@ -159,7 +162,7 @@
         <h3>本次待发布的文件</h3><div id="changedFiles" class="changed-files">暂无修改</div>
         <div class="copy-json-panel">
           <label>选择要发布的 JSON 文件<select id="copyFileSelect"></select></label>
-          <div class="row-actions"><button id="copySelectedFile" type="button" class="primary">复制此文件完整 JSON</button><button id="exportCurrent" type="button" class="subtle">下载此文件 JSON</button><a id="githubEditFile" href="https://github.com/Gage0149/AIHUIHUA" target="_blank" rel="noopener" class="link-button">在 GitHub 打开对应文件 ↗</a></div>
+          <div class="row-actions"><button id="copySelectedFile" type="button" class="primary">复制此文件完整 JSON</button><button id="exportCurrent" type="button" class="subtle">下载此文件 JSON</button><a id="githubEditFile" href="https://github.com/Gage0149/AI-CRE" target="_blank" rel="noopener" class="link-button">在 GitHub 打开对应文件 ↗</a></div>
           <p id="copyFileNote" class="field-hint">完整内容将复制到剪贴板，可直接用于替换 GitHub 同名文件。</p>
           <textarea id="jsonPreview" readonly spellcheck="false" aria-label="JSON 内容预览" placeholder="选择文件后显示 JSON 预览"></textarea>
           <p id="jsonPreviewNote" class="muted small"></p>
@@ -178,6 +181,6 @@
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="zip.js" defer></script>
-  <script src="manage.js?v=8" defer></script>
+  <script src="manage.js?v=10" defer></script>
 </body>
 </html>

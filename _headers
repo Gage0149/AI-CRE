@@ -7,3 +7,9 @@
 
 /gallery/*
   Cache-Control: no-cache
+
+/config/*
+  Cache-Control: no-cache
+
+/content/*
+  Cache-Control: no-cache

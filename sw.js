@@ -1,5 +1,5 @@
-const VERSION = 'aihuihua-main-image-collections-2026-12-02-v12';
-const PRECACHE = ['./','index.html','theme.js','style.css','app.js','image-providers.js','studio.js','extras.js','zip.js','history.js','i18n.js','references.js','site-shell.js','gallery/gallery.json','gallery/works.json','gallery/categories.json','gallery/collection-menus.json','gallery/video-assets.json','favicon.svg'];
+const VERSION = 'aihuihua-ai-cre-2026-12-03-v14';
+const PRECACHE = ['./','index.html','theme.js','style.css','app.js','image-providers.js','studio.js','extras.js','zip.js','history.js','i18n.js','references.js','site-shell.js','content/gallery.json','content/portfolio.json','config/prompt-menus.json','config/collection-menus.json','content/videos.json','favicon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
 });
@@ -15,7 +15,7 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);
     let response;
-    try { response = await fetch(request); }
+    try { response = await fetch(request, /\/(?:config|content|gallery)\/.*\.json$/.test(url.pathname) ? {cache:'no-store'} : {}); }
     catch (error) { return await cache.match(request) || Promise.reject(error); }
     if (response.ok && response.status === 200 && !response.redirected) {
       event.waitUntil(cache.put(request, response.clone()).catch(() => {}));

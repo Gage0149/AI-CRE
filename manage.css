@@ -47,3 +47,5 @@
 .collection-fields>.field-hint{margin:0}
 .collection-fields .checkbox-line{margin:0}
 @media(max-width:620px){.collection-fields{padding:13px}.collection-fields-head{align-items:flex-start;flex-direction:column;gap:3px}}
+
+.collection-fields label[hidden], .collection-fields [hidden]{display:none!important}

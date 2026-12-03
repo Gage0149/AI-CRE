@@ -1,9 +1,9 @@
-# 绘影 AIHUIHUA｜网站使用与内容维护手册
+# 绘影 AI-CRE｜网站使用与内容维护手册
 
 > **适用版本：2026-11-29 · GitHub Pages 静态部署版**
 > 本手册根据当前仓库的真实文件、字段和页面行为编写，面向以后长期维护分类、AI 绘画提示词、画廊、作品、视频及外链素材的站长。
 
-**常用入口：** [正式网站](https://gage0149.github.io/AIHUIHUA/) · [内容管理页面](https://gage0149.github.io/AIHUIHUA/manage.html) · [后台管理详细使用手册](MANAGE_GUIDE.md) · [GitHub 仓库](https://github.com/Gage0149/AIHUIHUA) · [详细维护说明](CONTENT_GUIDE.md)
+**常用入口：** [正式网站](https://gage0149.github.io/AI-CRE/) · [内容管理页面](https://gage0149.github.io/AI-CRE/manage.html) · [后台管理详细使用手册](MANAGE_GUIDE.md) · [GitHub 仓库](https://github.com/Gage0149/AI-CRE) · [详细维护说明](CONTENT_GUIDE.md)
 
 本项目基于开源 [PoseWear](https://github.com/atuizz/posewear) 改造。网页为纯静态 HTML/CSS/JavaScript；图片和视频通过外部可访问的媒体直链加载，分类、提示词及媒体地址主要保存在 JSON 文件中。**不需要单独的服务器、数据库、Node.js 构建流程或后端部署。**
 
@@ -34,13 +34,13 @@
 
 ## 1. 先看这几条：最重要的规则
 
-1. **只增加画廊或作品的图片**：优先打开[内容管理页面](https://gage0149.github.io/AIHUIHUA/manage.html)，编辑后可直接复制完整 JSON；无需修改 `app.js` 或 `index.html`。
-2. **画廊、作品、视频新增二级菜单**：在后台「02 二级菜单管理」中选择页面，逐项新建、修改或移除；独立保存到 `gallery/collection-menus.json`。图片或视频的 `subcategory` 选择已登记的菜单，tags 不会创建菜单。分类标题 R18 与单条素材 R18 独立管理。
-3. **提示词页面新增一级菜单/子图库**：使用管理页面「分类配置」，或者同时修改 `gallery/categories.json`、新建对应的 `gallery/xxx.json`。
+1. **只增加画廊或作品的图片**：优先打开[内容管理页面](https://gage0149.github.io/AI-CRE/manage.html)，编辑后可直接复制完整 JSON；无需修改 `app.js` 或 `index.html`。
+2. **画廊、作品、视频新增二级菜单**：在后台「02 二级菜单管理」中选择页面，逐项新建、修改或移除；独立保存到 `config/collection-menus.json`。图片或视频的 `subcategory` 选择已登记的菜单，tags 不会创建菜单。分类标题 R18 与单条素材 R18 独立管理。
+3. **提示词页面新增一级菜单/子图库**：使用管理页面「分类配置」，或者同时修改 `config/prompt-menus.json`、新建对应的 `gallery/xxx.json`。
 4. **内容管理页面不等于在线数据库**：点击「保存当前条目」只保存到当前浏览器编辑会话；**必须复制完整 JSON 粘贴到 GitHub 同名文件并提交**，或下载 ZIP、解压后上传对应 JSON，正式网站才会更新。
 5. **图片文件不必放进 GitHub**：先上传到 K-Vault、Cloudflare R2 等图床，在 JSON 中填写可公开访问的 HTTPS 图片直链。
 6. **手工修改长提示词时必须注意 JSON 换行格式**：JSON 字符串中不能直接输入裸换行，应该写 `\n`；使用管理页面普通文本框则可以直接回车换行。
-7. **视频栏目**：在后台点击「新增视频」，填写视频文件直链和封面，数据保存在 `gallery/video-assets.json`；视频分类先在「02 二级菜单管理」登记，再在视频编辑器中选择。
+7. **视频栏目**：在后台点击「新增视频」，填写视频文件直链和封面，数据保存在 `content/videos.json`；视频分类先在「02 二级菜单管理」登记，再在视频编辑器中选择。
 8. **R18 不是权限保护**：关闭开关只是网页隐藏对应记录，公开 JSON、图片和视频直链仍能被访问。
 
 ## 2. 网站有什么页面、数据怎么流转
@@ -48,10 +48,10 @@
 | 页面 | 网页入口 | 主要功能 | 数据来源 |
 | --- | --- | --- | --- |
 | 首页 | `/#home` | 全屏背景图、网站标题、「探索 AI」跳转 | `index.html`、`style.css` |
-| 提示词 | `/#pose` 等 | 姿势、服装、人物造型、环境与物件、自定义图库 | 仓库根目录的原始 JSON；`gallery/categories.json` 与自定义 JSON |
-| 画廊 | `/#gallery` | 收藏的 AI 绘画图像与提示词，瀑布流展示 | `gallery/gallery.json` |
-| 作品 | `/#works` | 自己生成的 AI 绘画作品，瀑布流展示 | `gallery/works.json` |
-| 视频 | `/#video` | 独立视频栏目，支持分类筛选、浏览器播放器和提示词展示 | `gallery/video-assets.json` |
+| 提示词 | `/#pose` 等 | 姿势、服装、人物造型、环境与物件、自定义图库 | 仓库根目录的原始 JSON；`config/prompt-menus.json` 与自定义 JSON |
+| 画廊 | `/#gallery` | 收藏的 AI 绘画图像与提示词，瀑布流展示 | `content/gallery.json` |
+| 作品 | `/#portfolio` | 自己生成的 AI 绘画作品，瀑布流展示 | `content/portfolio.json` |
+| 视频 | `/#video` | 独立视频栏目，支持分类筛选、浏览器播放器和提示词展示 | `content/videos.json` |
 | 内容管理 | `/manage.html` | 编辑分类、图片、视频直链、提示词和 R18，批量迁移图片地址、导出 JSON | 读取以上 JSON；编辑不会自动回写 GitHub |
 
 实际发布流程：
@@ -77,7 +77,7 @@ K-Vault / R2 / 视频存储上传图片或视频 → 得到可公开访问的直
 下面只列出日常维护中最重要的文件；实际仓库还有图标、PWA 和工作台相关文件。
 
 ```text
-AIHUIHUA/                       ← GitHub 仓库根目录
+AI-CRE/                       ← GitHub 仓库根目录
 ├── README.md                   ← 总使用与内容维护手册（GitHub 首页显示）
 ├── MANAGE_GUIDE.md             ← 后台管理详细使用手册（含视频管理）
 ├── CONTENT_GUIDE.md            ← 辅助维护说明
@@ -108,14 +108,16 @@ AIHUIHUA/                       ← GitHub 仓库根目录
 ├── lights.json                 ← 原有「光影」数据
 ├── props.json                  ← 原有「道具」数据
 ├── furniture.json              ← 原有「家具」数据
+├── config/
+│   ├── prompt-menus.json
+│   └── collection-menus.json
+├── content/
+│   ├── gallery.json
+│   ├── portfolio.json
+│   └── videos.json
 └── gallery/
-    ├── categories.json         ← 提示词一级菜单和二级图库配置
-    ├── collection-menus.json   ← 画廊、作品、视频二级菜单及分类 R18
-    ├── gallery.json            ← 独立「画廊」页面的图片数据
-    ├── works.json              ← 独立「作品」页面的图片数据
-    ├── video-assets.json       ← 独立「视频」页面的视频数据
-    ├── inspiration.json        ← 当前存在的「场景灵感·示例」自定义图库
-    └── furniture.json          ← 当前存在的「家具参考·示例」自定义图库
+    ├── inspiration.json
+    └── furniture.json
 ```
 
 > `gallery/composition.json` 等新文件只有在你实际创建对应自定义图库时才会出现。根目录 `furniture.json` 与 `gallery/furniture.json` 是两个不同用途的文件，不要混淆。
@@ -132,19 +134,19 @@ AIHUIHUA/                       ← GitHub 仓库根目录
 
 | 想实现的操作 | 最主要的修改位置 | 是否需要修改前台代码 |
 | --- | --- | --- |
-| 画廊增加一张图片 | `gallery/gallery.json` | 否 |
-| 作品增加一张图片 | `gallery/works.json` | 否 |
+| 画廊增加一张图片 | `content/gallery.json` | 否 |
+| 作品增加一张图片 | `content/portfolio.json` | 否 |
 | 为画廊 / 作品添加参考图 | 每条记录的 `reference_images` 数组；后台每行填写一个直链 | 否 |
-| 视频增加一条记录 | `gallery/video-assets.json` | 否 |
-| 视频增加二级菜单 | `gallery/collection-menus.json` 的 `video`，视频 `subcategory` 选择对应名称 | 否 |
-| 画廊增加「艺术」「人物写真」筛选 | `gallery/collection-menus.json` 的 `gallery`，图片 `subcategory` 选择对应名称 | 否 |
-| 作品增加「电影感」筛选 | `gallery/collection-menus.json` 的 `works`，图片 `subcategory` 选择对应名称 | 否 |
+| 视频增加一条记录 | `content/videos.json` | 否 |
+| 视频增加二级菜单 | `config/collection-menus.json` 的 `video`，视频 `subcategory` 选择对应名称 | 否 |
+| 画廊增加「艺术」「人物写真」筛选 | `config/collection-menus.json` 的 `gallery`，图片 `subcategory` 选择对应名称 | 否 |
+| 作品增加「电影感」筛选 | `config/collection-menus.json` 的 `portfolio`，图片 `subcategory` 选择对应名称 | 否 |
 | 画廊/作品/视频增加 TAG（不会增加菜单） | 对应内容记录的 `tags` 数组 | 否 |
-| 单独控制画廊/作品/视频二级菜单标题的 R18 | `gallery/collection-menus.json` 对应页面的菜单条目 `adult` | 否 |
+| 单独控制画廊/作品/视频二级菜单标题的 R18 | `config/collection-menus.json` 对应页面的菜单条目 `adult` | 否 |
 | 增加中文或英文提示词 | `prompt_zh` / `prompt_en` | 否 |
-| 增加独立的提示词一级菜单 | `gallery/categories.json` 的 `groups` | 否 |
-| 在一级菜单下增加二级图库 | `gallery/categories.json` 的 `categories` + 新 JSON | 否 |
-| 在「环境与物件」下增加子图库 | `gallery/categories.json` 中不填 `group` + 新 JSON | 否 |
+| 增加独立的提示词一级菜单 | `config/prompt-menus.json` 的 `groups` | 否 |
+| 在一级菜单下增加二级图库 | `config/prompt-menus.json` 的 `categories` + 新 JSON | 否 |
+| 在「环境与物件」下增加子图库 | `config/prompt-menus.json` 中不填 `group` + 新 JSON | 否 |
 | 给新增素材设置 R18 | 新图库记录的 `adult` 或原图库记录的 `a` | 否 |
 | 替换图片图床链接 | 图片 JSON 的图片字段，或管理页面「图床迁移」 | 否 |
 | 修改首页背景图/主文案 | `index.html` | 是 |
@@ -159,8 +161,8 @@ AIHUIHUA/                       ← GitHub 仓库根目录
 | 菜单类型 | 网站上出现的位置 | 负责文件 | 日常新增是否需要改代码 |
 | --- | --- | --- | --- |
 | **A. 顶部主导航页面** | 网站最上方：首页、提示词、画廊、作品、视频 | `index.html`、`site-shell.js`、`style.css`；需要后台编辑时还涉及 `manage.html`、`manage.js` | **需要开发页面功能** |
-| **B. 提示词一级菜单 / 二级图库** | 提示词页面内，例如一个独立的「摄影技巧」下拉菜单，下面有「摄影构图」 | `gallery/categories.json` + 对应的 `gallery/xxx.json` | **不需要**，管理页面 01 可创建 |
-| **C. 画廊 / 作品 / 视频二级筛选菜单** | 进入画廊、作品或视频后，页面上方的「全部、艺术、人像」等横向筛选 | `gallery/collection-menus.json` + 内容记录的 `subcategory` | **不需要**，管理页面 02 可创建 |
+| **B. 提示词一级菜单 / 二级图库** | 提示词页面内，例如一个独立的「摄影技巧」下拉菜单，下面有「摄影构图」 | `config/prompt-menus.json` + 对应的 `gallery/xxx.json` | **不需要**，管理页面 01 可创建 |
+| **C. 画廊 / 作品 / 视频二级筛选菜单** | 进入画廊、作品或视频后，页面上方的「全部、艺术、人像」等横向筛选 | `config/collection-menus.json` + 内容记录的 `subcategory` | **不需要**，管理页面 02 可创建 |
 
 还有第四种容易被误认为菜单的东西：提示词原有图库里的「分类、颜色、角度、系列」等筛选项。这些筛选值通常从原始 JSON 数据自动统计，不是独立菜单；它们的显示规则在 `app.js` 的 `FDEF`、`FLAB`、`SUGG` 等配置中。
 
@@ -175,7 +177,7 @@ AIHUIHUA/                       ← GitHub 仓库根目录
 - 在管理页面「01 提示词分类」中创建一级菜单「摄影技巧」。
 - 在同一页面创建二级图库「摄影构图」，选择所属一级菜单并填写 `/gallery/composition.json`。
 - 在「03 图片、视频与提示词」里向新图库添加图片和提示词。
-- 发布时至少要更新 `gallery/categories.json` 和新建/更新 `gallery/composition.json`。
+- 发布时至少要更新 `config/prompt-menus.json` 和新建/更新 `gallery/composition.json`。
 
 这不是顶部主导航，不会把「摄影技巧」放到网站最上方。
 
@@ -185,9 +187,9 @@ AIHUIHUA/                       ← GitHub 仓库根目录
 
 - 在管理页面「02 二级菜单管理」选择「作品」，新建「电影感」。
 - 在「03 图片、视频与提示词」选择一条作品，把「二级分类」选为「电影感」。
-- 发布 `gallery/collection-menus.json` 和 `gallery/works.json`。
+- 发布 `config/collection-menus.json` 和 `content/portfolio.json`。
 
-仅给图片添加 `tags: ["电影感"]` 不会生成「电影感」按钮；`tags` 是标签，`subcategory` 才是归类字段，且按钮名称必须先登记到 `collection-menus.json`。
+仅给图片添加 `tags: ["电影感"]` 不会生成「电影感」按钮；`tags` 是标签，`subcategory` 才是归类字段，且按钮名称必须先登记到 `config/collection-menus.json`。
 
 #### 哪些情况绝对不要改代码？
 
@@ -201,7 +203,7 @@ AIHUIHUA/                       ← GitHub 仓库根目录
 
 ## 5. 推荐方式：用管理页面编辑并发布
 
-打开：[**AIHUIHUA 内容管理中心**](https://gage0149.github.io/AIHUIHUA/manage.html)。
+打开：[**AI-CRE 内容管理中心**](https://gage0149.github.io/AI-CRE/manage.html)。
 
 ### 5.1 五个管理标签的用途
 
@@ -219,18 +221,18 @@ AIHUIHUA/                       ← GitHub 仓库根目录
 2. 左上角「**N 个文件待导出**」是本次修改的文件数量，不代表已经发布。
 3. 复制/导出完成以后仍然要在 GitHub 提交。**未复制/导出前不要刷新或关闭管理页面**，否则可能丢失本次浏览器中的修改。
 4. 管理页面允许编辑原有 12 个提示词图库中的现有记录，但为了不破坏原仓库的数据结构，**不允许直接在这些原图库中新建或删除记录**；如要新增内容，请建自定义图库。
-5. 在「高级：直接编辑该条目的 JSON」中，需要粘贴**单个对象** `{ ... }`；在 `gallery/gallery.json` 这样的**完整文件**中，外层通常是数组 `[ { ... }, ... ]`。
+5. 在「高级：直接编辑该条目的 JSON」中，需要粘贴**单个对象** `{ ... }`；在 `content/gallery.json` 这样的**完整文件**中，外层通常是数组 `[ { ... }, ... ]`。
 
 ### 5.2 推荐：不用下载，直接复制 JSON 发布
 
 1. 如果需要新的画廊、作品或视频筛选按钮，先在「02 二级菜单管理」选择对应页面，点击「新建」，填写菜单名称并保存。
 2. 在「03 图片、视频与提示词」新增或编辑内容：有对应分类时从下拉框选择；没有二级分类时保持「不设置二级分类」即可，内容仍会在「全部」中显示。`tags` 只用于说明，不会创建菜单。
 3. 点击「保存当前条目」（每张图片或视频都需要保存）。
-4. 如果只编辑了素材，可以直接复制整个图库 JSON；如还改过菜单，进入「05 导出与部署」，选择 `gallery/collection-menus.json` 并复制完整 JSON。
-5. 在 GitHub 仓库找到对应文件，例如 `gallery/gallery.json`，点击编辑按钮，**全选原文件内容**，粘贴刚复制的**完整 JSON**，点击 `Commit changes`。
+4. 如果只编辑了素材，可以直接复制整个图库 JSON；如还改过菜单，进入「05 导出与部署」，选择 `config/collection-menus.json` 并复制完整 JSON。
+5. 在 GitHub 仓库找到对应文件，例如 `content/gallery.json`，点击编辑按钮，**全选原文件内容**，粘贴刚复制的**完整 JSON**，点击 `Commit changes`。
 6. 每个待发布文件分别复制、提交一次；如果有多个文件，也可以采用下方 ZIP 发布方式。刷新正式站点验证即可。
 
-> **注意：**「复制这条图片的 JSON」仅复制单个 `{ ... }` 对象，适合手工追加到已有 JSON 数组；它不能直接覆盖整个 `gallery/gallery.json`。要在 GitHub 一次性替换文件内容，请选「复制整个图库 JSON」或「复制此文件完整 JSON」。
+> **注意：**「复制这条图片的 JSON」仅复制单个 `{ ... }` 对象，适合手工追加到已有 JSON 数组；它不能直接覆盖整个 `content/gallery.json`。要在 GitHub 一次性替换文件内容，请选「复制整个图库 JSON」或「复制此文件完整 JSON」。
 
 ### 5.3 多文件发布：ZIP 方式
 
@@ -238,10 +240,10 @@ AIHUIHUA/                       ← GitHub 仓库根目录
 2. 打开「05 导出与部署」，核对「本次待发布的文件」。
 3. 点击 **「下载本次修改 ZIP」**，将下载到的文件先保存为本地备份。
 4. **解压 ZIP**，注意保留文件夹结构。ZIP 里的 `更新说明.txt` 只是说明，不需要上传为数据文件。
-5. 打开 [GitHub 仓库](https://github.com/Gage0149/AIHUIHUA)，确保当前分支是 `main`。
-6. **严格按 ZIP 中的相对路径上传或覆盖 JSON**。例如 `gallery/gallery.json` 上传至仓库 `gallery/` 文件夹；`poses.json` 上传至仓库根目录。
+5. 打开 [GitHub 仓库](https://github.com/Gage0149/AI-CRE)，确保当前分支是 `main`。
+6. **严格按 ZIP 中的相对路径上传或覆盖 JSON**。例如 `content/gallery.json` 上传至仓库 `gallery/` 文件夹；`poses.json` 上传至仓库根目录。
 7. 点击 `Commit changes` 提交（例如提交说明填写「新增摄影构图图片」）。
-8. 等待 GitHub Pages 重新发布，打开[正式网站](https://gage0149.github.io/AIHUIHUA/)确认分类、图片、提示词、R18 是否正确。
+8. 等待 GitHub Pages 重新发布，打开[正式网站](https://gage0149.github.io/AI-CRE/)确认分类、图片、提示词、R18 是否正确。
 
 **绝对不要只把 ZIP 压缩包上传到仓库！** GitHub Pages 不会替你把 ZIP 解压成网站需要的 JSON 文件。
 
@@ -249,19 +251,19 @@ AIHUIHUA/                       ← GitHub 仓库根目录
 
 | ZIP 解压后的相对路径 | 应放到 GitHub 哪儿 |
 | --- | --- |
-| `gallery/categories.json` | 仓库的 `gallery/` 文件夹 |
-| `gallery/gallery.json` | 仓库的 `gallery/` 文件夹 |
-| `gallery/works.json` | 仓库的 `gallery/` 文件夹 |
+| `config/prompt-menus.json` | 仓库的 `gallery/` 文件夹 |
+| `content/gallery.json` | 仓库的 `gallery/` 文件夹 |
+| `content/portfolio.json` | 仓库的 `gallery/` 文件夹 |
 | `gallery/composition.json` | 仓库 `gallery/` 下新建/更新 `composition.json` |
 | `poses.json`、`costumes.json` 等 | **仓库根目录**，不在 `gallery/` 内 |
 
-GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` 上传；遇到同名文件冲突时，打开原文件用编辑按钮修改，或者使用 GitHub Desktop 等方式提交。不要把 `gallery/gallery.json` 错传成 `gallery/gallery/gallery.json`。
+GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` 上传；遇到同名文件冲突时，打开原文件用编辑按钮修改，或者使用 GitHub Desktop 等方式提交。不要把 `content/gallery.json` 错传成 `gallery/content/gallery.json`。
 
 ## 6. 给「画廊」增加图片、提示词和 TAG
 
 **推荐：** 管理页面 →「03 图片、视频与提示词」→「画廊」→「新增图片」。先从你的 K-Vault/R2 复制图片直链，在普通文本框中录入多行中文/英文提示词、分类和 TAG，保存后导出。
 
-如果选择手动修改文件，打开：[**gallery/gallery.json**](gallery/gallery.json)。当前主画廊中的每张图片是一个 JSON 对象，整个文件是对象数组。
+如果选择手动修改文件，打开：[**content/gallery.json**](content/gallery.json)。当前主画廊中的每张图片是一个 JSON 对象，整个文件是对象数组。
 
 ### 6.1 可以复制的单张图片模板
 
@@ -322,7 +324,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 
 二级菜单与提示词分类分开保存。进入后台 **「02 二级菜单管理」**，选择「画廊」「作品」或「视频」，点击「新建」，填写名称并保存；需要时勾选「仅在开启 R18 时显示这个分类按钮」。每个菜单都是独立条目，可单独修改或移除。
 
-菜单数据保存在独立文件 **`gallery/collection-menus.json`**：
+菜单数据保存在独立文件 **`config/collection-menus.json`**：
 
 ```json
 {
@@ -331,7 +333,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
     {"name": "性感", "adult": true},
     {"name": "东方美学", "adult": false}
   ],
-  "works": [],
+  "portfolio": [],
   "video": [
     {"name": "AI短片", "adult": false}
   ]
@@ -344,7 +346,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 "subcategory": "东方美学"
 ```
 
-网站只根据 **`gallery/collection-menus.json`** 中对应页面的菜单列表生成二级菜单。没有登记的 `subcategory` 不会自动生成按钮；该内容仍可在「全部」中浏览。分类自身的 R18 与图片 / 视频自身的 R18 完全独立；TAG 只作说明和搜索，不创建菜单。
+网站只根据 **`config/collection-menus.json`** 中对应页面的菜单列表生成二级菜单。没有登记的 `subcategory` 不会自动生成按钮；该内容仍可在「全部」中浏览。分类自身的 R18 与图片 / 视频自身的 R18 完全独立；TAG 只作说明和搜索，不创建菜单。
 
 删除菜单只移除菜单配置，不会删除已有图片或视频。
 
@@ -359,7 +361,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 2. 管理页面 →「03 图片、视频与提示词」→ 选择「画廊」或「作品」。
 3. 选择或新增一条记录，在「参考图地址（每行一个）」文本框中，每行粘贴一张图片直链。
 4. 点击「保存当前条目」。
-5. 导出并发布对应的 `gallery/gallery.json` 或 `gallery/works.json`。
+5. 导出并发布对应的 `content/gallery.json` 或 `content/portfolio.json`。
 
 数据保存格式为数组：
 
@@ -386,7 +388,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 
 ### 7.1 给「作品」增加图片及新的二级筛选
 
-数据文件：[**gallery/works.json**](gallery/works.json)。编辑方式和画廊一致，但建议只存放**你自己使用 AI 生成的作品**。
+数据文件：[**content/portfolio.json**](content/portfolio.json)。编辑方式和画廊一致，但建议只存放**你自己使用 AI 生成的作品**。
 
 示例：
 
@@ -396,7 +398,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
     "id": "work-0001",
     "title": "夜色旅人",
     "subcategory": "电影感",
-    "image": "https://img.example.com/works/night-traveler.webp",
+    "image": "https://img.example.com/portfolio/night-traveler.webp",
     "description": "AI 生成的电影感夜景作品",
     "prompt_zh": "雨后的城市夜景，一位成年旅人站在霓虹灯下，电影摄影质感。",
     "prompt_en": "A traveler under neon lights after the rain, cinematic photography.",
@@ -406,14 +408,14 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 ]
 ```
 
-如果 `works.json` 目前是 `[]`，可以把**整个数组示例**当作起点，再替换图片地址和内容；如果已有作品，应追加对象、保留旧数据。
+如果 `portfolio.json` 目前是 `[]`，可以把**整个数组示例**当作起点，再替换图片地址和内容；如果已有作品，应追加对象、保留旧数据。
 
 要增加「国风」「插画」「写实」等分类，在不同记录的 `subcategory` 中直接填写即可。作品的 TAG 同样显示在详情弹窗中。
 
 
 ### 7.2 给「视频」增加视频、封面和提示词
 
-视频是独立的顶部主导航页面，视频数据不放在 `gallery/gallery.json` 或 `gallery/works.json`，而是单独保存在 **`gallery/video-assets.json`**。
+视频是独立的顶部主导航页面，视频数据不放在 `content/gallery.json` 或 `content/portfolio.json`，而是单独保存在 **`content/videos.json`**。
 
 **后台操作步骤：**
 
@@ -424,7 +426,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 5. 填写视频标题、视频分类、R18、视频文件直链、封面地址、中文/英文视频提示词、视频介绍和标签。
 6. 视频分类是选填的。如果要有筛选按钮，先到「02 二级菜单管理」选择「视频」并登记分类名称，再回到编辑器选择该名称；不设置分类时，视频仍会在「全部」中显示。
 7. 点击「保存当前条目」。
-8. 到「05 导出与部署」复制 `gallery/video-assets.json` 完整 JSON，粘贴到 GitHub 同名文件并提交。
+8. 到「05 导出与部署」复制 `content/videos.json` 完整 JSON，粘贴到 GitHub 同名文件并提交。
 
 **视频记录示例：**
 
@@ -451,7 +453,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 | --- | --- | --- |
 | `id` | 唯一编号 | 同一视频文件中不能重复 |
 | `title` | 视频标题 | 显示在视频卡片上 |
-| `subcategory` | 视频二级分类 | 必须与 `collection-menus.json` 中已登记的分类名称一致；可留空 |
+| `subcategory` | 视频二级分类 | 必须与 `config/collection-menus.json` 中已登记的分类名称一致；可留空 |
 | `video_url` | 视频文件直链 | 必填，必须可公开访问；前台也兼容 `video` 或 `src` |
 | `thumbnail` | 视频封面图 | 建议填写；前台也兼容 `cover` 或 `image` |
 | `description` | 视频介绍 | 显示在视频卡片上 |
@@ -479,14 +481,14 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 3. 在「二级图库」填写名称 **摄影构图**、ID **`composition`**、所属一级菜单 **摄影技巧**、文件位置 **`/gallery/composition.json`**。
 4. 点击「保存二级图库」。
 5. 进入「03 图片、视频与提示词」，选择新建的 **摄影构图**，点击「新增图片」并逐张保存。
-6. 进入「05 导出与部署」下载 ZIP。确保解压后包含 `gallery/categories.json` **和** `gallery/composition.json`。
+6. 进入「05 导出与部署」下载 ZIP。确保解压后包含 `config/prompt-menus.json` **和** `gallery/composition.json`。
 7. 将两个文件上传到 GitHub 对应位置并提交。刷新网站，在「提示词」区域查看新菜单。
 
 只有一级菜单、没有任何二级图库时，**一级菜单仍会在正式网站显示**。点击后会显示「暂无二级分类」，并可从菜单进入内容管理页面添加子分类。这样可以先规划「摄影技巧」「镜头知识」等提示词菜单，后期再逐步填充内容。视频是独立主导航栏目，不需要在这里创建提示词菜单。
 
 ### 8.2 手动编辑 JSON 的方法
 
-打开：[**gallery/categories.json**](gallery/categories.json)。格式如下：
+打开：[**config/prompt-menus.json**](config/prompt-menus.json)。格式如下：
 
 ```json
 {
@@ -506,7 +508,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 }
 ```
 
-**这只是结构示例，不要整段覆盖当前的 `categories.json`！** 正式修改时应保留文件中现有的 `categories`，只向 `groups` 和 `categories` 数组追加新对象。
+**这只是结构示例，不要整段覆盖当前的 `config/prompt-menus.json`！** 正式修改时应保留文件中现有的 `categories`，只向 `groups` 和 `categories` 数组追加新对象。
 
 字段解释：
 
@@ -540,12 +542,12 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 
 路径必须严格一致：配置写 `/gallery/composition.json`，仓库里就必须真的有 `gallery/composition.json`。只添加配置不添加数据文件，会造成加载失败。
 
-**不要删除当前 `categories.json` 里已有的 `id: "gallery"` 配置**；它是保留的兼容条目，并不表示画廊页面的 `subcategory` 筛选也要在这里维护。
+**旧版 gallery 兼容配置不再需要；画廊数据由独立 content/gallery.json 管理。
 
 ### 8.3 重命名、排序、删除自定义分类
 
 - **改显示名称**：在管理页面点击对应项目再编辑名称，或手动修改 `name`；一般无需更改 ID/文件名。
-- **调整顺序**：使用管理页面的上/下箭头，最后导出 `categories.json`。
+- **调整顺序**：使用管理页面的上/下箭头，最后导出 `config/prompt-menus.json`。
 - **删除一级菜单**：管理页面会把原来属于它的二级图库移回默认「环境与物件」，**不会删除图片**。
 - **从菜单移除二级图库**：只移除 `categories` 配置；已上传到 GitHub 的 JSON 文件**不会自动删除**。
 - **不要轻易改 ID 和文件路径**：可能影响收藏、链接和其他数据引用；建议新建分类并逐步迁移，而不是直接改已投入使用的 ID。
@@ -574,7 +576,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 }
 ```
 
-把这个对象追加到 `gallery/categories.json` 的 `categories` 数组中，并创建对应的 `gallery/lighting-reference.json`。注意这里的「布光参考」属于**新自定义图库**；并不是在原来的 `lights.json` 中增加数据。
+把这个对象追加到 `config/prompt-menus.json` 的 `categories` 数组中，并创建对应的 `gallery/lighting-reference.json`。注意这里的「布光参考」属于**新自定义图库**；并不是在原来的 `lights.json` 中增加数据。
 
 ## 10. 修改原有 12 个提示词图库
 
@@ -648,7 +650,7 @@ GitHub 网页端通常可以在目标目录点击 `Add file → Upload files` �
 
 ```text
 gallery/          ← 收藏的画廊参考图
-works/            ← 自己生成的作品
+portfolio/            ← 自己生成的作品
 composition/      ← 摄影构图图库
 poses/            ← 逐步迁移的姿势参考
 costumes/         ← 逐步迁移的服装参考
@@ -710,8 +712,8 @@ costumes/         ← 逐步迁移的服装参考
 
 | 内容位置 | 成人向字段 | 示例 | 关闭 R18 后 |
 | --- | --- | --- | --- |
-| 画廊 `gallery/gallery.json` | `adult` | `"adult": true` | 该图片隐藏 |
-| 作品 `gallery/works.json` | `adult` | `"adult": true` | 该图片隐藏 |
+| 画廊 `content/gallery.json` | `adult` | `"adult": true` | 该图片隐藏 |
+| 作品 `content/portfolio.json` | `adult` | `"adult": true` | 该图片隐藏 |
 | 新建自定义提示词图库 | `adult` | `"adult": true` | 该素材隐藏 |
 | 原有 12 个提示词图库 | `a` | `"a": true` | 该素材隐藏 |
 
@@ -724,9 +726,9 @@ costumes/         ← 逐步迁移的服装参考
 1. 选择管理「画廊」「作品」还是「视频」。
 2. 点击已有菜单，或点击「新建」添加一个菜单名称。
 3. 勾选「仅在开启 R18 时显示这个分类按钮」，即可设置菜单自身的 NSFW 状态；不勾选即为普通菜单。
-4. 到「05 导出与部署」选择 `gallery/collection-menus.json`，复制完整 JSON，粘贴到 GitHub 同名文件并提交。
+4. 到「05 导出与部署」选择 `config/collection-menus.json`，复制完整 JSON，粘贴到 GitHub 同名文件并提交。
 
-菜单配置独立保存在 **`gallery/collection-menus.json`**，例如：
+菜单配置独立保存在 **`config/collection-menus.json`**，例如：
 
 ```json
 {
@@ -734,7 +736,7 @@ costumes/         ← 逐步迁移的服装参考
     {"name": "艺术", "adult": false},
     {"name": "性感", "adult": true}
   ],
-  "works": [
+  "portfolio": [
     {"name": "成人写真", "adult": true}
   ],
   "video": [
@@ -752,7 +754,7 @@ costumes/         ← 逐步迁移的服装参考
 | `true` | `false` | **菜单按钮隐藏**，非成人素材仍可在「全部」中看到 | 都显示 |
 | `true` | `true` | 菜单按钮和素材都隐藏 | 都显示 |
 
-分类配置不会自动修改素材的 R18 标记；素材的 R18 标记也不会自动决定菜单按钮是否显示。只有明确登记在 `collection-menus.json` 的分类才会生成按钮；未登记的内容分类不会生成菜单，但内容本身不受影响。提示词页面的菜单仍由 `categories.json` 中的 `groups` / `categories` 控制。
+分类配置不会自动修改素材的 R18 标记；素材的 R18 标记也不会自动决定菜单按钮是否显示。只有明确登记在 `config/collection-menus.json` 的分类才会生成按钮；未登记的内容分类不会生成菜单，但内容本身不受影响。提示词页面的菜单仍由 `config/prompt-menus.json` 中的 `groups` / `categories` 控制。
 
 R18 不提供私密访问保护；不应把需要真正保密的图片、视频或提示词放在公开的 GitHub Pages JSON 或公开图床中。
 
@@ -792,13 +794,13 @@ R18 不提供私密访问保护；不应把需要真正保密的图片、视频�
 - `adult` 是布尔值 `true` / `false`，**不是** `"true"` / `"false"` 字符串。
 - `tags` 必须是数组：`["人像", "艺术"]`，不能随便写成无引号的文字。
 - `id` 不能在同一个图库文件里重复。
-- `gallery/gallery.json`、`gallery/works.json` 等完整文件应保持合法数组 `[]`；原 `depths.json` 属于含有 `items` 的对象结构，不能一概套用。
+- `content/gallery.json`、`content/portfolio.json` 等完整文件应保持合法数组 `[]`；原 `depths.json` 属于含有 `items` 的对象结构，不能一概套用。
 - 在 GitHub 编辑已有文件时，**不要误将原来的多条记录全部覆盖为一条**。
 
 如果电脑安装了 Node.js，可在仓库根目录执行以下只读语法检查（把文件名换成你正在修改的 JSON）：
 
 ```bash
-node -e "JSON.parse(require('fs').readFileSync('gallery/gallery.json','utf8')); console.log('JSON 格式正确')"
+node -e "JSON.parse(require('fs').readFileSync('content/gallery.json','utf8')); console.log('JSON 格式正确')"
 ```
 
 如果没有 Node.js，也可以直接使用管理页面的普通表单编辑，尽量减少手写 JSON 的需求。
@@ -840,7 +842,7 @@ node -e "JSON.parse(require('fs').readFileSync('gallery/gallery.json','utf8')); 
 | `site-shell.js` | 在 `datasets` 中登记数据文件；在 `viewForHash()` 识别 `tutorial`；在 `sync()` 设置页面标题并触发加载；在 `load()` / `render()` 中增加数据读取、筛选和内容渲染；接入搜索与 R18 过滤 |
 | `style.css` | 增加 `body[data-view="tutorial"] #pageTutorial` 显示规则；调整页面专属排版、卡片、手机端样式 |
 | `gallery/tutorial.json` | 新页面实际读取的内容数据；只有在前端加载逻辑已经支持后，单独创建此文件才会生效 |
-| `gallery/collection-menus.json` | 如果新页面也需要独立的二级筛选菜单，需要增加 `tutorial` 对应配置；当前加载逻辑只内置 `gallery`、`works`、`video` 三个页面，新增第四个页面时必须同步扩展 `site-shell.js` |
+| `config/collection-menus.json` | 如果新页面也需要独立的二级筛选菜单，需要增加 `tutorial` 对应配置；当前加载逻辑只内置 `gallery`、`portfolio`、`video` 三个页面，新增第四个页面时必须同步扩展 `site-shell.js` |
 | `manage.html` + `manage.js` + `manage.css` | **可选但推荐**：如果希望以后在后台直接编辑新页面内容，需要增加图库选择项、编辑字段、保存/导出路径和相应的表单布局；只改前台不会自动让后台认识新数据文件 |
 | `sw.js` | 如果希望新数据文件在首次访问前就预缓存，加入 `PRECACHE`；更新缓存策略或静态资源版本时更新 `VERSION` |
 | `i18n.js` | 如果新增页面要支持中/英文/日文界面，增加对应界面文字映射 |
@@ -890,7 +892,7 @@ node -e "JSON.parse(require('fs').readFileSync('gallery/gallery.json','utf8')); 
 - `i18n.js`：增加新增菜单标题、筛选标签及相关按钮的多语言文字（如网站启用对应语言）。
 - `sw.js`：如需首次访问前离线预缓存该 JSON，把文件加入 `PRECACHE`；并按需要更新缓存版本。
 
-原生固定图库的 JSON 结构必须符合 `app.js` 对该类型的读取和筛选规则。不要直接复制 `gallery/gallery.json` 的格式去覆盖 `poses.json`、`depths.json` 等原始文件。
+原生固定图库的 JSON 结构必须符合 `app.js` 对该类型的读取和筛选规则。不要直接复制 `content/gallery.json` 的格式去覆盖 `poses.json`、`depths.json` 等原始文件。
 
 ### 14.3 画廊/作品瀑布流列数
 
@@ -928,7 +930,7 @@ node -e "JSON.parse(require('fs').readFileSync('gallery/gallery.json','utf8')); 
 | 管理页面的颜色、间距、表格和移动端布局 | `manage.css` | 后台外观变化时 |
 | 管理页面读取新 JSON、识别新图库、保存字段、复制/下载数据 | `manage.js` | 新增后台可编辑的数据类型或字段时 |
 | 提示词图库的加载、筛选、卡片、复制提示词、收藏、工作台联动 | `app.js` | 修改提示词页面内部行为时 |
-| 自定义提示词一级菜单和二级图库 | `gallery/categories.json` + `gallery/xxx.json` | 日常增加自定义提示词菜单时，不需要改代码 |
+| 自定义提示词一级菜单和二级图库 | `config/prompt-menus.json` + `gallery/xxx.json` | 日常增加自定义提示词菜单时，不需要改代码 |
 | 首页、顶部导航、页面 HTML 结构和弹窗结构 | `index.html` | 增加/删除页面结构或控件时 |
 | 画廊、作品、视频页面路由、数据读取、瀑布流、播放器、详情弹窗、横向分类组件 | `site-shell.js` | 修改这些独立页面的行为时 |
 | 全站前台颜色、字体、间距、响应式和横向分类样式 | `style.css` | 修改前台视觉效果时 |
@@ -951,7 +953,7 @@ node -e "JSON.parse(require('fs').readFileSync('gallery/gallery.json','utf8')); 
 
 ### 15.1 GitHub Pages 应怎样设置？
 
-进入仓库 [Settings → Pages](https://github.com/Gage0149/AIHUIHUA/settings/pages)，检查：
+进入仓库 [Settings → Pages](https://github.com/Gage0149/AI-CRE/settings/pages)，检查：
 
 | 选项 | 设置 |
 | --- | --- |
@@ -964,13 +966,13 @@ node -e "JSON.parse(require('fs').readFileSync('gallery/gallery.json','utf8')); 
 ### 15.2 检查是否真的发布成功
 
 1. 在 GitHub 检查文件是否进入 `main` 的正确路径。
-2. 查看 [Actions](https://github.com/Gage0149/AIHUIHUA/actions) 或 Pages 发布状态是否完成。
+2. 查看 [Actions](https://github.com/Gage0149/AI-CRE/actions) 或 Pages 发布状态是否完成。
 3. **先打开线上 JSON 验证**：
-   - [画廊数据](https://gage0149.github.io/AIHUIHUA/gallery/gallery.json)
-   - [作品数据](https://gage0149.github.io/AIHUIHUA/gallery/works.json)
-   - [提示词分类配置](https://gage0149.github.io/AIHUIHUA/gallery/categories.json)
-   - [画廊/作品/视频二级菜单](https://gage0149.github.io/AIHUIHUA/gallery/collection-menus.json)
-   - [视频数据](https://gage0149.github.io/AIHUIHUA/gallery/video-assets.json)
+   - [画廊数据](https://gage0149.github.io/AI-CRE/content/gallery.json)
+   - [作品数据](https://gage0149.github.io/AI-CRE/content/portfolio.json)
+   - [提示词分类配置](https://gage0149.github.io/AI-CRE/config/prompt-menus.json)
+   - [画廊/作品/视频二级菜单](https://gage0149.github.io/AI-CRE/config/collection-menus.json)
+   - [视频数据](https://gage0149.github.io/AI-CRE/content/videos.json)
 4. 如果线上 JSON 已更新，但前台没变化，用 `Ctrl + Shift + R` 强制刷新。
 5. 仍不行时，检查网站的 Service Worker 缓存及开发者工具中的错误信息。
 
@@ -979,7 +981,7 @@ node -e "JSON.parse(require('fs').readFileSync('gallery/gallery.json','utf8')); 
 网站真实路径带有项目名前缀：
 
 ```text
-https://gage0149.github.io/AIHUIHUA/
+https://gage0149.github.io/AI-CRE/
 ```
 
 不要把子图库当成域名根目录的 `/gallery/foo.json` 去手工构造浏览器地址；前端已有项目路径处理逻辑。配置文件的 `file` 使用 `/gallery/xxx.json` 是**本项目约定**，前端会转换到正确的项目路径。
@@ -988,11 +990,11 @@ https://gage0149.github.io/AIHUIHUA/
 
 | 问题 | 可能原因 | 首先检查 |
 | --- | --- | --- |
-| 画廊提示「内容读取失败」 | JSON 语法错误，尤其长提示词包含裸换行 | 在线打开 `gallery/gallery.json`，检查 `\n`、逗号、双引号 |
+| 画廊提示「内容读取失败」 | JSON 语法错误，尤其长提示词包含裸换行 | 在线打开 `content/gallery.json`，检查 `\n`、逗号、双引号 |
 | 上传后仍显示旧图片 | 旧 JSON/浏览器缓存，或改错文件 | GitHub 文件内容、线上 JSON、`Ctrl + Shift + R` |
 | 新一级菜单不出现 | `groups` 只有菜单，没有关联的有效二级图库 | `categories[].group`、对应 JSON 文件 |
 | 二级分类显示但加载失败 | `categories[].file` 路径写错，或忘记上传新 JSON | GitHub 的 `gallery/` 目录及文件名 |
-| 画廊/作品/视频没有某个二级菜单 | 该名称尚未登记到 `gallery/collection-menus.json`、菜单名与 `subcategory` 不一致，或菜单被标记为成人向 | 打开「02 二级菜单管理」检查；添加 tags 不会创建菜单 |
+| 画廊/作品/视频没有某个二级菜单 | 该名称尚未登记到 `config/collection-menus.json`、菜单名与 `subcategory` 不一致，或菜单被标记为成人向 | 打开「02 二级菜单管理」检查；添加 tags 不会创建菜单 |
 | 图片不显示但文字正常 | 图床 403/404、签名失效、地址不是直链 | 无痕模式单独访问图片 URL，F12 Network → Img |
 | 关闭 R18 后内容消失 | 该记录标记了 `adult:true` 或 `a:true` | 正确的 R18 字段及顶部开关 |
 | 新增图片后 TAG 没显示 | `tags` 为空、不是数组或没提交修改 | `"tags": ["人像", "艺术"]` |
@@ -1039,7 +1041,7 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 - [ ] 图片已真实上传至自己的 K-Vault / R2，HTTPS 直链可以独立打开。
 - [ ] 视频已上传至可公开访问的存储空间，`video_url` 是视频文件直链而非分享网页，浏览器可以播放。
 - [ ] 新图片 `id` 不重复；标题、`subcategory`、提示词和 TAG 都已填写。
-- [ ] 画廊、作品、视频的新二级菜单已先在 `gallery/collection-menus.json` 登记；图片 tags 不会改变菜单。
+- [ ] 画廊、作品、视频的新二级菜单已先在 `config/collection-menus.json` 登记；图片 tags 不会改变菜单。
 - [ ] 需要成人向过滤的图片或视频已勾选 R18。
 - [ ] 图片 / 视频的 `subcategory` 与已登记的菜单名称完全一致；没有二级分类时可以留空。
 - [ ] 需要隐藏的 NSFW **菜单标题**已在「02 二级菜单管理」中单独标记；普通菜单保持公开。
@@ -1079,11 +1081,11 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 
 | 文件路径 | 负责的内容 | 什么时候修改 |
 | --- | --- | --- |
-| `gallery/gallery.json` | 独立「画廊」页面的图片、标题、提示词、TAG、R18、参考图 | 新增/修改/删除画廊图片 |
-| `gallery/works.json` | 独立「作品」页面的作品图片和说明 | 新增/修改/删除自己的 AI 作品 |
-| `gallery/video-assets.json` | 独立「视频」页面的视频文件直链、封面、标题、提示词和分类 | 新增/修改/删除视频 |
-| `gallery/collection-menus.json` | 画廊、作品、视频各自的横向二级筛选菜单，以及每个菜单标题的 R18 规则 | 新增/修改/删除这三个页面的筛选按钮 |
-| `gallery/categories.json` | 提示词页面自定义一级菜单、二级图库的名称、归属、文件路径和搜索建议 | 新增/调整提示词自定义菜单或图库 |
+| `content/gallery.json` | 独立「画廊」页面的图片、标题、提示词、TAG、R18、参考图 | 新增/修改/删除画廊图片 |
+| `content/portfolio.json` | 独立「作品」页面的作品图片和说明 | 新增/修改/删除自己的 AI 作品 |
+| `content/videos.json` | 独立「视频」页面的视频文件直链、封面、标题、提示词和分类 | 新增/修改/删除视频 |
+| `config/collection-menus.json` | 画廊、作品、视频各自的横向二级筛选菜单，以及每个菜单标题的 R18 规则 | 新增/修改/删除这三个页面的筛选按钮 |
+| `config/prompt-menus.json` | 提示词页面自定义一级菜单、二级图库的名称、归属、文件路径和搜索建议 | 新增/调整提示词自定义菜单或图库 |
 | `gallery/你的图库名.json` | 对应自定义提示词图库中的图片、提示词和 TAG | 新增/修改/删除自定义提示词图库中的素材 |
 | `poses.json` | 原有固定提示词菜单「姿势 → 姿势」 | 修改原有姿势记录；不建议直接新增/删除 |
 | `depths.json` | 原有固定提示词菜单「姿势 → 深度姿势」 | 修改原有深度姿势记录；保留原文件外层结构 |
@@ -1133,7 +1135,7 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 | `manage.js` | 后台读取哪些 JSON、图库下拉框、字段与表单映射、保存校验、删除、图床迁移、JSON 复制和 ZIP 导出 | 增加后台可编辑的数据类型、新字段或新的数据文件 |
 | `zip.js` | 把本次修改的多个 JSON 文件打包成 ZIP | 修改 ZIP 导出行为 |
 
-目前后台已识别三种独立内容文件：`gallery/gallery.json`、`gallery/works.json`、`gallery/video-assets.json`；自定义提示词图库则从 `gallery/categories.json` 的 `categories` 自动读取文件路径；原有 12 个固定图库在 `manage.js` 的 `builtins` 列表中登记。
+目前后台已识别三种独立内容文件：`content/gallery.json`、`content/portfolio.json`、`content/videos.json`；自定义提示词图库则从 `config/prompt-menus.json` 的 `categories` 自动读取文件路径；原有 12 个固定图库在 `manage.js` 的 `builtins` 列表中登记。
 
 后台表单已经支持常见字段：素材 ID、标题、分类、R18、中文/英文提示词、介绍、TAG、图片地址、视频地址，以及画廊/作品参考图。原有固定图库还可能包含特殊字段和多视角数据，可使用「高级：直接编辑该条目的 JSON」处理；修改前务必保留原结构。
 
@@ -1155,19 +1157,19 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 
 | 你的目标 | 必须修改的数据文件 | 可能涉及的程序文件 | 是否需要写代码 |
 | --- | --- | --- | --- |
-| 画廊新增一张图片 | `gallery/gallery.json` | 无 | 否 |
-| 画廊新增一个分类按钮 | `gallery/collection-menus.json` | 无 | 否 |
-| 画廊图片归入新分类 | `gallery/gallery.json` 中该图片的 `subcategory`，并确保菜单已登记 | 无 | 否 |
-| 作品新增一张图片 | `gallery/works.json` | 无 | 否 |
-| 作品新增一个分类按钮 | `gallery/collection-menus.json` | 无 | 否 |
-| 视频新增一条内容 | `gallery/video-assets.json` | 无 | 否 |
-| 视频新增一个分类按钮 | `gallery/collection-menus.json` | 无 | 否 |
+| 画廊新增一张图片 | `content/gallery.json` | 无 | 否 |
+| 画廊新增一个分类按钮 | `config/collection-menus.json` | 无 | 否 |
+| 画廊图片归入新分类 | `content/gallery.json` 中该图片的 `subcategory`，并确保菜单已登记 | 无 | 否 |
+| 作品新增一张图片 | `content/portfolio.json` | 无 | 否 |
+| 作品新增一个分类按钮 | `config/collection-menus.json` | 无 | 否 |
+| 视频新增一条内容 | `content/videos.json` | 无 | 否 |
+| 视频新增一个分类按钮 | `config/collection-menus.json` | 无 | 否 |
 | 给画廊/作品增加参考图 | 对应记录的 `reference_images` | 当前前台已支持，无需改代码 | 否 |
 | 修改图片标题、提示词、介绍、TAG | 对应图片/视频 JSON | 无 | 否 |
 | 单独控制某张图片/视频是否 R18 | 对应内容记录的 `adult`；原有 12 个提示词图库使用 `a` | 无 | 否 |
-| 单独控制某个画廊/作品/视频分类标题是否 R18 | `gallery/collection-menus.json` 中对应分类的 `adult` | 无 | 否 |
-| 提示词新增自定义一级菜单 | `gallery/categories.json` 的 `groups` | 无 | 否 |
-| 提示词新增自定义二级图库 | `gallery/categories.json` 的 `categories` + 新建 `gallery/xxx.json` | 无 | 否 |
+| 单独控制某个画廊/作品/视频分类标题是否 R18 | `config/collection-menus.json` 中对应分类的 `adult` | 无 | 否 |
+| 提示词新增自定义一级菜单 | `config/prompt-menus.json` 的 `groups` | 无 | 否 |
+| 提示词新增自定义二级图库 | `config/prompt-menus.json` 的 `categories` + 新建 `gallery/xxx.json` | 无 | 否 |
 | 自定义提示词图库增加一张图片 | 对应的 `gallery/xxx.json` | 无 | 否 |
 | 修改原有姿势/服装/人像等提示词记录 | 对应根目录 JSON | 通常无 | 否（仅修改已有记录） |
 | 在原有固定提示词菜单中增加一种全新图库类型 | 对应新数据 JSON | `index.html`、`app.js`、`manage.js`，按需加 `manage.html`、`i18n.js`、`sw.js` | 是 |
@@ -1186,8 +1188,8 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 | 你看到的菜单 | 例子 | 正确配置位置 |
 | --- | --- | --- |
 | 顶部主导航 | 首页、提示词、画廊、作品、视频 | `index.html`；新增完整页面还需 `site-shell.js`、`style.css` |
-| 提示词内部一级菜单和二级图库 | 摄影技巧 → 摄影构图 | `gallery/categories.json` + 对应图库 JSON |
-| 画廊/作品/视频页面的横向分类按钮 | 全部、艺术、人像、电影感 | `gallery/collection-menus.json` + 内容的 `subcategory` |
+| 提示词内部一级菜单和二级图库 | 摄影技巧 → 摄影构图 | `config/prompt-menus.json` + 对应图库 JSON |
+| 画廊/作品/视频页面的横向分类按钮 | 全部、艺术、人像、电影感 | `config/collection-menus.json` + 内容的 `subcategory` |
 
 补充：提示词原有图库里的「分类、颜色、角度、系列」等筛选项，是 `app.js` 按数据字段自动计算的筛选维度，不是上面三种独立菜单。
 
@@ -1206,7 +1208,7 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 
 ### 20.1 开始之前：先准备这几样东西
 
-1. 能登录你的 GitHub 账号，并且有权修改 `Gage0149/AIHUIHUA` 仓库。
+1. 能登录你的 GitHub 账号，并且有权修改 `Gage0149/AI-CRE` 仓库。
 2. 确认仓库使用 `main` 分支；GitHub Pages 当前发布目录是仓库根目录 `/(root)`。
 3. 图片已经上传到 K-Vault / Cloudflare R2 等图床，视频已经上传到可公开访问的存储空间。
 4. 每个素材都准备好：标题、分类、中文提示词、英文提示词（可选）、介绍（可选）、TAG（可选）、R18 状态。
@@ -1215,7 +1217,7 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 
 ### 20.2 从后台新增一张画廊图片（最常见）
 
-1. 打开[内容管理页面](https://gage0149.github.io/AIHUIHUA/manage.html)。
+1. 打开[内容管理页面](https://gage0149.github.io/AI-CRE/manage.html)。
 2. 点击顶部快捷入口「新增画廊图片」，或者进入「03 图片、视频与提示词」。
 3. 在「选择图库」中选择「画廊」；点击「+ 新增图片」。
 4. 填写素材 ID。新建时系统会生成一个 `new-时间戳` 风格的 ID；确认它没有与现有记录重复。
@@ -1226,8 +1228,8 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 9. 在「图片地址」中填写主图直链。画廊/作品当前主要使用 `image`，若没有 `image` 才会回退到 `thumbnail`。
 10. 如果有参考图，在「参考图地址（每行一个）」中一行填写一张参考图直链。
 11. 检查右侧/下方图片预览是否正确，点击「保存当前条目」。
-12. 点击「复制整个图库 JSON」，或进入「05 导出与部署」选择 `gallery/gallery.json` 并点击「复制此文件完整 JSON」。
-13. 打开 GitHub 的 [gallery/gallery.json](https://github.com/Gage0149/AIHUIHUA/blob/main/gallery/gallery.json)，点击铅笔图标编辑。
+12. 点击「复制整个图库 JSON」，或进入「05 导出与部署」选择 `content/gallery.json` 并点击「复制此文件完整 JSON」。
+13. 打开 GitHub 的 [content/gallery.json](https://github.com/Gage0149/AI-CRE/blob/main/content/gallery.json)，点击铅笔图标编辑。
 14. 在编辑器中全选旧内容，粘贴刚复制的完整 JSON，点击右上方「Commit changes」。
 15. 等待提交和 Pages 发布完成，打开正式网站的画廊页面验证图片、标题、分类、提示词和弹窗。
 
@@ -1252,8 +1254,8 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 
 **第三步：发布两个文件。**
 
-- `gallery/collection-menus.json`：保存分类菜单。
-- `gallery/gallery.json`：保存图片记录及 `subcategory: "东方美学"`。
+- `config/collection-menus.json`：保存分类菜单。
+- `content/gallery.json`：保存图片记录及 `subcategory: "东方美学"`。
 
 只发布菜单文件，按钮会出现，但可能没有图片；只发布图片文件，图片可以在「全部」中出现，但没有已登记的分类按钮。两个文件都要发布才能完成整个分类流程。
 
@@ -1272,7 +1274,7 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 9. 搜索建议可填写 `三分法, 对称构图, 居中构图`。
 10. 点击「保存二级图库」。
 11. 到「03 图片、视频与提示词」的图库选择框中选择「自定义 · 摄影构图」，点击「新增图片」并逐条保存。
-12. 到「05 导出与部署」检查待发布文件。至少应包含 `gallery/categories.json` 和 `gallery/composition.json`。
+12. 到「05 导出与部署」检查待发布文件。至少应包含 `config/prompt-menus.json` 和 `gallery/composition.json`。
 13. 复制完整 JSON 并提交到 GitHub 对应路径。新文件 `composition.json` 必须位于 `gallery/` 文件夹内。
 14. 刷新提示词页面，打开「摄影技巧」菜单，确认「摄影构图」和内容都正常。
 
@@ -1284,13 +1286,13 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 4. 填写视频 ID、标题、视频分类、R18、视频文件直链、封面、介绍、中文/英文提示词和标签。
 5. 如需新的视频分类，先在「02 二级菜单管理」选择「视频」并创建分类，再回到视频编辑器选择它。
 6. 点击「保存当前条目」。
-7. 复制 `gallery/video-assets.json` 完整 JSON 并提交到 GitHub。
-8. 如果新建了视频分类，还要同时发布 `gallery/collection-menus.json`。
+7. 复制 `content/videos.json` 完整 JSON 并提交到 GitHub。
+8. 如果新建了视频分类，还要同时发布 `config/collection-menus.json`。
 9. 在新标签页打开视频直链测试是否可播放，再打开网站「视频」页面验证封面、播放和筛选。
 
 ### 20.6 修改原有提示词图库中的一张图片
 
-原有姿势、服装、人像、场景等 12 个图库使用旧版字段结构，不能把它们当成 `gallery/gallery.json` 来编辑。
+原有姿势、服装、人像、场景等 12 个图库使用旧版字段结构，不能把它们当成 `content/gallery.json` 来编辑。
 
 1. 打开后台 →「03 图片、视频与提示词」。
 2. 在「选择图库」选择对应的「原图库 · 姿势」「原图库 · 服装」等。
@@ -1303,21 +1305,21 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 
 ### 20.7 删除或重命名分类、图片时会发生什么？
 
-- **删除画廊/作品/视频分类菜单**：只会从 `gallery/collection-menus.json` 移除菜单规则，不会自动删除已有图片或视频。原记录仍可在「全部」中看到，但不会再有对应筛选按钮。
+- **删除画廊/作品/视频分类菜单**：只会从 `config/collection-menus.json` 移除菜单规则，不会自动删除已有图片或视频。原记录仍可在「全部」中看到，但不会再有对应筛选按钮。
 - **删除图片/视频记录**：在后台选中记录，点击「删除条目」，再导出并发布对应 JSON 后才会真正从网站数据中移除。
-- **重命名画廊/作品/视频分类**：除了修改 `collection-menus.json` 中的名称，还要把对应内容记录的 `subcategory` 全部改成完全相同的新名称；否则旧记录不会进入新分类。
-- **重命名提示词自定义一级菜单**：修改 `gallery/categories.json` 中对应 group 的 `name` 即可，通常不要改 `id`。
+- **重命名画廊/作品/视频分类**：除了修改 `config/collection-menus.json` 中的名称，还要把对应内容记录的 `subcategory` 全部改成完全相同的新名称；否则旧记录不会进入新分类。
+- **重命名提示词自定义一级菜单**：修改 `config/prompt-menus.json` 中对应 group 的 `name` 即可，通常不要改 `id`。
 - **重命名提示词自定义二级图库**：修改对应 category 的 `name` 即可；不要随意改 `id` 和 `file` 路径。
-- **从提示词菜单移除自定义图库**：移除 `gallery/categories.json` 中的 category 配置不会自动删除 JSON 文件；如果确定不再需要，先备份，再单独删除不再引用的数据文件。
+- **从提示词菜单移除自定义图库**：移除 `config/prompt-menus.json` 中的 category 配置不会自动删除 JSON 文件；如果确定不再需要，先备份，再单独删除不再引用的数据文件。
 - **删除提示词一级菜单**：管理页面会把它下面的二级图库移回默认「环境与物件」，不会删除图库数据。
 
 ### 20.8 直接在 GitHub 网页端修改文件的操作步骤
 
 如果你不想通过后台，也可以直接在 GitHub 编辑 JSON：
 
-1. 打开仓库：[Gage0149/AIHUIHUA](https://github.com/Gage0149/AIHUIHUA)。
+1. 打开仓库：[Gage0149/AI-CRE](https://github.com/Gage0149/AI-CRE)。
 2. 确认当前分支为 `main`。
-3. 根据本教程的文件对照表，进入正确目录。例如画廊图片打开 `gallery/gallery.json`；姿势数据打开根目录 `poses.json`。
+3. 根据本教程的文件对照表，进入正确目录。例如画廊图片打开 `content/gallery.json`；姿势数据打开根目录 `poses.json`。
 4. 点击文件右上方铅笔图标（Edit this file）。
 5. **先确认自己要修改的是正确文件**，尤其不要把根目录 `furniture.json` 和 `gallery/furniture.json` 搞混。
 6. 如果只是追加一条记录，在原有数组最后一个对象后面补英文逗号，再追加新对象；不要删除原有数组。
@@ -1333,13 +1335,13 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 3. 文件名填写准确，例如 `composition.json`。
 4. 粘贴完整 JSON 数组（至少使用 `[]` 作为空数组，之后再添加对象）。
 5. 点击「Commit changes」。
-6. 确认它与 `gallery/categories.json` 中 `file` 字段指向的路径完全一致。
+6. 确认它与 `config/prompt-menus.json` 中 `file` 字段指向的路径完全一致。
 
 **使用 ZIP 上传：**
 
 1. 在后台「05 导出与部署」点击「下载本次修改 ZIP」。
 2. 在电脑上解压 ZIP。
-3. 保留解压后的目录结构；例如 `gallery/gallery.json` 就上传到仓库的 `gallery/` 目录。
+3. 保留解压后的目录结构；例如 `content/gallery.json` 就上传到仓库的 `gallery/` 目录。
 4. 对同名文件执行覆盖/编辑，不要把 ZIP 压缩包本身上传到仓库。
 5. 所有文件提交后再检查网站。
 
@@ -1359,11 +1361,11 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 
 线上数据地址可直接从以下入口打开：
 
-- [画廊 JSON](https://gage0149.github.io/AIHUIHUA/gallery/gallery.json)
-- [作品 JSON](https://gage0149.github.io/AIHUIHUA/gallery/works.json)
-- [视频 JSON](https://gage0149.github.io/AIHUIHUA/gallery/video-assets.json)
-- [提示词菜单配置](https://gage0149.github.io/AIHUIHUA/gallery/categories.json)
-- [画廊/作品/视频二级菜单配置](https://gage0149.github.io/AIHUIHUA/gallery/collection-menus.json)
+- [画廊 JSON](https://gage0149.github.io/AI-CRE/content/gallery.json)
+- [作品 JSON](https://gage0149.github.io/AI-CRE/content/portfolio.json)
+- [视频 JSON](https://gage0149.github.io/AI-CRE/content/videos.json)
+- [提示词菜单配置](https://gage0149.github.io/AI-CRE/config/prompt-menus.json)
+- [画廊/作品/视频二级菜单配置](https://gage0149.github.io/AI-CRE/config/collection-menus.json)
 
 ### 20.10 遇到问题时，先按这个顺序排查
 
@@ -1383,4 +1385,11 @@ GitHub 会保存提交历史。打开对应 JSON 文件的历史记录，找到�
 
 **图床保存图片；JSON 保存图片链接、分类与提示词；管理页面生成修改；GitHub 保存和发布修改；GitHub Pages 展示最终网站。**
 
-日常维护请从[**内容管理页面**](https://gage0149.github.io/AIHUIHUA/manage.html)开始。只有当你准备改变页面结构、导航交互或布局样式时，才需要修改 `index.html`、`site-shell.js`、`app.js`、`style.css` 等前台代码。
+日常维护请从[**内容管理页面**](https://gage0149.github.io/AI-CRE/manage.html)开始。只有当你准备改变页面结构、导航交互或布局样式时，才需要修改 `index.html`、`site-shell.js`、`app.js`、`style.css` 等前台代码。
+
+
+## AI-CRE 当前数据结构
+
+- 首页 `#home`；提示词 `#pose` 等；画廊 `#gallery` → `content/gallery.json`；作品 `#portfolio` → `content/portfolio.json`（旧 #works / #work 链接仍兼容）；视频 `#video` → `content/videos.json`。
+- 提示词菜单只写 `config/prompt-menus.json`（groups/categories），画廊、作品、视频二级菜单只写 `config/collection-menus.json`（gallery/portfolio/video）。自定义提示词图库仍放 gallery/。原始图库 ID 继续兼容历史收藏。
+- 后台 02：保存菜单后点「发布此菜单配置」，复制**完整** JSON，打开新仓库的目标文件，全选替换并提交。重命名分类时同时发布受影响的内容文件。03 新增图片可选择自动归组、独立展示或手动专题 ID；打开多图选项，输入附加图片直链（每行一张），展示图为第一张。附加图共享当前条目的提示词与介绍；若需不同提示词，请分别新增条目并设同一手动专题 ID。旧内容继续自动归组。静态管理页面不会自动写入 GitHub。

@@ -37,7 +37,7 @@ function customMenuGroup(entry){
 }
 async function configureCustomGalleries(){
  try{
-  const response=await fetch(siteAssetUrl('gallery/categories.json'),{cache:'no-cache'});if(!response.ok)return;
+  const response=await fetch(siteAssetUrl('config/prompt-menus.json'),{cache:'no-store'});if(!response.ok)return;
   const config=await response.json();if(!Array.isArray(config.categories))return;
   const defaultHost=$('#customLibraryGroup'),groups=new Map();
   for(const group of Array.isArray(config.groups)?config.groups:[]){
@@ -650,7 +650,7 @@ function bindShellMenu(menu){
  });
 }
 for(const menu of $$('.shell-menu'))bindShellMenu(menu);
-// Keep the gallery position while the user works in the studio or checks a result.
+// Keep the gallery position while the user portfolio in the studio or checks a result.
 let galleryReturn=null,tabRequest=0;
 const isWorkspace=tab=>tab==='studio'||tab==='history';
 function navigate(tab){
@@ -668,7 +668,7 @@ function navigate(tab){
 async function setTab(t,openId,workbenchId){
  // 避免异步旧分类在用户刚切至画廊/作品时重新夺回页面路由。
  const section=location.hash.slice(1).split('/')[0];
- if(!section||section==='home'||section==='gallery'||section==='works'||section==='custom-gallery')return;
+ if(!section||section==='home'||section==='gallery'||section==='portfolio'||section==='works'||section==='work'||section==='video'||section==='custom-gallery')return;
  const request=++tabRequest,changed=st.tab!==t;
  clearTimeout(qt);
  if(changed&&st.tab&&!isWorkspace(st.tab)&&isWorkspace(t)){
@@ -867,7 +867,7 @@ function openById(id){
 }
 function route(){const [t,id,ref]=location.hash.slice(1).split('/');
  // 首页、画廊、作品由 site-shell.js 管理；不允许旧图库路由重写其 hash。
- if(!t||t==='home'||t==='gallery'||t==='works'||t==='custom-gallery')return;
+ if(!t||t==='home'||t==='gallery'||t==='portfolio'||t==='works'||t==='work'||t==='video'||t==='custom-gallery')return;
  if(t==='workbench')return setTab(Object.hasOwn(PFX,id)?id:'pose',null,ref||'');
  const tab=TABS.includes(t)?t:'pose';if(!id&&tab==st.tab&&st.list.length)return;if(tab!=st.tab||!st.list.length||!id)setTab(tab,id&&decodeURIComponent(id));else openById(decodeURIComponent(id))}
 // 成人内容开关

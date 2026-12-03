@@ -11,17 +11,17 @@
     ['scene','场景','scenes.json'],['light','光影','lights.json'],
     ['prop','道具','props.json'],['furn','家具','furniture.json']
   ];
-  const configPath = 'gallery/categories.json';
-  const menuConfigPath = 'gallery/collection-menus.json';
-  const menuPaths = {gallery:'gallery/gallery.json',works:'gallery/works.json',video:'gallery/video-assets.json'};
+  const configPath = 'config/prompt-menus.json';
+  const menuConfigPath = 'config/collection-menus.json';
+  const menuPaths = {gallery:'content/gallery.json',portfolio:'content/portfolio.json',video:'content/videos.json'};
   const imageKeys = new Set(['image','thumbnail','cover','poster','preview','original','t','m','i','o']);
   const states = new Map();
   let config = {groups:[],categories:[]};
-  let menuConfig = {gallery:[],works:[],video:[]};
+  let menuConfig = {gallery:[],portfolio:[],video:[]};
   let configDirty = false, menuConfigDirty = false;
   let selectedGroup = -1, selectedCategory = -1;
   let selectedCollectionFilter = '';
-  let sourcePath = 'gallery/gallery.json', selectedIndex = -1, draft = null, draftNew = false, formDirty = false;
+  let sourcePath = 'content/gallery.json', selectedIndex = -1, draft = null, draftNew = false, formDirty = false;
   let toastTimer;
 
   const clone = data => JSON.parse(JSON.stringify(data));
@@ -62,9 +62,9 @@
     $('#exportAll').disabled = !files.length;
   }
   const filenames = () => [
-    {path:'gallery/gallery.json',name:'画廊',kind:'gallery'},
-    {path:'gallery/works.json',name:'作品',kind:'works'},
-    {path:'gallery/video-assets.json',name:'视频',kind:'video'},
+    {path:'content/gallery.json',name:'画廊',kind:'gallery'},
+    {path:'content/portfolio.json',name:'作品',kind:'portfolio'},
+    {path:'content/videos.json',name:'视频',kind:'video'},
     ...config.categories.filter(c => c.id !== 'gallery' && validPath(c.file)).map(c => ({path:cleanPath(c.file),name:`自定义 · ${c.name}`,kind:'custom'})),
     ...builtins.map(([id,name,path]) => ({path,name:`原图库 · ${name}`,kind:'builtin',id}))
   ];
@@ -82,7 +82,7 @@
     if(states.has(path))return states.get(path);
     const info=descriptor(path);
     if(!info)throw Error('未找到图库配置：' + path);
-    const response=await fetch('./'+path,{cache:'no-cache'});
+    const response=await fetch('./'+path,{cache:'no-store'});
     if(!response.ok){
       if(response.status===404 && info.kind==='custom'){
         const fresh={raw:[],items:[],dirty:true,isNew:true};states.set(path,fresh);updateDirty();return fresh;
@@ -156,7 +156,7 @@
         ()=>removeCategory(i)));
     });
   }
-  const collectionPaths = {gallery:'gallery/gallery.json',works:'gallery/works.json'};
+  const collectionPaths = {gallery:'content/gallery.json',portfolio:'content/portfolio.json'};
   const collectionKind = path => Object.keys(collectionPaths).find(view=>collectionPaths[view]===path);
   const menuKind = path => Object.keys(menuPaths).find(view=>menuPaths[view]===path);
   function filterRows(view) {
@@ -189,7 +189,7 @@
     selectedCollectionFilter = name;
     const row=filterRows($('#collectionFilterView').value).find(item=>item.name===name);
     safeSelect('#collectionFilterName',name);
-    $('#collectionFilterName').disabled=!!name;
+    $('#collectionFilterName').disabled=false;
     $('#collectionFilterAdult').checked=row?.adult===true;
     $('#resetCollectionFilter').disabled=!row;
     $('#removeCollectionFilter').disabled=!row;
@@ -204,7 +204,7 @@
       const source=await loadSource(menuPaths[view]);
       if(view!==$('#collectionFilterView').value)return;
       for(const item of source.items){
-        const name=String(item.subcategory||item.category||'其他').trim();
+          const name=String(item.subcategory||item.category||'未分类').trim();
         if(name&&name!=='未分类'&&!records.has(name)&&!unconfigured.includes(name))unconfigured.push(name);
       }
     }catch(error){toast('分类读取失败：'+error.message);}
@@ -230,19 +230,32 @@
       notice.append(actions);
     }
   }
-  function saveCollectionFilter(event) {
+  async function saveCollectionFilter(event) {
     event.preventDefault();
     const view=$('#collectionFilterView').value,name=$('#collectionFilterName').value.trim();
     if(!name)return toast('请填写二级分类名称');
     if(name==='全部')return toast('「全部」是系统保留选项，请换一个分类名');
     const rows=filterRows(view),adult=$('#collectionFilterAdult').checked;
+    const previous=selectedCollectionFilter;
     const existing=rows.find(row=>row.name===name);
-    if(existing)existing.adult=adult;
+    if(previous && previous!==name){
+      if(existing)return toast('此分类名称已存在');
+      let source;try{source=await loadSource(menuPaths[view]);}catch(error){return toast(error.message);}
+      const row=rows.find(item=>item.name===previous);
+      if(!row)return toast('未找到原分类');
+      row.name=name;row.adult=adult;
+      let changed=false;
+      for(const item of source.items){
+        if(String(item.subcategory||item.category||'').trim()===previous){item.subcategory=name;delete item.category;changed=true;}
+      }
+      if(changed)markDirty(menuPaths[view]);
+      if(menuKind(sourcePath)===view&&draft&&String(draft.subcategory||draft.category||'').trim()===previous){draft.subcategory=name;delete draft.category;refreshItemCategoryChoices(name);}
+    }else if(existing)existing.adult=adult;
     else rows.push({name,adult});
     menuConfig[view]=rows;
     markDirty(menuConfigPath);selectCollectionFilter(name);
     if(menuKind(sourcePath)===view&&draft)refreshItemCategoryChoices($('#itemCategorySelect').value);
-    toast('二级菜单已保存；请导出 collection-menus.json 并提交 GitHub');
+    toast('二级菜单已保存；点击「发布此菜单配置」，复制完整 JSON 到新仓库并提交。');
   }
   function resetCollectionFilter() {
     const view=$('#collectionFilterView').value,name=selectedCollectionFilter;
@@ -257,7 +270,7 @@
   function removeCollectionFilter() {
     const view=$('#collectionFilterView').value,name=selectedCollectionFilter;
     if(!name)return;
-    const viewName={gallery:'画廊',works:'作品',video:'视频'}[view]||view;
+    const viewName={gallery:'画廊',portfolio:'作品',video:'视频'}[view]||view;
     if(!confirm(`从「${viewName}」二级菜单中移除「${name}」？已有图片或视频不会删除，但该分类按钮将不再显示。`))return;
     menuConfig[view]=filterRows(view).filter(row=>row.name!==name);
     markDirty(menuConfigPath);selectCollectionFilter('');
@@ -366,7 +379,7 @@
       ? {id,title:'新视频',subcategory:'',video_url:'',thumbnail:'',description:'',prompt_zh:'',prompt_en:'',adult:false,tags:[]}
       : {id,title:'新图片',subcategory:collectionKind(sourcePath)?'':'未分类',image:'',prompt_zh:'',prompt_en:'',adult:false,tags:[],...(collectionKind(sourcePath)?{reference_images:[]}:{})};
     draft=duplicate&&draft?clone(draft):fresh;
-    if(duplicate)delete draft.collection_cover;
+    if(duplicate){delete draft.collection_cover;delete draft.additional_images;}
     draft.id=id;draftNew=true;selectedIndex=-1;formDirty=true;
     renderItems();renderEditor();
   }
@@ -434,6 +447,7 @@
   function renderEditor() {
     const hasItem=!!draft,info=descriptor(sourcePath);
     $('#itemForm').hidden=!hasItem;$('#emptyEditor').hidden=hasItem;
+    if(!hasItem)$('#itemCollectionId').required=false;
     $('#deleteItem').disabled=!hasItem||draftNew||info?.kind==='builtin';
     $('#copyCurrentItem').disabled=!hasItem;
     setText('#editTitle',!hasItem?'选择一条内容开始编辑':draftNew?(info?.kind==='video'?'新增视频':'新增图片'):itemLabel(draft));
@@ -472,11 +486,16 @@
     $('#itemCategorySelectWrap').firstChild.textContent=isVideo?'视频分类（可选）':'二级分类（可选）';
     $('#goCategoryConfig').textContent=isVideo?'＋ 新增或管理视频分类':'＋ 新增或管理二级分类';
     safeSelect('#itemCategory',draft[keys.categoryKey]||'');
-    if(menuView)refreshItemCategoryChoices(String(draft[keys.categoryKey]||'').trim());
+    if(menuView)refreshItemCategoryChoices(itemCategoryValue(draft,info).trim());
     else $('#itemCategoryHelp').textContent='这是提示词图库的数据分类；提示词菜单在「01 提示词分类」管理。tags 不会创建菜单。';
     safeSelect('#itemZh',draft[keys.zhKey]||'');safeSelect('#itemEn',draft[keys.enKey]||'');
     safeSelect('#itemDescription',draft.description||'');safeSelect('#itemTags',Array.isArray(draft.tags)?draft.tags.join(', '):'');
     $('#collectionFields').hidden=!collection;
+    safeSelect('#itemCollectionMode',draft.collection_mode==='independent'?'independent':draft.collection_id?'manual':'auto');
+    const extra=Array.isArray(draft.additional_images)?draft.additional_images.filter(x=>typeof x==='string'):[];
+    $('#itemMultipleImages').checked=extra.length>0;
+    safeSelect('#itemAdditionalImages',extra.join('\n'));
+    updateCollectionControls();
     safeSelect('#itemCollectionId',draft.collection_id||'');
     safeSelect('#itemCollectionTitle',draft.collection_title||'');
     safeSelect('#itemCollectionDescription',draft.collection_description||'');
@@ -484,6 +503,20 @@
     $('#itemAdult').checked=!!(draft.a||draft.adult===true||draft.r18===true||draft.nsfw===true);
     $('#itemRaw').value=JSON.stringify(draft,null,2);$('.raw-details').open=false;
     renderImageFields();
+  }
+  function updateCollectionControls(){
+    const mode=$('#itemCollectionMode').value;
+    $('#itemCollectionId').parentElement.hidden=mode!=='manual';
+    $('#itemCollectionId').required=mode==='manual'&&!$('#collectionFields').hidden;
+    $('#itemAdditionalImagesWrap').hidden=!$('#itemMultipleImages').checked;
+  }
+  function collectionKey(item,index){
+    if(item?.collection_mode==='independent')return 'item:'+index;
+    const manual=String(item?.collection_id||'').trim();
+    if(manual)return 'id:'+manual.toLowerCase();
+    const norm=v=>String(v||'').trim().replace(/\s+/g,' ').toLowerCase();
+    const prompt=norm(item?.prompt_zh)||norm(item?.prompt_en);
+    return prompt?'prompt:'+prompt:'item:'+index;
   }
   function saveItem(event) {
     event.preventDefault();if(!draft)return;
@@ -496,7 +529,7 @@
     const collection=!!collectionKind(sourcePath),menuView=menuKind(sourcePath);
     const category=menuView?$('#itemCategorySelect').value.trim():$('#itemCategory').value.trim();
     if(menuView){
-      if(category)draft[keys.categoryKey]=category;
+      if(category){draft[keys.categoryKey]=category;delete draft.category;delete draft.cat;}
       else {delete draft.subcategory;delete draft.category;delete draft.cat;}
     }else draft[keys.categoryKey]=category;
     draft[keys.zhKey]=$('#itemZh').value.trim();draft[keys.enKey]=$('#itemEn').value.trim();
@@ -511,23 +544,20 @@
       const collectionId=$('#itemCollectionId').value.trim();
       const collectionTitle=$('#itemCollectionTitle').value.trim();
       const collectionDescription=$('#itemCollectionDescription').value.trim();
-      if(collectionId)draft.collection_id=collectionId;else delete draft.collection_id;
+      const mode=$('#itemCollectionMode').value;
+      if(mode==='manual'&&!collectionId)return toast('手动专题需要填写专题 ID');
+      if(mode==='manual')draft.collection_id=collectionId;else delete draft.collection_id;
+      if(mode==='independent')draft.collection_mode='independent';else delete draft.collection_mode;
+      const extra=$('#itemMultipleImages').checked?[...new Set($('#itemAdditionalImages').value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean))]:[];
+      if($('#itemMultipleImages').checked&&!extra.length)return toast('请填写至少一张附加图片的直链，或关闭多图选项');
+      if(extra.some(v=>!validUrl(v)))return toast('附加图片地址必须为完整 HTTP(S) 直链');
+      const uniqueExtra=extra.filter(url=>url!==String(draft.image||draft.thumbnail||'').trim());
+      if($('#itemMultipleImages').checked&&!uniqueExtra.length)return toast('附加图片不能和展示图重复');
+      if(uniqueExtra.length)draft.additional_images=uniqueExtra;else delete draft.additional_images;
       if(collectionTitle)draft.collection_title=collectionTitle;else delete draft.collection_title;
       if(collectionDescription)draft.collection_description=collectionDescription;else delete draft.collection_description;
       if($('#itemCollectionCover').checked)draft.collection_cover=true;else delete draft.collection_cover;
-      if(draft.collection_cover===true){
-        const keyOf=item=>{
-          const manual=String(item?.collection_id||'').trim();
-          if(manual)return 'id:'+manual.toLowerCase();
-          const prompt=String(item?.prompt_zh||item?.prompt_en||'').trim().replace(/\s+/g,' ').toLowerCase();
-          return prompt?'prompt:'+prompt:'item:'+String(item?.id||'');
-        };
-        const selectedKey=keyOf(draft);
-        source.items.forEach((item,index)=>{
-          if(!draftNew&&index===selectedIndex)return;
-          if(keyOf(item)===selectedKey)delete item.collection_cover;
-        });
-      }
+
     }
     const adult=$('#itemAdult').checked;
     if(info.kind==='builtin')draft.a=adult;
@@ -541,6 +571,11 @@
     const invalid=imageFields(draft).find(f=>f.value && !validUrl(f.value));
     if(invalid)return toast((isVideo?'视频封面':'图片')+'地址必须是完整的 HTTP(S) 直链：'+invalid.label);
     if(info.kind!=='builtin'&&!isVideo&&!draft.image&&!draft.thumbnail)return toast('请先填写展示图片地址');
+    if(collection&&draft.collection_cover===true){
+      const ownIndex=draftNew?source.items.length:selectedIndex;
+      const key=collectionKey(draft,ownIndex);
+      source.items.forEach((item,index)=>{if(index!==ownIndex&&collectionKey(item,index)===key)delete item.collection_cover;});
+    }
     if(draftNew){source.items.push(clone(draft));selectedIndex=source.items.length-1;draftNew=false;}
     else source.items[selectedIndex]=clone(draft);
     if(info.kind==='custom'){
@@ -576,7 +611,7 @@
       if(Array.isArray(value))return value.forEach(visit);
       if(!value||typeof value!=='object')return;
       for(const [key,v] of Object.entries(value)){
-        if(key==='reference_images'&&Array.isArray(v)){
+        if((key==='reference_images'||key==='additional_images')&&Array.isArray(v)){
           v.forEach((url,index)=>{
             if(typeof url!=='string')return;
             const next=transform(url);
@@ -662,7 +697,7 @@
   }
   function refreshCopyFileOptions(preferred=''){
     const select=$('#copyFileSelect'),before=preferred||select.value;
-    const paths=[configPath,menuConfigPath,'gallery/gallery.json','gallery/works.json',sourcePath,...dirtyPaths()];
+    const paths=[configPath,menuConfigPath,'content/gallery.json','content/portfolio.json','content/videos.json',sourcePath,...dirtyPaths()];
     const unique=[...new Set(paths)];select.replaceChildren();
     for(const path of unique){
       const option=document.createElement('option');option.value=path;
@@ -689,7 +724,7 @@
         ?`这是新建文件：${path}。请先在 GitHub 的对应目录创建同名文件，再粘贴完整 JSON。`
         :`目标文件：${path}。请在 GitHub 同名文件中全选旧内容、粘贴完整 JSON 并提交。`;
       const link=$('#githubEditFile');
-      link.href=isNew?'https://github.com/Gage0149/AIHUIHUA/tree/main/gallery':'https://github.com/Gage0149/AIHUIHUA/edit/main/'+path;
+      link.href=isNew?'https://github.com/Gage0149/AI-CRE/tree/main/gallery':'https://github.com/Gage0149/AI-CRE/edit/main/'+path;
       link.textContent=isNew?'在 GitHub 创建新文件 ↗':'在 GitHub 编辑此文件 ↗';
     }catch(error){
       if($('#copyFileSelect').value!==path)return;
@@ -714,7 +749,7 @@
   }
   function validateExport() {
     const ids=new Set(),groupIds=new Set();
-    for(const view of ['gallery','works','video']){
+    for(const view of ['gallery','portfolio','video']){
       const names=new Set();
       for(const row of filterRows(view)){
         const name=typeof row.name==='string'?row.name.trim():'';
@@ -744,9 +779,9 @@
       validateExport();
       if(typeof window.makeZip!=='function')throw Error('ZIP 下载组件未加载');
       const files=paths.map(path=>({name:path,blob:new Blob([fileText(path)],{type:'application/json;charset=utf-8'})}));
-      const notes='AIHUIHUA 内容更新说明\n\n请将 ZIP 中各 JSON 文件放到 GitHub 仓库内的同名路径，提交 main 分支。\n只上传 ZIP 文件本身不会更新网站，请先解压。\n本管理页面不会自动写入 GitHub。\n\n本次文件：\n'+paths.join('\n')+'\n';
+      const notes='AI-CRE 内容更新说明\n\n请将 ZIP 中各 JSON 文件放到 GitHub 仓库内的同名路径，提交 main 分支。\n只上传 ZIP 文件本身不会更新网站，请先解压。\n本管理页面不会自动写入 GitHub。\n\n本次文件：\n'+paths.join('\n')+'\n';
       files.push({name:'更新说明.txt',blob:new Blob([notes],{type:'text/plain;charset=utf-8'})});
-      download(await window.makeZip(files),'AIHUIHUA-content-'+new Date().toISOString().slice(0,10)+'.zip');
+      download(await window.makeZip(files),'AI-CRE-content-'+new Date().toISOString().slice(0,10)+'.zip');
       toast('已打包修改文件；请解压后按相对路径上传到 GitHub');
     }catch(error){toast(error.message);}
   }
@@ -769,9 +804,9 @@
   }
   function bind(){
     $$('.manage-tabs button').forEach(button=>button.onclick=()=>activatePanel(button.dataset.panel));
-    $('#quickGallery').onclick=()=>quickNew('gallery/gallery.json');
-    $('#quickWorks').onclick=()=>quickNew('gallery/works.json');
-    $('#quickVideo').onclick=()=>quickNew('gallery/video-assets.json');
+    $('#quickGallery').onclick=()=>quickNew('content/gallery.json');
+    $('#quickPortfolio').onclick=()=>quickNew('content/portfolio.json');
+    $('#quickVideo').onclick=()=>quickNew('content/videos.json');
     $('#quickCategories').onclick=()=>{
       $('#collectionFilterView').value=menuKind(sourcePath)||'gallery';selectCollectionFilter('');activatePanel('collection-menus');
       $('.collection-visibility-section').scrollIntoView({behavior:'smooth',block:'start'});
@@ -782,6 +817,7 @@
     $('#collectionFilterView').onchange=()=>selectCollectionFilter('');
     $('#newCollectionFilter').onclick=()=>selectCollectionFilter('');
     $('#collectionFilterForm').onsubmit=saveCollectionFilter;
+    $('#publishCollectionMenus').onclick=()=>{activatePanel('export');refreshCopyFileOptions(menuConfigPath);renderJsonPreview();};
     $('#resetCollectionFilter').onclick=resetCollectionFilter;
     $('#removeCollectionFilter').onclick=removeCollectionFilter;
     $('#sourceSelect').onchange=event=>changeSource(event.target.value);
@@ -792,6 +828,8 @@
     $('#copyCurrentItem').onclick=copyCurrentItem;$('#copyCurrentSource').onclick=copyCurrentSource;
     for(const input of ['#itemId','#itemTitle','#itemCategory','#itemZh','#itemEn','#itemReferenceImages','#itemDescription','#itemTags','#itemAdult','#itemCollectionId','#itemCollectionTitle','#itemCollectionDescription','#itemCollectionCover'])
       $(input).addEventListener('input',()=>{formDirty=true;});
+    $('#itemCollectionMode').onchange=$('#itemMultipleImages').onchange=()=>{formDirty=true;updateCollectionControls();};
+    $('#itemAdditionalImages').oninput=()=>{formDirty=true;};
     $('#itemCategorySelect').onchange=()=>{formDirty=true;refreshItemCategoryChoices($('#itemCategorySelect').value);};
     $('#goCategoryConfig').onclick=()=>{
       const view=menuKind(sourcePath)||'gallery';
@@ -808,15 +846,15 @@
     bind();
     try{
       const [response,menuResponse]=await Promise.all([
-        fetch('./'+configPath,{cache:'no-cache'}),
-        fetch('./'+menuConfigPath,{cache:'no-cache'})
+        fetch('./'+configPath,{cache:'no-store'}),
+        fetch('./'+menuConfigPath,{cache:'no-store'})
       ]);
       if(!response.ok)throw Error('读取提示词分类失败：HTTP '+response.status);
       if(!menuResponse.ok)throw Error('读取二级菜单配置失败：HTTP '+menuResponse.status);
       const result=await response.json(),menus=await menuResponse.json();
       if(!Array.isArray(result.categories))throw Error('缺少 categories 数组');
       config={...result,groups:Array.isArray(result.groups)?result.groups:[],categories:result.categories};
-      menuConfig={gallery:Array.isArray(menus.gallery)?menus.gallery:[],works:Array.isArray(menus.works)?menus.works:[],video:Array.isArray(menus.video)?menus.video:[]};
+      menuConfig={gallery:Array.isArray(menus.gallery)?menus.gallery:[],portfolio:Array.isArray(menus.portfolio)?menus.portfolio:[],video:Array.isArray(menus.video)?menus.video:[]};
       refreshGroupChoices();renderGroups();renderCategories();selectGroup(-1);selectCategory(-1);
       refreshSourceOptions();await changeSource(sourcePath);await renderCollectionFilterList();updateDirty();
       refreshCopyFileOptions(sourcePath);
