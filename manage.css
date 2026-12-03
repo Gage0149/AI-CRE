@@ -105,3 +105,14 @@
 .eagle-panel button:disabled{opacity:.5;cursor:default}
 @media(min-width:1001px){.quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.eagle-row-body{grid-template-columns:1fr}.eagle-preview{height:270px}}
+
+/* Destructive content actions require explicit scope and a second confirmation. */
+.clear-content-dialog{width:min(540px,calc(100% - 28px));max-height:calc(100dvh - 40px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:24px;color:var(--ink);background:#fff;box-shadow:0 20px 70px #17233140}
+.clear-content-dialog::backdrop{background:#17233180}
+.clear-content-dialog form{display:grid;gap:15px}
+.clear-content-dialog h2,.clear-content-dialog p{margin:0}
+.clear-content-dialog p{line-height:1.75;font-size:14px}
+.clear-original-option{display:flex;align-items:flex-start;gap:9px;font-size:14px;font-weight:650;line-height:1.6}
+.clear-original-option input{width:17px;height:17px;accent-color:#ad2946;flex:none;margin-top:3px}
+.clear-content-dialog .row-actions{justify-content:flex-end}
+.clear-content-dialog .clear-confirm{background:#ad2946;color:#fff;border:1px solid #ad2946;border-radius:10px;padding:10px 15px}

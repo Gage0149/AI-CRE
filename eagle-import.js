@@ -95,7 +95,8 @@
   }
   function match(r){const values=[...trim(r.folder).split(/[,，;；|\r\n/\\>]+/).map(trim),...tagsOf(r.tags)],matches=cats().filter(n=>values.includes(n));return matches.length===1?matches[0]:'';}
   function refresh(){const value=$('eagleCategory').value;options($('eagleCategory'),cats().includes(value)?value:'');render();}
-  function discard(){if(dirty&&items.length&&!confirm('清空当前 CSV 预览？已追加的后台记录不会删除。'))return;version++;items=[];page=0;dirty=false;$('eagleFile').value='';$('eagleLinks').value='';$('eagleFileStatus').textContent='请选择 Eagle CSV';$('eagleResult').textContent='';render();}
+  function discard(){if(dirty&&items.length&&!confirm('清空当前 CSV 预览？已追加的后台记录不会删除。'))return;reset();}
+  function reset(){version++;items=[];page=0;dirty=false;$('eagleFile').value='';$('eagleLinks').value='';$('eagleFileStatus').textContent='请选择 Eagle CSV';$('eagleResult').textContent='';render();}
   $('eagleFile').onchange=async()=>{const file=$('eagleFile').files[0];if(!file)return;if(dirty&&items.length&&!confirm('用新 CSV 替换当前预览？')){$('eagleFile').value='';return;}const v=++version;try{const data=adapt(parseCSV(await file.text()));if(v!==version)return;items=data.items;items.forEach(r=>r.category=match(r));page=0;dirty=!!items.length;$('eagleFileStatus').textContent=file.name+' · '+items.length+' 条图片，跳过非图片 '+data.skipped+' 条，重复 ID '+data.duplicates+' 条';$('eagleLinks').value='';$('eagleResult').textContent='';render();}catch(e){if(v===version){$('eagleFileStatus').textContent=e.message;$('eagleFile').value='';api.toast(e.message);}}};
   $('eagleTarget').onchange=()=>{items.forEach(r=>{if(!cats().includes(r.category))r.category='';});dirty=!!items.length;refresh();};
   function change(fn){fn();dirty=!!items.length;render();}
@@ -108,7 +109,7 @@
   $('eagleCopyIds').onclick=()=>api.copy(selected().map(r=>r.eagleId+'\t'+r.name.replace(/[\r\n\t]/g,' ')).join('\n'),'已复制 ID 和名称顺序');
   $('eagleGoExport').onclick=()=>api.export(target());
   $('eagleImport').onclick=async()=>{if(busy||!selected().length)return;busy=true;summary();const panel=$('panel-eagle');panel.inert=true;try{const result=await api.commit(target(),items);if(!result||result.cancelled)return;if(result.errors.length){$('eagleResult').textContent='未导入：'+result.errors.slice(0,8).join('；');return;}const ids=new Set(result.added.map(x=>x.id));items.forEach(r=>{if(ids.has(r.id)||result.skipped.includes(r.eagleId)){r.selected=false;r.completed=true;}});dirty=items.some(r=>!r.completed);$('eagleResult').textContent='已追加 '+result.added.length+' 条，跳过重复 '+result.skipped.length+' 条。请到 05 导出并提交对应完整 JSON。';render();}catch(e){$('eagleResult').textContent=e.message;api.toast(e.message);}finally{panel.inert=false;busy=false;summary();}};
-  refresh();return {refresh,hasPending:()=>dirty&&items.length>0,discard};
+  refresh();return {refresh,hasPending:()=>dirty&&items.length>0,hasRows:()=>items.length>0,isBusy:()=>busy,discard,reset};
  }
  root.EagleCSV={parseCSV,adapt,applyLinks,plan,mount,usableUrl};
 })(typeof window!=='undefined'?window:globalThis);

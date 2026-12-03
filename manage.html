@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>内容与素材管理 · 绘影 AI-CRE</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="manage.css?v=11">
+  <link rel="stylesheet" href="manage.css?v=12">
 </head>
 <body>
   <header class="manage-top">
@@ -209,12 +209,21 @@
     </section>
   </main>
   <aside class="manage-floating-actions" aria-label="管理快捷工具">
-    <button id="clearSessionNew" class="manage-float-clear" type="button" disabled title="仅清除本次会话新增且未发布的图片、视频；不删除已有内容"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg><span>清除本次新增</span><small id="sessionNewCount" hidden>0</small></button>
+    <button id="clearAllContent" class="manage-float-clear" type="button" disabled title="清空后台内容（含历史及已发布记录）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg><span>一键清空内容</span></button>
     <button id="manageToTop" class="manage-float-top" type="button" title="返回页面顶部" aria-label="返回页面顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>返回顶部</span></button>
   </aside>
+  <dialog id="clearContentDialog" class="clear-content-dialog" aria-labelledby="clearContentTitle">
+    <form method="dialog">
+      <h2 id="clearContentTitle">一键清空后台内容</h2>
+      <p>默认清空画廊、作品、视频、自定义提示词图库中的全部内容，包括历史添加、已发布、未发布的记录及当前表单、Eagle 导入预览。不受当前栏目、搜索或 R18 筛选限制。</p>
+      <label class="clear-original-option"><input id="clearIncludeBuiltins" type="checkbox">同时清空网站自带的原始提示词图库（姿势、服装、人像等）</label>
+      <p class="notice warning">保留一级/二级菜单、网站程序及图床文件。清空结果暂存在后台；只有导出并提交所有对应 JSON 后才会删除线上展示内容。建议先备份。</p>
+      <div class="row-actions"><button value="cancel" class="subtle" autofocus>取消</button><button id="confirmClearContent" value="proceed" class="clear-confirm">继续，核对清空范围</button></div>
+    </form>
+  </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="zip.js" defer></script>
-  <script src="eagle-import.js?v=1" defer></script>
-  <script src="manage.js?v=13" defer></script>
+  <script src="eagle-import.js?v=2" defer></script>
+  <script src="manage.js?v=14" defer></script>
 </body>
 </html>

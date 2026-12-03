@@ -16,8 +16,7 @@
   const menuPaths = {gallery:'content/gallery.json',portfolio:'content/portfolio.json',video:'content/videos.json'};
   const imageKeys = new Set(['image','thumbnail','cover','poster','preview','original','t','m','i','o']);
   const states = new Map();
-  const sessionNewItems = new WeakSet();
-  let clearingNew=false;
+  let clearingAll=false, managerReady=false;
   let eaglePanel=null;
   let config = {groups:[],categories:[]};
   let menuConfig = {gallery:[],portfolio:[],video:[]};
@@ -64,7 +63,7 @@
     if(!files.length)list.textContent='暂无修改';
     else for(const path of files){const code=document.createElement('code');code.textContent=path;list.append(code);}
     $('#exportAll').disabled = !files.length;
-    updateSessionNewButton();
+    updateClearContentButton();
   }
   const filenames = () => [
     {path:'content/gallery.json',name:'画廊',kind:'gallery'},
@@ -535,7 +534,7 @@
   }
   function renderEditor() {
     const hasItem=!!draft,info=descriptor(sourcePath);
-    updateSessionNewButton();
+    updateClearContentButton();
     $('#itemForm').hidden=!hasItem;$('#emptyEditor').hidden=hasItem;
     if(!hasItem)$('#itemCollectionId').required=false;
     $('#deleteItem').disabled=!hasItem||draftNew||info?.kind==='builtin';
@@ -664,8 +663,8 @@
       source.items.forEach((item,index)=>{if(index!==ownIndex&&collectionKey(item,index)===key){delete item.collection_cover;delete item.collection_cover_index;}});
     }
     const saved=clone(draft);
-    if(draftNew){sessionNewItems.add(saved);source.items.push(saved);selectedIndex=source.items.length-1;draftNew=false;}
-    else {if(sessionNewItems.has(source.items[selectedIndex]))sessionNewItems.add(saved);source.items[selectedIndex]=saved;}
+    if(draftNew){source.items.push(saved);selectedIndex=source.items.length-1;draftNew=false;}
+    else source.items[selectedIndex]=saved;
     if(info.kind==='custom'){
       const category=config.categories.find(c=>cleanPath(c.file)===sourcePath);
       if(category){category.count=source.items.length;markDirty(configPath);}
@@ -891,90 +890,84 @@
     activatePanel('content');newItem();
     $('#itemTitle').focus();
   }
-  function collectSessionNew(){
-    const result=[];
-    for(const [path,source] of states){
-      const items=source.items.filter(item=>sessionNewItems.has(item));
-      if(items.length)result.push({path,source,items});
-    }
-    return result;
+  function clearContentPaths(sources,includeBuiltins){
+    return [...new Set(sources.filter(src=>includeBuiltins||src.kind!=='builtin').map(src=>src.path))];
   }
-  function updateSessionNewButton(){
-    const count=collectSessionNew().reduce((sum,entry)=>sum+entry.items.length,0)+(draftNew&&draft?1:0);
-    const button=$('#clearSessionNew'),badge=$('#sessionNewCount');
-    button.disabled=clearingNew||count===0;
-    badge.hidden=count===0;badge.textContent=String(count);
-    button.setAttribute('aria-label','清除本次新增内容，共 '+count+' 条');
+  function emptyContentSource(source){
+    const count=source.items.length;
+    // Keep raw array identity and object wrappers (e.g. depths.json pack).
+    source.items.splice(0,source.items.length);
+    if(count)source.dirty=true;
+    return count;
   }
-  function removeSessionRows(source,removable,selected){
-    let removed=0;
-    for(let i=source.items.length-1;i>=0;i--){
-      if(removable.has(source.items[i])){source.items.splice(i,1);removed++;}
-    }
-    return {removed,selectedIndex:source.items.indexOf(selected)};
+  function updateClearContentButton(){
+    const button=$('#clearAllContent');
+    button.disabled=!managerReady||clearingAll;
+    button.setAttribute('aria-label','一键清空后台内容，包含历史及已发布记录');
   }
-  async function publishedIds(path){
-    // The manager is local-only. Check main, not the potentially delayed Pages deployment.
-    const url='https://raw.githubusercontent.com/Gage0149/AI-CRE/main/'+path.split('/').map(encodeURIComponent).join('/')+'?check='+Date.now();
-    const response=await fetch(url,{cache:'no-store'});
-    if(response.status===404&&states.get(path)?.isNew)return new Set();
-    if(!response.ok)throw Error('无法核对 GitHub 最新文件（HTTP '+response.status+'）');
-    const raw=await response.json(),rows=Array.isArray(raw)?raw:Array.isArray(raw?.items)?raw.items:null;
-    if(!rows)throw Error('无法核对 GitHub 数据结构');
-    return new Set(rows.map(item=>String(item?.id??'')));
+  function openClearContent(){
+    if(!managerReady||clearingAll)return;
+    if(eaglePanel?.isBusy())return toast('请先完成正在进行的 Eagle 导入');
+    $('#clearIncludeBuiltins').checked=false;
+    const dialog=$('#clearContentDialog');
+    dialog.returnValue='cancel';dialog.showModal();
   }
-  async function clearSessionNew(){
-    if(clearingNew)return;
-    const targets=collectSessionNew(),savedCount=targets.reduce((sum,entry)=>sum+entry.items.length,0),hasDraft=!!(draftNew&&draft);
-    if(!savedCount&&!hasDraft)return toast('本次没有新增内容');
-    const message='清除本次会话新增的 '+savedCount+' 条已保存记录'+(hasDraft?'，以及当前未保存的新建表单':'')+'？\\n\\n仅清除本次新增且尚未提交到 GitHub 的记录；保留原有内容、菜单及其他编辑。已提交的记录不会清除。此操作不可撤销，继续吗？';
-    if(!confirm(message))return;
-    clearingNew=true;updateSessionNewButton();
-    // Lock editing while remote checks run so selections cannot change under the operation.
+  async function prepareClearSource(path){
+    // Stage all reads before mutating any existing data. Failed reads abort the entire operation.
+    if(states.has(path))return states.get(path);
+    const info=descriptor(path);
+    const response=await fetch('./'+path,{cache:'no-store'});
+    if(response.status===404&&info?.kind==='custom')return {raw:[],items:[],dirty:false,isNew:true,baseline:'[]',missing:true};
+    if(!response.ok)throw Error('读取 '+path+' 失败（HTTP '+response.status+'），未清空任何内容');
+    const raw=await response.json();
+    const items=Array.isArray(raw)?raw:Array.isArray(raw?.items)?raw.items:null;
+    if(!items)throw Error(path+' 数据格式无效，未清空任何内容');
+    return {raw,items,dirty:false,isNew:false,baseline:JSON.stringify(raw)};
+  }
+  async function clearAllContent(includeBuiltins){
+    if(clearingAll||!managerReady)return;
+    if(eaglePanel?.isBusy())return toast('请先完成正在进行的 Eagle 导入');
+    clearingAll=true;updateClearContentButton();
     const main=$('.manage-main');main.inert=true;
-    let removed=0,skipped=0,failed=0;
+    const button=$('#clearAllContent span');button.textContent='正在核对…';
     try{
-      const activeSource=states.get(sourcePath);
-      const selected=activeSource?.items[selectedIndex];
-      let activeRemoved=false;
-      for(const target of targets){
-        let ids;
-        try{ids=await publishedIds(target.path);}
-        catch(error){failed+=target.items.length;console.warn(error);continue;}
-        const removable=new Set(target.items.filter(item=>!ids.has(String(item.id??''))));
-        skipped+=target.items.length-removable.size;
-        // Published records are no longer additions eligible for this action.
-        for(const item of target.items)if(ids.has(String(item.id??'')))sessionNewItems.delete(item);
-        if(!removable.size)continue;
-        if(target.source===activeSource&&removable.has(selected))activeRemoved=true;
-        const result=removeSessionRows(target.source,removable,selected);
-        removed+=result.removed;
-        target.source.dirty=target.source.isNew||JSON.stringify(target.source.raw)!==target.source.baseline;
-        const category=config.categories.find(c=>cleanPath(c.file)===target.path);
-        if(category&&category.count!==target.source.items.length){category.count=target.source.items.length;configDirty=true;}
-        if(target.source===activeSource&&!activeRemoved&&!draftNew)selectedIndex=result.selectedIndex;
+      const paths=clearContentPaths(filenames(),includeBuiltins);
+      const targets=[];
+      for(const path of paths)targets.push({path,source:await prepareClearSource(path)});
+      const total=targets.reduce((n,t)=>n+t.source.items.length,0);
+      const lines=targets.filter(t=>t.source.items.length).map(t=>(descriptor(t.path)?.name||t.path)+'：'+t.source.items.length+' 条');
+      const hasDraft=!!draft,hasEagle=!!eaglePanel?.hasRows();
+      if(!total&&!hasDraft&&!hasEagle)return toast('所选范围内已无内容');
+      const message='确定清空 '+total+' 条记录'+(includeBuiltins?'（包含网站自带原始图库）':'（保留网站自带原始图库）')+'？\n'+lines.join('\n')+'\n\n当前编辑表单及 Eagle 导入预览也会清除。菜单和图床文件保留。提交所有对应 JSON 后线上内容才会删除。继续吗？';
+      if(!confirm(message))return;
+      for(const {path,source} of targets){
+        if(source.missing)continue;
+        states.set(path,source);
+        emptyContentSource(source);
       }
-      if(hasDraft||activeRemoved){
-        selectedIndex=-1;draft=null;draftNew=false;formDirty=false;
-        collectionImageDraft=[];collectionCoverIndex=null;
-        $('#collectionImageBatch').value='';
-        $('#collectionImageRows').replaceChildren();
-        $('#itemForm').reset();
-        renderEditor();
+      for(const category of config.categories){
+        const path=cleanPath(category.file);
+        if(paths.includes(path)&&category.count!==0){category.count=0;configDirty=true;}
       }
-      renderItems();renderCategories();updateDirty();refreshCopyFileOptions();
-      if(!$('#panel-export').hidden)await renderJsonPreview();
+      selectedIndex=-1;draft=null;draftNew=false;formDirty=false;
+      collectionImageDraft=[];collectionCoverIndex=null;
+      $('#collectionImageBatch').value='';$('#collectionImageRows').replaceChildren();
+      $('#itemForm').reset();$('#itemSearch').value='';
+      eaglePanel?.reset();
+      renderEditor();renderItems();renderCategories();
+      const active=states.get(sourcePath);
+      if(active)setText('#sourceStatus',active.items.length+' 条内容 · '+sourcePath);
+      updateDirty();refreshCopyFileOptions(dirtyPaths()[0]||sourcePath);
       await renderCollectionFilterList();
-      const total=removed+(hasDraft?1:0);
-      const parts=['已清除 '+total+' 条本次新增'];
-      if(skipped)parts.push(skipped+' 条已提交，保留');
-      if(failed)parts.push(failed+' 条无法核对 GitHub，已保留，请检查网络');
-      toast(parts.join('；'));
-    }finally{main.inert=false;clearingNew=false;updateSessionNewButton();}
+      activatePanel('export');
+      toast('已清空 '+total+' 条记录及编辑预览；请导出并提交全部待发布文件');
+    }catch(error){toast(error.message);console.warn(error);}
+    finally{main.inert=false;clearingAll=false;button.textContent='一键清空内容';updateClearContentButton();}
   }
   function bind(){
     $('#manageToTop').onclick=()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-    $('#clearSessionNew').onclick=clearSessionNew;
+    $('#clearAllContent').onclick=openClearContent;
+    $('#clearContentDialog').addEventListener('close',()=>{if($('#clearContentDialog').returnValue==='proceed')clearAllContent($('#clearIncludeBuiltins').checked);});
     $$('.manage-tabs button').forEach(button=>button.onclick=()=>activatePanel(button.dataset.panel));
     $('#quickGallery').onclick=()=>quickNew('content/gallery.json');
     $('#quickPortfolio').onclick=()=>quickNew('content/portfolio.json');
@@ -996,7 +989,7 @@
         const result=window.EagleCSV.plan(items,source.items,filterRows(view).map(x=>x.name));
         if(result.errors.length||!result.added.length)return result;
         if(!confirm('将向'+(view==='portfolio'?'作品':'画廊')+'追加 '+result.added.length+' 条记录，跳过 '+result.skipped.length+' 条重复记录，不覆盖已有数据。确定？'))return {...result,cancelled:true};
-        for(const item of result.added){sessionNewItems.add(item);source.items.push(item);}
+        for(const item of result.added)source.items.push(item);
         markDirty(path);if(sourcePath===path){renderItems();setText('#sourceStatus',source.items.length+' 条内容 · '+path);}
         refreshCopyFileOptions(path);await renderCollectionFilterList();toast('已追加 '+result.added.length+' 条 Eagle 图片，请导出并提交 GitHub');return result;
       }
@@ -1050,6 +1043,7 @@
       refreshGroupChoices();renderGroups();renderCategories();selectGroup(-1);selectCategory(-1);
       refreshSourceOptions();await changeSource(sourcePath);await renderCollectionFilterList();updateDirty();
       refreshCopyFileOptions(sourcePath);
+      managerReady=true;updateClearContentButton();
     }catch(error){toast('读取分类配置失败：'+error.message);setText('#sourceStatus',error.message);}
   }
   document.addEventListener('DOMContentLoaded',initialize);
