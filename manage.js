@@ -441,22 +441,22 @@
       flag.hidden=!flag.textContent;heading.append(title,flag);
       const input=document.createElement('input');input.type='url';input.value=url;input.placeholder='https://你的图床/图片.webp';input.setAttribute('aria-label','第 '+(index+1)+' 张图片地址');
       const preview=document.createElement('a');preview.className='collection-image-preview';preview.target='_blank';preview.rel='noopener noreferrer';
-      const image=document.createElement('img');image.alt='图片 '+(index+1)+' 完整预览';image.loading='lazy';image.referrerPolicy='no-referrer';
+      const image=document.createElement('img');image.alt='图片 '+(index+1)+' 完整预览';image.decoding='async';image.referrerPolicy='no-referrer';
       const hint=document.createElement('span');hint.className='collection-image-hint';
       function refreshPreview(){
         const value=collectionImageDraft[index].trim(),ok=validUrl(value);
         preview.removeAttribute('href');image.hidden=true;hint.hidden=false;
         hint.textContent=value?'请输入有效直链':'填写图片链接后预览';
-        if(!ok){image.removeAttribute('src');return;}
+        if(!ok){image.onload=null;image.onerror=null;image.removeAttribute('src');return;}
         preview.href=value;hint.textContent='图片加载中…';
         image.onload=()=>{image.hidden=false;hint.hidden=true;};
         image.onerror=()=>{image.hidden=true;hint.hidden=false;hint.textContent='图片加载失败 · 点击检查原图';};
         if(image.getAttribute('src')!==value)image.src=value;
-        else if(image.complete&&image.naturalWidth){image.hidden=false;hint.hidden=true;}
+        else if(image.complete){if(image.naturalWidth){image.hidden=false;hint.hidden=true;}else hint.textContent='图片加载失败 · 点击检查原图';}
       }
       preview.append(image,hint);refreshPreview();
       input.addEventListener('input',()=>{collectionImageDraft[index]=input.value.trim();formDirty=true;updateCollectionImageSummary();});
-      input.addEventListener('change',()=>{if(collectionCoverIndex===index&&!input.value.trim())collectionCoverIndex=null;renderCollectionImages();});
+      input.addEventListener('change',()=>{refreshPreview();updateCollectionImageSummary();});
       const controls=document.createElement('div');controls.className='collection-image-actions';
       function action(label,fn,disabled=false){const button=document.createElement('button');button.type='button';button.className='subtle';button.textContent=label;button.disabled=disabled;button.onclick=fn;controls.append(button);return button;}
       action(explicit?'已选封面':'设为封面',()=>{if(!validUrl(collectionImageDraft[index]))return toast('请先填写有效图片地址');collectionCoverIndex=index;formDirty=true;renderCollectionImages();},explicit);
