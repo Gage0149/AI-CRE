@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),base=new URL('.',document.currentScript.src);
+ const defaultCover=new URL('assets/tag-no-preview.webp',base).href;
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
  const str=v=>String(v??'').trim();
  const safe=v=>{try{const u=new URL(v);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:'';}catch{return '';}};
@@ -33,18 +34,27 @@
   for(const [key,value] of [['Zh',r.zh],['En',r.en],['Desc',r.description],['Keywords',Array.isArray(r.keywords)?r.keywords.join('、'):'']]){
    $('tagDetail'+key).textContent=str(value);$('tagDetail'+key+'Wrap').hidden=!str(value);
   }
-  const url=safe(r.image),img=$('tagDetailImage'),media=$('tagDetailMedia'),original=$('tagDetailOriginal'),originalLink=$('tagDetailOriginalLink');
+  const url=safe(r.image),img=$('tagDetailImage'),media=$('tagDetailMedia'),original=$('tagDetailOriginal'),originalLink=$('tagDetailOriginalLink'),note=$('tagDetailImageError');
   img.onload=null;img.onerror=null;img.removeAttribute('src');img.hidden=true;
-  $('tagDetailImageError').hidden=true;media.hidden=!url;
-  $('tagDetailLayout').classList.toggle('text-only',!url);
+  media.hidden=false;$('tagDetailLayout').classList.remove('text-only');
+  originalLink.hidden=!url;
+  if(url){original.href=url;originalLink.href=url;}
+  else{original.removeAttribute('href');originalLink.removeAttribute('href');}
+  function showDefault(failed=false){
+   img.onload=()=>{img.hidden=false;};
+   img.onerror=()=>{img.hidden=true;};
+   img.alt='无预览图';
+   note.textContent=failed?'参考图暂时无法加载，显示默认封面；可尝试打开原图。':'暂无参考图，显示默认封面。';note.hidden=false;
+   img.src=defaultCover;
+   if(img.complete&&img.naturalWidth)img.hidden=false;
+  }
   if(url){
-   original.href=url;originalLink.href=url;
-   img.alt=str(r.zh||r.en);
-   img.onload=()=>{img.hidden=false;$('tagDetailImageError').hidden=true;};
-   img.onerror=()=>{img.hidden=true;$('tagDetailImageError').hidden=false;};
+   note.hidden=true;img.alt=str(r.zh||r.en);
+   img.onload=()=>{img.hidden=false;note.hidden=true;};
+   img.onerror=()=>showDefault(true);
    img.src=url;
    if(img.complete&&img.naturalWidth)img.hidden=false;
-  }else{original.removeAttribute('href');originalLink.removeAttribute('href');}
+  }else showDefault();
   const source=safe(r.source),link=$('tagDetailSource');link.hidden=!source;if(source)link.href=source;else link.removeAttribute('href');
   $('tagDetailFeedback').textContent='';updateDetailActions();
   const dialog=$('tagDetailDialog');if(!dialog.open)dialog.showModal();
@@ -81,7 +91,7 @@
    const card=make('article','tag-card');
    const open=button('',()=>openDetail(r,open));open.className='tag-card-open';open.dataset.tagId=r.id;open.setAttribute('aria-label','查看完整词条：'+str(r.zh||r.en));open.setAttribute('aria-haspopup','dialog');
    const media=make('span','tag-card-media'),placeholder=make('span','tag-card-placeholder');
-   placeholder.append(make('span','tag-placeholder-symbol',r.type==='phrase'?'“':'Aa'),make('span','tag-placeholder-label',r.type==='phrase'?'PROMPT FRAGMENT':'KEYWORD'));media.append(placeholder);
+   placeholder.setAttribute('aria-hidden','true');media.append(placeholder);
    const url=safe(r.image);
    if(url){
     const im=make('img');im.alt='';im.loading='lazy';im.decoding='async';im.referrerPolicy='no-referrer';
@@ -93,8 +103,9 @@
    }
    const label=make('span','tag-card-category',(r.category||'未分类')+' · '+typeLabel(r));
    const body=make('span','tag-card-text');
-   body.append(make('span','tag-card-primary',str(r.zh||r.en)));
-   if(str(r.zh)&&str(r.en))body.append(make('span','tag-card-secondary',str(r.en)));
+   // Always use exactly one Chinese row and one English row, even for long phrases.
+   const zh=make('span','tag-card-primary',str(r.zh)||'—'),en=make('span','tag-card-secondary',str(r.en)||'—');
+   zh.lang='zh-CN';en.lang='en';zh.classList.toggle('tag-language-missing',!str(r.zh));en.classList.toggle('tag-language-missing',!str(r.en));body.append(zh,en);
    open.append(media,make('span','tag-card-shade'),label,body);
    const star=button(fav.has(r.id)?'♥':'♡',()=>{toggleFavorite(r);const next=[...box.querySelectorAll('.tag-card-favorite')].find(b=>b.dataset.tagId===r.id);(next||$('tagFavorites')).focus({preventScroll:true});});
    star.className='tag-card-favorite';star.dataset.tagId=r.id;star.setAttribute('aria-label',fav.has(r.id)?'取消收藏':'收藏词条');star.setAttribute('aria-pressed',String(fav.has(r.id)));star.title=fav.has(r.id)?'取消收藏':'收藏词条';
