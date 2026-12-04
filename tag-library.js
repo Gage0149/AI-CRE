@@ -50,7 +50,7 @@
   const dialog=$('tagDetailDialog');if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;$('tagDetailClose').focus({preventScroll:true});
  }
- function syncDetail(){if(!$('tagDetailDialog').open)return;if(!activeDetail()||document.body.dataset.view!=='tags')$('tagDetailDialog').close();else updateDetailActions();}
+ function syncDetail(){if(!$('tagDetailDialog').open)return;if(!activeDetail()||location.hash.slice(1).split('/')[0]!=='tags')$('tagDetailDialog').close();else updateDetailActions();}
  $('tagDetailClose').onclick=()=>$('tagDetailDialog').close();
  $('tagDetailDialog').addEventListener('click',e=>{if(e.target===$('tagDetailDialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();}});
  $('tagDetailDialog').addEventListener('close',()=>{const id=detailId;detailId=null;const img=$('tagDetailImage');img.onload=null;img.onerror=null;img.removeAttribute('src');if(detailOpener?.isConnected)detailOpener.focus({preventScroll:true});else if(document.body.dataset.view==='tags'){const next=[...$('tagCards').querySelectorAll('.tag-card-open')].find(el=>el.dataset.tagId===id);(next||$('tagSearch')).focus({preventScroll:true});}detailOpener=null;});
@@ -78,21 +78,27 @@
   const box=$('tagCards');box.replaceChildren();
   if(!rows.length)box.append(make('p','tag-desc','暂无匹配词条，可切换分类或在后台新增。'));
   for(const r of rows){
-   const card=make('article','tag-card'),head=make('div','tag-card-head');
-   head.append(make('span','',(r.category||'未分类')+' · '+typeLabel(r)));
-   const star=button(fav.has(r.id)?'♥':'♡',()=>toggleFavorite(r));star.setAttribute('aria-label',fav.has(r.id)?'取消收藏':'收藏词条');star.setAttribute('aria-pressed',String(fav.has(r.id)));head.append(star);
-   const open=button('',()=>openDetail(r,open));open.className='tag-card-open';open.dataset.tagId=r.id;open.setAttribute('aria-label','查看完整词条：'+str(r.zh||r.en));
-   const media=make('div','tag-card-media'),placeholder=make('div','tag-card-placeholder');
-   placeholder.append(make('span','tag-placeholder-symbol',r.type==='phrase'?'“':'Aa'),make('span','tag-placeholder-label',r.type==='phrase'?'PROMPT FRAGMENT':'KEYWORD'),make('span','tag-placeholder-caption','暂无参考图'));media.append(placeholder);
+   const card=make('article','tag-card');
+   const open=button('',()=>openDetail(r,open));open.className='tag-card-open';open.dataset.tagId=r.id;open.setAttribute('aria-label','查看完整词条：'+str(r.zh||r.en));open.setAttribute('aria-haspopup','dialog');
+   const media=make('span','tag-card-media'),placeholder=make('span','tag-card-placeholder');
+   placeholder.append(make('span','tag-placeholder-symbol',r.type==='phrase'?'“':'Aa'),make('span','tag-placeholder-label',r.type==='phrase'?'PROMPT FRAGMENT':'KEYWORD'));media.append(placeholder);
    const url=safe(r.image);
-   if(url){const im=make('img');im.alt='';im.loading='lazy';im.decoding='async';im.referrerPolicy='no-referrer';im.hidden=true;im.onload=()=>{im.hidden=false;placeholder.hidden=true;};im.onerror=()=>{im.hidden=true;placeholder.hidden=false;placeholder.lastElementChild.textContent='参考图加载失败';};media.append(im);im.src=url;}
-   const more=make('span','tag-card-more','查看详情 ↗');media.append(more);
-   const body=make('div','tag-card-text');body.append(make('span','tag-card-primary',str(r.zh||r.en)),make('span','tag-card-secondary',r.zh&&r.en?str(r.en):''),make('span','tag-card-description',str(r.description)));
-   open.append(media,body);card.append(head,open);
-   const actions=make('div','tag-actions tag-card-actions');
-   const zh=button('复制中文',()=>copy(r.zh)),en=button('复制英文',()=>copy(r.en));zh.disabled=!str(r.zh);en.disabled=!str(r.en);actions.append(zh,en);
-   const add=button(selected.includes(r.id)?'已加入 ✓':'＋ 加入组合',()=>addToComposer(r));add.disabled=selected.includes(r.id);add.className='tag-card-add';actions.append(add);card.append(actions);
-   card.addEventListener('click',event=>{if(!event.target.closest('button,a'))openDetail(r,open);});
+   if(url){
+    const im=make('img');im.alt='';im.loading='lazy';im.decoding='async';im.referrerPolicy='no-referrer';
+    // Keep the lazy image in layout; reveal it once loaded, rather than hiding it from lazy-loading.
+    im.onload=()=>{im.classList.add('is-loaded');placeholder.hidden=true;};
+    im.onerror=()=>{im.hidden=true;placeholder.hidden=false;};
+    media.append(im);im.src=url;
+    if(im.complete&&im.naturalWidth)im.onload();
+   }
+   const label=make('span','tag-card-category',(r.category||'未分类')+' · '+typeLabel(r));
+   const body=make('span','tag-card-text');
+   body.append(make('span','tag-card-primary',str(r.zh||r.en)));
+   if(str(r.zh)&&str(r.en))body.append(make('span','tag-card-secondary',str(r.en)));
+   open.append(media,make('span','tag-card-shade'),label,body);
+   const star=button(fav.has(r.id)?'♥':'♡',()=>{toggleFavorite(r);const next=[...box.querySelectorAll('.tag-card-favorite')].find(b=>b.dataset.tagId===r.id);(next||$('tagFavorites')).focus({preventScroll:true});});
+   star.className='tag-card-favorite';star.dataset.tagId=r.id;star.setAttribute('aria-label',fav.has(r.id)?'取消收藏':'收藏词条');star.setAttribute('aria-pressed',String(fav.has(r.id)));star.title=fav.has(r.id)?'取消收藏':'收藏词条';
+   card.append(open,star);
    box.append(card);
   }composer();syncDetail();
  }
