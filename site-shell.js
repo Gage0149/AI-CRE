@@ -642,7 +642,7 @@
     image.alt = item.title || '图片';
     $('#collectionDialogImageFallback').hidden = !!url;
     $('#collectionDialogCategory').textContent = itemCategory(item);
-    $('#collectionDialogTitle').textContent = (viewForHash() === 'portfolio' ? item.title : selectedCollection.title) || '未命名专题';
+    $('#collectionDialogTitle').textContent = item.title || selectedCollection.title || '未命名专题';
     $('#collectionDialogDescription').textContent = selectedCollection.description || item.description || '';
     const indexText = String(selectedCollectionIndex + 1).padStart(2, '0') + ' / ' + String(items.length).padStart(2, '0');
     $('#collectionDialogIndex').textContent = indexText;

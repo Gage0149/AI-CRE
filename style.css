@@ -1788,8 +1788,6 @@ body[data-view="tags"] :is(.bar,#filters,#grid,#sentinel,#empty,#studio,#histSec
 @media(max-width:520px){.tag-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tag-card{border-radius:10px}.tag-card-category{top:8px;left:8px;max-width:calc(100% - 52px);padding:4px 6px;font-size:9px}.tag-card-favorite,.tag-card-favorite:hover{width:32px;height:32px;top:6px;right:6px;font-size:20px}.tag-card-text{padding:10px;gap:4px}.tag-card-primary{font-size:14px}.tag-card-secondary{font-size:11px}}
 @media(max-width:330px){.tag-cards{grid-template-columns:1fr}}
 
-/* 2026-12-09: 作品预览仅显示图片，详情标题缩小为原字号的一半。 */
-#portfolioMasonry .masonry-caption,
-#portfolioMasonry .masonry-set-count,
-#portfolioMasonry .masonry-demo{display:none!important}
-body[data-view="portfolio"] #collectionDialogTitle{font-size:clamp(11px,1.25vw,17px);overflow-wrap:anywhere}
+/* 2026-12-10: 画廊、作品统一纯图片预览及详情标题字号。 */
+:is(#galleryMasonry,#portfolioMasonry) :is(.masonry-caption,.masonry-set-count,.masonry-demo){display:none!important}
+body:is([data-view="gallery"],[data-view="portfolio"]) #collectionDialogTitle{font-size:clamp(11px,1.25vw,17px);overflow-wrap:anywhere}

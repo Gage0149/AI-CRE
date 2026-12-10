@@ -19,6 +19,26 @@
     {
       "name": "海报",
       "adult": false
+    },
+    {
+      "name": "角色设定",
+      "adult": false
+    },
+    {
+      "name": "场景",
+      "adult": false
+    },
+    {
+      "name": "动物",
+      "adult": false
+    },
+    {
+      "name": "字体设计",
+      "adult": false
+    },
+    {
+      "name": "待审核",
+      "adult": true
     }
   ],
   "portfolio": [
@@ -37,6 +57,26 @@
     {
       "name": "人像",
       "adult": false
+    },
+    {
+      "name": "海报",
+      "adult": false
+    },
+    {
+      "name": "角色设定",
+      "adult": false
+    },
+    {
+      "name": "场景",
+      "adult": false
+    },
+    {
+      "name": "动物",
+      "adult": false
+    },
+    {
+      "name": "待审核",
+      "adult": true
     }
   ],
   "video": []

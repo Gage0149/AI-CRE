@@ -52,7 +52,7 @@
       "卡通人物"
     ],
     "adult": false,
-    "subcategory": "二次元"
+    "subcategory": "角色设定"
   },
   {
     "id": "eagle-msolya8g5dols",
@@ -65,8 +65,9 @@
       "电影质感",
       "极简主义"
     ],
-    "adult": false,
-    "subcategory": "二次元"
+    "adult": true,
+    "subcategory": "性感",
+    "review_reason": "根据名称、标签或提示词进行保守 R18 筛查，未核验原图"
   },
   {
     "id": "eagle-msyhyinh2eulr",
@@ -92,8 +93,12 @@
       "电影质感",
       "数字化效果"
     ],
-    "adult": false,
-    "subcategory": "艺术"
+    "adult": true,
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "角色设定",
+    "review_original_adult": false
   },
   {
     "id": "eagle-mt01e734mlagc",
@@ -118,8 +123,12 @@
       "半身照",
       "室内环境"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "人像",
+    "review_original_adult": false
   },
   {
     "id": "eagle-mvhyrzp49wyge",
@@ -132,8 +141,9 @@
       "低饱和度",
       "氛围感人像"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "性感",
+    "review_reason": "根据名称、标签或提示词进行保守 R18 筛查，未核验原图"
   },
   {
     "id": "eagle-mr1eex6lp04i9",
@@ -163,7 +173,7 @@
       "电影质感"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "海报"
   },
   {
     "id": "eagle-mvhyuv34mci9f",
@@ -179,7 +189,7 @@
       "电影质感"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "海报"
   },
   {
     "id": "eagle-mx2yi7c246zbu",
@@ -206,7 +216,7 @@
       "超现实艺术"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "动物"
   },
   {
     "id": "eagle-mqemzxxd5jylc",
@@ -248,7 +258,7 @@
       "活动海报"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "海报"
   },
   {
     "id": "eagle-mv500awevquac",
@@ -261,7 +271,7 @@
       "东方美学"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "海报"
   },
   {
     "id": "eagle-mv4zytyr9rxie",
@@ -288,8 +298,12 @@
       "氛围感人像",
       "写实摄影"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "人像",
+    "review_original_adult": false
   },
   {
     "id": "eagle-mpnf4kjv380a0",
@@ -331,7 +345,7 @@
       "超现实"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "海报"
   },
   {
     "id": "eagle-mt01hakw8hkka",
@@ -372,7 +386,7 @@
       "角色设计"
     ],
     "adult": false,
-    "subcategory": "二次元"
+    "subcategory": "场景"
   },
   {
     "id": "eagle-mfoqt1688ohtc",
@@ -387,7 +401,7 @@
       "动感构图"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "场景"
   },
   {
     "id": "eagle-mvhyrmrl4ppww",
@@ -402,8 +416,9 @@
       "半身构图",
       "梦幻光影"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "性感",
+    "review_reason": "根据名称、标签或提示词进行保守 R18 筛查，未核验原图"
   },
   {
     "id": "eagle-mqemzbtlscsfs",
@@ -428,7 +443,7 @@
       "氛围感人像"
     ],
     "adult": false,
-    "subcategory": "人像"
+    "subcategory": "二次元"
   },
   {
     "id": "eagle-mpncnkpuy1ns2",
@@ -455,7 +470,11 @@
       "角色扮演"
     ],
     "adult": true,
-    "subcategory": "性感"
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "性感",
+    "review_original_adult": true
   },
   {
     "id": "eagle-msyijfjv3lans",
@@ -482,8 +501,9 @@
       "氛围感人像",
       "自然光"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "性感",
+    "review_reason": "根据名称、标签或提示词进行保守 R18 筛查，未核验原图"
   },
   {
     "id": "eagle-msluc5whmd6wj",
@@ -496,8 +516,9 @@
       "氛围感人像",
       "电影质感"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "性感",
+    "review_reason": "根据名称、标签或提示词进行保守 R18 筛查，未核验原图"
   },
   {
     "id": "eagle-mvhyuk8i95b7e",
@@ -513,7 +534,7 @@
       "电影质感"
     ],
     "adult": false,
-    "subcategory": "人像"
+    "subcategory": "海报"
   },
   {
     "id": "eagle-mt01e2mqd1i89",
@@ -526,8 +547,9 @@
       "氛围感人像",
       "胶片质感"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "性感",
+    "review_reason": "根据名称、标签或提示词进行保守 R18 筛查，未核验原图"
   },
   {
     "id": "eagle-mx2ylepzxn0h4",
@@ -540,8 +562,12 @@
       "日系写真",
       "氛围感人像"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "人像",
+    "review_original_adult": false
   },
   {
     "id": "eagle-mv4zx4wvftht1",
@@ -568,7 +594,7 @@
       "超现实艺术"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "动物"
   },
   {
     "id": "eagle-mpjk4xhmtd4gc",
@@ -581,7 +607,7 @@
       "超现实艺术"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "动物"
   },
   {
     "id": "eagle-mfbyy198701ml",
@@ -594,7 +620,7 @@
       "创意视觉"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "动物"
   },
   {
     "id": "eagle-mfbyxctgm0wj1",
@@ -620,7 +646,7 @@
       "创意视觉"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "动物"
   },
   {
     "id": "eagle-mfoqtgqihso98",
@@ -633,7 +659,7 @@
       "创意视觉"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "动物"
   },
   {
     "id": "eagle-mfbzedjf8j3qp",
@@ -646,7 +672,7 @@
       "创意视觉"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "动物"
   },
   {
     "id": "eagle-mfbzgawwibfwc",
@@ -659,7 +685,7 @@
       "创意视觉"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "动物"
   },
   {
     "id": "eagle-mx2yewvb7rupf",
@@ -702,7 +728,7 @@
       "创意视觉"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "海报"
   },
   {
     "id": "eagle-msekfhsioxyrr",
@@ -716,7 +742,7 @@
       "电影质感"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "海报"
   },
   {
     "id": "eagle-mqemuzfyjr1bs",
@@ -743,8 +769,12 @@
       "室内光",
       "暖色调"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "人像",
+    "review_original_adult": false
   },
   {
     "id": "eagle-mx2yqdvma5a2n",
@@ -757,8 +787,12 @@
       "自拍",
       "胶片质感"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "人像",
+    "review_original_adult": false
   },
   {
     "id": "eagle-mx2yqt7zkk36x",
@@ -769,8 +803,12 @@
       "人像摄影",
       "氛围感人像"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "人像",
+    "review_original_adult": false
   },
   {
     "id": "eagle-mx2ymf9fnq74p",
@@ -782,8 +820,12 @@
       "自拍",
       "半身照"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "人像",
+    "review_original_adult": false
   },
   {
     "id": "eagle-msek9yuh56lv4",
@@ -852,8 +894,9 @@
       "时尚性感",
       "电影质感"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "性感",
+    "review_reason": "根据名称、标签或提示词进行保守 R18 筛查，未核验原图"
   },
   {
     "id": "eagle-ms8sjl9uw6f4t",
@@ -925,7 +968,7 @@
       "东方美学"
     ],
     "adult": false,
-    "subcategory": "人像"
+    "subcategory": "海报"
   },
   {
     "id": "eagle-mt01leae5g5s3",
@@ -982,8 +1025,12 @@
       "全身构图",
       "自然光"
     ],
-    "adult": false,
-    "subcategory": "艺术"
+    "adult": true,
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "海报",
+    "review_original_adult": false
   },
   {
     "id": "eagle-mv6do6mi56drk",
@@ -1009,7 +1056,7 @@
       "人物三视图"
     ],
     "adult": false,
-    "subcategory": "人像"
+    "subcategory": "角色设定"
   },
   {
     "id": "eagle-mpncz2tht1yfx",
@@ -1036,8 +1083,12 @@
       "自拍",
       "低饱和度"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "人像",
+    "review_original_adult": false
   },
   {
     "id": "eagle-mt01jmwuqqxvl",
@@ -1051,7 +1102,7 @@
       "东方奇幻"
     ],
     "adult": false,
-    "subcategory": "二次元"
+    "subcategory": "艺术"
   },
   {
     "id": "eagle-ms0bxcchvzcx1",
@@ -1147,7 +1198,7 @@
       "电影质感"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "二次元"
   },
   {
     "id": "eagle-mvhyt5jogrntv",
@@ -1176,8 +1227,9 @@
       "水上乐园",
       "动感构图"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "性感",
+    "review_reason": "根据名称、标签或提示词进行保守 R18 筛查，未核验原图"
   },
   {
     "id": "eagle-mpjk57cw7dpe3",
@@ -1204,7 +1256,7 @@
       "角色设计"
     ],
     "adult": false,
-    "subcategory": "二次元"
+    "subcategory": "角色设定"
   },
   {
     "id": "eagle-mqqccw6kr8v9k",
@@ -1261,7 +1313,7 @@
       "海报"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "海报"
   },
   {
     "id": "eagle-mpjk5jytwiuv0",
@@ -1275,7 +1327,7 @@
       "艺术设计"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "海报"
   },
   {
     "id": "eagle-mx2you5yps0wb",
@@ -1287,8 +1339,12 @@
       "冬日雪景",
       "治愈系"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "二次元",
+    "review_original_adult": false
   },
   {
     "id": "eagle-mslu8j4nog28c",
@@ -1303,8 +1359,9 @@
       "氛围感人像",
       "浅景深"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "性感",
+    "review_reason": "根据名称、标签或提示词进行保守 R18 筛查，未核验原图"
   },
   {
     "id": "eagle-mslu8qs66emna",
@@ -1430,7 +1487,7 @@
       "东方美学"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "二次元"
   },
   {
     "id": "eagle-mvhyvlemk1y39",
@@ -1446,7 +1503,7 @@
       "东方美学"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "海报"
   },
   {
     "id": "eagle-mqemxm7yr8zpk",
@@ -1473,8 +1530,12 @@
       "氛围感",
       "清新风格"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "待审核",
+    "review_pending": true,
+    "review_reason": "图床链接跨栏目信息冲突",
+    "review_original_subcategory": "人像",
+    "review_original_adult": false
   },
   {
     "id": "eagle-mslu8a4ndz1ei",
@@ -1501,8 +1562,9 @@
       "电影质感",
       "氛围感人像"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "性感",
+    "review_reason": "根据名称、标签或提示词进行保守 R18 筛查，未核验原图"
   },
   {
     "id": "eagle-mx2yfjt49u86o",
@@ -1515,8 +1577,9 @@
       "自然光",
       "电影质感"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "性感",
+    "review_reason": "根据名称、标签或提示词进行保守 R18 筛查，未核验原图"
   },
   {
     "id": "eagle-mr1eepel8h647",
@@ -1596,8 +1659,9 @@
       "人像摄影",
       "氛围感人像"
     ],
-    "adult": false,
-    "subcategory": "人像"
+    "adult": true,
+    "subcategory": "性感",
+    "review_reason": "根据名称、标签或提示词进行保守 R18 筛查，未核验原图"
   },
   {
     "id": "eagle-mvhysfptikgnv",
@@ -1626,7 +1690,7 @@
       "超现实艺术"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "动物"
   },
   {
     "id": "eagle-mpjk5g3bl1bha",
@@ -1639,6 +1703,6 @@
       "超现实艺术"
     ],
     "adult": false,
-    "subcategory": "艺术"
+    "subcategory": "动物"
   }
 ]
