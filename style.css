@@ -1374,7 +1374,7 @@ body[data-view="video"] #pageVideo{display:block}
 .collection-empty code{font-size:13px}
 .collection-dialog{width:min(1080px,94vw);height:min(86dvh,820px);max-height:90dvh;padding:0;border:0;border-radius:22px;background:var(--bg2);color:var(--tx);box-shadow:0 34px 120px rgba(0,0,0,.34);overflow:hidden}
 .collection-dialog::backdrop{background:rgba(8,12,18,.72);backdrop-filter:blur(6px)}
-.collection-dialog-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);height:100%;min-height:0;min-width:0}
+.collection-dialog-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);grid-template-rows:minmax(0,1fr);height:100%;min-height:0;min-width:0}
 .collection-dialog-media{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;background:var(--sf);overflow:hidden}
 .collection-dialog-media img{display:block;width:100%;height:100%;max-height:100%;object-fit:contain}
 .collection-dialog-media img[hidden]{display:none}
@@ -1632,14 +1632,16 @@ body[data-view="video"] #pageVideo{display:block}
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)
 }
 .collection-dialog-media{padding:0}
+/* Keep the image out of intrinsic grid sizing so its full aspect ratio fits the stage. */
 .collection-dialog-stage{
-  position:relative;display:grid;place-items:center;
-  flex:1;min-width:0;min-height:0;width:100%;height:100%;
+  position:relative;display:block;
+  flex:1 1 0;min-width:0;min-height:0;width:100%;height:100%;
   overflow:hidden;background:var(--sf)
 }
 .collection-dialog-stage>img{
-  display:block;width:100%;height:100%;max-width:100%;max-height:100%;
-  object-fit:contain
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  min-width:0;min-height:0;max-width:100%;max-height:100%;
+  object-fit:contain;object-position:center
 }
 .collection-dialog-stage>img[hidden]{display:none}
 .collection-dialog-stage>p{
@@ -1689,7 +1691,7 @@ body[data-view="video"] #pageVideo{display:block}
 @media(max-width:800px){
   .collection-dialog-media{height:42dvh;max-height:42dvh}
   .collection-dialog-stage{height:42dvh;min-height:0}
-  .collection-dialog-stage>img{height:100%;max-height:42dvh}
+  .collection-dialog-stage>img{height:100%;max-height:100%}
   .collection-dialog-nav{width:38px;height:38px}
   .collection-dialog-nav.prev{left:10px}
   .collection-dialog-nav.next{right:10px}
