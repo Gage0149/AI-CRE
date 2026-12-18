@@ -35,7 +35,7 @@
     {
       "name": "字体",
       "adult": false
-    },
+    }
   ],
   "portfolio": [
     {
@@ -69,7 +69,7 @@
     {
       "name": "动物",
       "adult": false
-    },
+    }
   ],
   "video": []
 }
