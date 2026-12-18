@@ -33,13 +33,9 @@
       "adult": false
     },
     {
-      "name": "字体设计",
+      "name": "字体",
       "adult": false
     },
-    {
-      "name": "待审核",
-      "adult": true
-    }
   ],
   "portfolio": [
     {
@@ -63,7 +59,7 @@
       "adult": false
     },
     {
-      "name": "角色设定",
+      "name": "角色",
       "adult": false
     },
     {
@@ -74,10 +70,6 @@
       "name": "动物",
       "adult": false
     },
-    {
-      "name": "待审核",
-      "adult": true
-    }
   ],
   "video": []
 }
