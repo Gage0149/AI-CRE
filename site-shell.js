@@ -165,7 +165,7 @@
     });
     syncHorizontalCategoryNav($('#generatorFilters'));
     document.documentElement.style.setProperty('--generator-nav-height', nav.offsetHeight + 'px');
-    document.title = GENERATOR_PAGES[page] + ' · 生成器 · 绘影';
+    document.title = GENERATOR_PAGES[page] + ' · TAG · 绘影';
     const frame = $('#promptGenerator');
     if (frame && !frame.getAttribute('src')) frame.src = frame.dataset.src;
     syncGeneratorFrame();

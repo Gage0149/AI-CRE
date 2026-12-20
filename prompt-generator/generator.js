@@ -4,10 +4,9 @@
     const response = await fetch('../content/tags.json', {cache:'no-store', signal:AbortSignal.timeout(2500)});
     if (response.ok) {
       const payload = await response.json();
-      const rows = Array.isArray(payload) ? payload : payload.items || [];
-      const lines = rows.filter(x => x && x.adult !== true && x.en).map(x =>
-        String(x.en).replace(/[\r\n|]/g,' ') + '|' + String(x.zh || '').replace(/[\r\n|]/g,' '));
-      if (lines.length) window.PG_TAGS.unshift({id:'aicre',name:'绘影精选',icon:'✦',tags:lines.join('\n')});
+      if (window.TagContent) window.PG_TAGS = window.TagContent.merge(
+        payload, window.PG_TAGS || [], window.PG_CHARACTERS || (window.PG_CHARACTERS=[]),
+        window.PG_PRESETS || (window.PG_PRESETS=[]));
     }
   } catch { /* Built-in data is available offline. */ }
 
@@ -96,7 +95,7 @@
   });
 
   /* 背景 / 描边：把主体从场景里隔离出来的标签（danbooru 原词，逐个核过存在） */
-  CATS.push({
+  const isolateCategory = {
     id: 'isolate', name: '背景 / 描边', icon: '▢',
     tags: [
       { en: 'white background', zh: '纯白背景' },
@@ -144,22 +143,28 @@
       { en: 'sticker', zh: '贴纸' },
       { en: 'sticker (medium)', zh: '贴纸（媒介）' }
     ]
-  });
+  };
+  const existingIsolate = CATS.find(c => c.name === isolateCategory.name);
+  const remainingIsolate = isolateCategory.tags.filter(t => !SEEN.has(norm(t.en)));
+  if (existingIsolate) existingIsolate.tags.push(...remainingIsolate);
+  else if (remainingIsolate.length) CATS.push({...isolateCategory,tags:remainingIsolate});
 
   const CHARS = (window.PG_CHARACTERS || []).map((c, i) => ({
-    key: 'c' + i,
+    key: c.key || 'c' + i,
+    adult: c.adult === true,
     game: c.game || '',
     name: c.name || '',
     tag: c.tag || '',
     charZh: c.charZh || c.name || '',
-    auto: String(c.auto || '').split(';').map(s => s.trim()).filter(Boolean).map(parsePair)
+    auto: c.autoPairs || String(c.auto || '').split(';').map(s => s.trim()).filter(Boolean).map(parsePair)
   })).filter(c => c.tag);
 
   const PRESETS = (window.PG_PRESETS || []).map((p, i) => ({
-    key: 'p' + i,
+    key: p.key || 'p' + i,
+    adult: p.adult === true,
     name: p.name || '预设',
     desc: p.desc || '',
-    tags: String(p.tags || '').split(';').map(s => s.trim()).filter(Boolean).map(parsePair)
+    tags: p.tagPairs || String(p.tags || '').split(';').map(s => s.trim()).filter(Boolean).map(parsePair)
   }));
 
   /* ---------- 用户自定义：预设与角色（存在 localStorage） ---------- */
@@ -251,7 +256,6 @@
 
   applyCustom();
 
-  const GAMES = [...new Set(CHARS.map(c => c.game))].filter(Boolean);
 
   const TOTAL_TAGS = CATS.reduce((n, c) => n + c.tags.length, 0);
 
@@ -274,6 +278,7 @@
     });
   });
   CATS.filter(c => isNsfwCat(c.id)).forEach(c => c.tags.forEach(t => adultTagKeys.add(adultTagKey(t.en))));
+  CHARS.filter(c => c.adult).forEach(c => adultTagKeys.add(adultTagKey(c.tag)));
   function knownAdultTag(value) {
     const key = adultTagKey(value);
     return adultTagKeys.has(key) || /^(?:nsfw|explicit|rating[: ]+explicit)$/.test(key);
@@ -561,9 +566,9 @@
   function matchingChars(q) {
     const s = norm(q);
     if (!s) return [];
-    return CHARS.filter(c =>
+    return CHARS.filter(c => promptVisible(c.tag) && (
       norm(c.name).includes(s) || norm(c.game).includes(s) || norm(c.tag).includes(s) ||
-      norm(c.charZh).includes(s) || String(c.name).includes(q)
+      norm(c.charZh).includes(s) || String(c.name).includes(q))
     ).slice(0, 24);
   }
 
@@ -738,12 +743,14 @@
       return;
     }
     el.charChip.hidden = false;
-    const chips = state.chars.map(c => {
+    const shown = state.chars.filter(c => promptVisible(c.tag));
+    if (!shown.length) { el.charChip.hidden = true; el.charChip.innerHTML = ''; return; }
+    const chips = shown.map(c => {
       const hit = CHARS.find(x => x.key === c.key);
       const nm = hit ? hit.name : (c.name || c.key);
       return '<span class="char-chip" data-cchar="' + esc(c.key) + '" title="点一下移除「' + esc(nm) + '」">🧝 ' + esc(nm) + ' ⨯</span>';
     });
-    if (state.chars.length > 1) {
+    if (shown.length > 1) {
       chips.push('<span class="char-chip chip-all" data-cchar="__all" title="解除全部角色联动">全部解除</span>');
     }
     el.charChip.innerHTML = chips.join('');
@@ -859,7 +866,7 @@
   }
 
   function expandCharacter(c) {
-    if (!c || !c.tag) return 0;
+    if (!c || !c.tag || !promptVisible(c.tag)) return 0;
     const source = 'character:' + c.key;
     const entries = [{en:c.tag, zh:c.charZh}, ...c.auto].filter(t => promptVisible(t.en));
     const tags = [...new Set(entries.map(t => norm(t.en)))];
@@ -892,7 +899,7 @@
   function applyCharacter(key) {
     commitOutput();
     const c = CHARS.find(x => x.key === key);
-    if (!c) return;
+    if (!c || !promptVisible(c.tag)) return;
     if (state.chars.some(x => x.key === key)) { removeCharacter(key); return; }
     expandCharacter(c);
     refreshGroupSelection();
@@ -909,7 +916,7 @@
   function applyPreset(key) {
     commitOutput();
     const p = PRESETS.find(x => x.key === key);
-    if (!p) return;
+    if (!p || (!siteAdultAllowed() && p.adult)) return;
     const source = 'preset:' + key;
     if (state.appliedPresets.includes(key)) {
       releaseGroup(source);
@@ -3179,9 +3186,11 @@
   }
 
   function renderCharModal() {
-    const tabs = ['全部', ...GAMES];
+    const visible = CHARS.filter(c => promptVisible(c.tag));
+    const tabs = ['全部', ...new Set(visible.map(c=>c.game).filter(Boolean))];
+    if (state._game && !tabs.includes(state._game)) state._game = '全部';
     $('#gameTabs').innerHTML = tabs.map((g, i) =>
-      `<button data-game="${esc(g)}" class="${(i === 0 && !state._game) || state._game === g ? 'active' : ''}">${esc(g)}${g === '全部' ? ' ' + CHARS.length : ' ' + CHARS.filter(c => c.game === g).length}</button>`
+      `<button data-game="${esc(g)}" class="${(i === 0 && !state._game) || state._game === g ? 'active' : ''}">${esc(g)}${g === '全部' ? ' ' + visible.length : ' ' + visible.filter(c => c.game === g).length}</button>`
     ).join('');
     renderCharGrid();
   }
@@ -3190,6 +3199,7 @@
     const q = norm($('#charSearch').value || '');
     const game = state._game || '全部';
     const list = CHARS.filter(c => {
+      if (!promptVisible(c.tag)) return false;
       if (game !== '全部' && c.game !== game) return false;
       if (!q) return true;
       return norm(c.name).includes(q) || norm(c.tag).includes(q) ||
@@ -6049,6 +6059,7 @@
     if (!allowed && isNsfwCat(state.cat)) state.cat = 'style';
     if (el.grid && el.grid.children.length) {
       renderAll();
+      if (embedded && routedPage === 'characters') renderCharModal();
       if (aiLast) renderAiResult(aiLast);
       const draft = $('#addResult');
       if (draft?.value) renderPreview(resultItems(), $('#addPreview'));

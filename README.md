@@ -2,7 +2,7 @@
 
 > 面向站长的统一说明文档。适用于当前 AI-CRE 静态网站结构，包括提示词图库、画廊、个人作品、视频、专题多图、二级菜单、内容管理与 GitHub Pages 发布。
 >
-> 文档核对日期：2026-12-02（太平洋时间）。代码基准：`be301a58`。
+> 文档核对日期：2026-12-19（太平洋时间）。本次更新 TAG 工作区与后台录入说明。
 
 主网页右上角的「管理后台」按钮可直接跳转到内容管理页面；窄屏时显示管理图标。此入口仅为导航，不提供登录或访问控制。
 
@@ -56,14 +56,14 @@ flowchart LR
 | 画廊 | [#gallery](https://ai.wyfing.top/#gallery) | content/gallery.json |
 | 作品 | [#portfolio](https://ai.wyfing.top/#portfolio) | content/portfolio.json |
 | 视频 | [#video](https://ai.wyfing.top/#video) | content/videos.json |
-| Tag 图库 | [#tags](https://ai.wyfing.top/#tags) | content/tags.json |
+| TAG | [#tags](https://ai.wyfing.top/#tags) | prompt-generator/ 内置词库、content/tags.json 发布内容 |
 | 内容管理 | [/manage.html](https://ai.wyfing.top/manage.html) | manage.html、manage.js、manage.css |
 
 旧版 `#works` 和 `#work` 地址仍兼容作品页；新链接统一使用 `#portfolio`。
 
 ### 三种菜单不要混淆
 
-1. 网站主导航：首页、提示词、画廊、作品、视频。它们是网页功能，由 HTML、JS、CSS 管理。
+1. 网站主导航：首页、提示词、画廊、作品、视频、TAG。它们是网页功能，由 HTML、JS、CSS 管理。
 2. 提示词一级菜单及二级图库：例如摄影技巧 → 摄影构图。配置在 `config/prompt-menus.json`，每个自定义图库有独立数据文件。
 3. 画廊、作品、视频二级菜单：例如作品 → 人像。这是对已有内容的分类筛选，配置在 `config/collection-menus.json`，不需要为每个分类创建独立 JSON。
 
@@ -77,7 +77,7 @@ flowchart LR
 | 独立展示相同提示词的图片 | 03 → 专题归组方式 → 独立展示 | 对应内容 JSON |
 | 指定专题封面、标题 | 03 → 专题分组 | 对应内容 JSON |
 | 新增视频 | 03 → 视频 | content/videos.json |
-| 新增关键词或提示词短句 | 07 → Tag 图库 | content/tags.json |
+| 新增 TAG 标签、短句、角色或预设 | 07 → TAG 管理 | content/tags.json |
 | 新增画廊/作品/视频二级菜单 | 02 → 选择页面 → 新建 | config/collection-menus.json |
 | 重命名二级菜单 | 02 → 选择原分类并改名 | 菜单配置及受影响的内容文件 |
 | 新增提示词一级菜单 | 01 → 新增一级菜单 | config/prompt-menus.json |
@@ -101,7 +101,7 @@ flowchart LR
 | [content/gallery.json](content/gallery.json) | 收藏的 AI 图片、参考作品及提示词 | 增删改画廊、专题与附加图片 |
 | [content/portfolio.json](content/portfolio.json) | 自己创作的 AI 作品 | 增删改作品及多图专题 |
 | [content/videos.json](content/videos.json) | 视频直链、封面、分类、介绍和提示词 | 增删改视频 |
-| [content/tags.json](content/tags.json) | 中英文关键词和短句词条 | 管理 Tag 图库 |
+| [content/tags.json](content/tags.json) | TAG 发布数据：标签、短句、角色、预设 | 后台 TAG 管理 |
 | [gallery/inspiration.json](gallery/inspiration.json) | 自定义「场景灵感·示例」图库 | 管理该提示词图库的素材 |
 | [gallery/furniture.json](gallery/furniture.json) | 自定义「家具参考·示例」图库 | 管理该自定义图库；不同于根目录 furniture.json |
 
@@ -141,8 +141,10 @@ flowchart LR
 | [manage.html](manage.html) | 后台编辑器的表单、菜单、预览和发布界面 | 新增或调整后台输入项 |
 | [manage.css](manage.css) | 后台布局及样式 | 修改后台视觉 |
 | [manage.js](manage.js) | 后台加载、编辑、校验、专题、分类、导出和图床迁移逻辑 | 修改后台数据处理 |
-| [tag-library.js](tag-library.js) | Tag 图库前台渲染、筛选、收藏及组合 | 修改词条浏览功能 |
-| [tag-manager.js](tag-manager.js) | Tag 词条后台编辑、批量添加 | 修改词条管理功能 |
+| [prompt-generator/](prompt-generator/) | TAG 工作区、内置词库、角色、预设、AI 选词 | 修改 TAG 页面功能和样式 |
+| [tag-content.js](tag-content.js) | 前后台共用 TAG 数据格式、分类和发布内容合并 | 修改发布数据规则 |
+| [tag-library.js](tag-library.js) | 旧 Tag 图库兼容文件，新 TAG 页面不再调用 | 仅维护历史兼容 |
+| [tag-manager.js](tag-manager.js) | TAG 发布标签、角色、预设编辑和批量添加 | 修改后台录入逻辑 |
 | [eagle-import.js](eagle-import.js) | Eagle CSV 解析、链接匹配、审核与去重 | 修改批量导入规则 |
 | [theme.js](theme.js) | 深色、浅色和跟随系统主题设置 | 修改主题切换 |
 | [i18n.js](i18n.js) | 界面多语言文字及翻译映射 | 调整语言显示 |
@@ -184,7 +186,7 @@ flowchart LR
 | 04 图床迁移 | 预览及批量替换图片直链 |
 | 05 导出与部署 | 复制完整 JSON、下载单文件、下载修改文件 ZIP |
 | 06 Eagle 批量导入 | CSV 读取、图床链接匹配、批量审核及增量导入 |
-| 07 Tag 图库 | 中英文关键词、短句、来源及可选参考图管理 |
+| 07 TAG 管理 | 发布标签、短句、角色和预设，批量添加标签 |
 
 ### 4.1 最简单的单文件发布方法
 
@@ -214,7 +216,7 @@ flowchart LR
 
 管理后台右下角固定显示「返回顶部」和「一键清空内容」。返回顶部不会改变当前表单。
 
-清空按钮默认清除画廊、作品、视频、Tag 图库和所有已登记的自定义提示词图库中的全部记录，不区分添加时间、导入方式、是否已经发布、成人标记、当前栏目或搜索条件。可勾选同时清空原始姿势、服装、人像等内置图库；默认不勾选以保护原始参考素材。保留所有菜单定义（自定义图库计数更新为 0）、网站程序、图床文件。当前表单和 Eagle 导入预览也会清空。
+清空按钮默认清除画廊、作品、视频、TAG 发布内容（content/tags.json）和所有已登记的自定义提示词图库中的全部记录，不区分添加时间、导入方式、是否已经发布、成人标记、当前栏目或搜索条件。可勾选同时清空原始姿势、服装、人像等内置图库；默认不勾选以保护原始参考素材。保留所有菜单定义（自定义图库计数更新为 0）、网站程序、图床文件。当前表单和 Eagle 导入预览也会清空。
 
 点击后先选择范围，后台加载所有对应数据文件，再显示待清空记录数并二次确认。读取失败时停止，不进行部分删除。确认后自动进入 05 导出与部署；请下载本次修改 ZIP 或复制各待发布的完整 JSON，按原路径提交 GitHub。清空数组导出为 []，原来带 items 的对象保留外层结构。后台操作本身不会写入 GitHub，不会删除图床原图。刷新未发布的后台会重新读取线上数据。建议操作前备份，发布后需要恢复时从 GitHub 历史提交恢复相应文件。
 
@@ -235,15 +237,66 @@ flowchart LR
 6. 点击「审核完成，追加选中内容」。稳定 ID（eagle- 加原 ID 小写）或目标栏目已有图片直链重复时跳过，不覆盖现有数据；新增记录可通过一键清空内容移除。进入 05 导出与部署提交对应完整 JSON。需要修改已导入内容或专题封面，用 03 编辑器。
 7. 发布成功后重新打开后台读取最新数据。功能不直接上传图片，不使用图床 Token。未自动识别的无后缀图链可手动填写，预览失败时需检查真实链接。不要把本地 CSV 或私人路径提交到仓库。
 
-### 4.6 Tag 图库
+### 4.6 TAG 提示词工作区
 
-主导航「Tag 图库」用于积累关键词和可复用短句。支持中英文检索、动态分类、类型筛选、逐条复制、组合提示词及本机收藏。参考图与来源链接均可选，不要求上传图片。前台采用固定 3:4 竖版封面按钮，参考图等比例铺满整个卡片（居中裁切），底部渐变叠加固定两行内容（中文一行、英文一行，超长以省略号隐藏，未填写语言显示短横线），左上分类、右上独立收藏按钮。关键词与短句使用同一规则。没有参考图或参考图加载失败时使用本地公共封面 `assets/tag-no-preview.webp`，详情弹窗也显示默认封面并提示无图或加载失败，不会把占位图写入词条数据。点击卡片打开完整比例、不裁切的大图及全部中英文、备注、关键词、来源链接；原图可单独打开，复制和加入组合操作集中在详情内。Esc 或关闭按钮退出详情。初始词条为原创整理示例，未批量抓取其他网站的内容或图片，生成效果因模型而异。
+主导航「TAG」替代旧版图片式 Tag 图库。使用主站顶部搜索框、R18 开关和主题；各二级页面保持同一个已选提示词工作区。
 
-后台 07 Tag 图库：点击新增词条，填写分类、类型（关键词/短句）、至少一种语言的内容、可选用途说明、搜索关键词、图片直链和来源网址；保存后导出 content/tags.json。分类输入新名称即可创建，前台根据词条动态显示分类。可搜索、编辑、删除或批量添加，每行一条，中英文使用 Tab 分隔。批量添加沿用当前分类、类型和 R18 设置。收藏仅保存在当前浏览器；组合内容不自动写入工作台。清空后台内容时也会清空 Tag 图库。
+| 二级页面 | 地址 | 用途 |
+| --- | --- | --- |
+| 标签组合 | [#tags](https://ai.wyfing.top/#tags) | 左侧分类浏览、搜索和选择中英文提示词 |
+| AI 选词 | [#tags/ai](https://ai.wyfing.top/#tags/ai) | 根据描述辅助选词，需配置可用 AI 服务 |
+| 随机组合 | [#tags/random](https://ai.wyfing.top/#tags/random) | 随机生成一组标签，应用至已选提示词 |
+| 角色库 | [#tags/characters](https://ai.wyfing.top/#tags/characters) | 按游戏/作品筛选，点击角色卡片选中，再点取消 |
+| 预设 | [#tags/presets](https://ai.wyfing.top/#tags/presets) | 点击预设卡片选中或取消整组提示词 |
+| 新增 | [#tags/custom](https://ai.wyfing.top/#tags/custom) | 识别、整理和添加个人自定义提示词 |
+| 设置 | [#tags/settings](https://ai.wyfing.top/#tags/settings) | 输出语法、翻译、自动保存等本机偏好 |
 
-新增文件：`assets/tag-no-preview.webp`（统一无预览图，480×640 WebP）、`content/tags.json`（词条数据）、`tag-library.js`（前台搜索、收藏与组合）、`tag-manager.js`（后台新增、编辑、批量录入及删除）。字段 id、category、type、zh、en、description、keywords、image、source、adult。公开内容请确保有权分享，来源链接仅用于记录，不会自动抓取提示词。
+**前台使用：** 点击标签选中或取消；角色和预设整卡点击，不再有套用按钮和确认框。右侧可切换正向/负面、调整权重、复制组合提示词；清空即时生效、可撤销。多个角色和预设的共用标签、独立手选标签在取消其他卡片时会保留。页面内新增、编辑角色/预设以及个人设置属于当前浏览器，不会修改 GitHub 公开数据。切换 R18 时隐藏已知受限标签及标记的角色/预设，不删除本机已选内容；需正确标注发布数据，不能依赖自动内容审核。AI 选词密钥由用户在浏览器本机配置，不要提交到仓库。
 
-设计参考：Tag Atlas（https://github.com/sleepy-zone/ai-tag-atlas）、TAGs（https://tags.gallery/en）、NovelAI 标签超市（https://tags.novelai.dev/）。
+#### 后台发布新的 TAG 内容
+
+1. 打开 [管理后台 TAG](https://ai.wyfing.top/manage.html#tags)，选择「07 TAG 管理」和「新增」。
+2. 在「添加到」选择目标类型，按下表填写。无需图片、图片链接或来源网址。
+3. 点击「保存记录」。左栏可按类型筛选、搜索、编辑或删除已发布及待发布记录。
+4. 点击「导出与部署」，复制完整 `content/tags.json`，替换 GitHub 同名文件并提交，等待部署后刷新 TAG。后台无服务器写入权限，保存仅在当前编辑会话。
+5. 标签和短句可批量添加，每行 `英文|中文`，例如 `soft lighting|柔和光线`；兼容旧版中文 Tab 英文，沿用上方分类、类型与 R18，重复英文跳过，缺少英文的行保留待修正。
+
+| 添加类型 | 必填字段 | 可选字段 | 前台位置 |
+| --- | --- | --- | --- |
+| 标签 / 短句 | 英文提示词 | 分类（默认绘影精选）、中文、备注、R18 | 标签组合，分类可选择已有名称或新建 |
+| 角色 | 角色名称、角色英文提示词 | 作品/游戏、中文释义、外观标签、R18 | 角色库 |
+| 预设 | 预设名称、至少一个组合标签 | 预设说明、R18 | 预设 |
+
+角色外观、预设组合每行使用 `英文|中文` 或仅英文；例如 `white hair|白发`。后台发布的记录叠加至网站内置词库。原有发布记录的中英文和分类仍可使用；旧版图片、来源、备注等历史字段保留但不再作为前台图卡展示。发布标签与内置英文标签重复时，发布记录的分类与翻译优先，以免重复显示。全站一键清空仅清空 `content/tags.json` 发布记录，不会删除内置词库与浏览器本机数据。
+
+#### 直接修改 GitHub 数据
+
+`content/tags.json` 为 JSON 数组，保留已有记录，只添加新对象；每条 `id` 唯一且发布后不要更改。示例：
+
+```json
+[
+  {"id":"tag-example-1","type":"tag","category":"光影与氛围","en":"soft lighting","zh":"柔和光线","adult":false},
+  {"id":"tag-example-2","type":"character","name":"原创旅行者","game":"原创角色","en":"original traveler","zh":"原创旅行者","tags":[{"en":"brown hair","zh":"棕发"},{"en":"backpack","zh":"背包"}],"adult":false},
+  {"id":"tag-example-3","type":"preset","name":"森林晨光","description":"清晨自然光","tags":[{"en":"forest","zh":"森林"},{"en":"morning light","zh":"晨光"}],"adult":false}
+]
+```
+
+此示例仅展示格式，不要用它覆盖已有完整数组。标为 R18 的单独标签进入受限分类；角色或预设的 R18 标记控制整张卡片，组合中的单独受限标签也应在词库正确标记。
+
+内置数据与代码维护：
+
+| 文件 | 修改方式 |
+| --- | --- |
+| `prompt-generator/tags-core.js`、`tags-character.js`、`tags-world.js`、`tags-extra.js`、`tags-text.js`、`tags-nsfw.js` | 分类对象的 tags 多行字符串每行 `英文|中文`，新增分类给唯一 id |
+| `prompt-generator/characters.js` | 角色对象包含 game、name、tag、charZh，auto 用英文分号分隔多个 `英文|中文` |
+| `prompt-generator/presets.js` | 预设对象包含 name、desc、tags，tags 用英文分号分隔多个 `英文|中文` |
+| `prompt-generator/generator.js` | 已选提示词、角色预设联动、搜索与 R18 筛选 |
+| `prompt-generator/index.html`、`studio.css`、`base.css` | TAG 页面结构和视觉 |
+| `index.html`、`site-shell.js`、`style.css` | 主导航、二级路由、顶部搜索以及统一页面边距 |
+| `tag-content.js`、`tag-manager.js`、`manage.html` | 发布数据合并及后台编辑方式 |
+
+内置列表原有编号与本机历史编辑关联，直接新增角色/预设时尽量追加到末尾，不要随意重排。日常新增推荐使用后台，稳定 ID 不依赖顺序。修改静态脚本和样式后同步更新 HTML 引用版本及 `sw.js` 缓存版本。公开部署第三方词库前请确认再分发授权。更多实现细节见 [TAG 子目录说明](prompt-generator/README.md)。
+
 
 ## 5. 新增画廊和作品
 

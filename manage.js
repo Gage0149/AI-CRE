@@ -69,7 +69,7 @@
     {path:'content/gallery.json',name:'画廊',kind:'gallery'},
     {path:'content/portfolio.json',name:'作品',kind:'portfolio'},
     {path:'content/videos.json',name:'视频',kind:'video'},
-    {path:'content/tags.json',name:'Tag 图库',kind:'tags'},
+    {path:'content/tags.json',name:'TAG 发布内容',kind:'tags'},
     ...config.categories.filter(c => c.id !== 'gallery' && validPath(c.file)).map(c => ({path:cleanPath(c.file),name:`自定义 · ${c.name}`,kind:'custom'})),
     ...builtins.map(([id,name,path]) => ({path,name:`原图库 · ${name}`,kind:'builtin',id}))
   ];
@@ -820,7 +820,7 @@
     }
   }
   async function copySelectedFile(){
-    if(tagPanel?.hasPending())return toast('Tag 图库还有未保存的词条或批量内容，请先处理');
+    if(tagPanel?.hasPending())return toast('TAG 发布内容还有未保存的记录或批量内容，请先处理');
     if(formDirty)return toast('当前图片的编辑尚未保存，请先点「保存当前条目」');
     const path=$('#copyFileSelect').value;
     try{
@@ -830,7 +830,7 @@
     }catch(error){toast('复制失败：'+error.message);}
   }
   async function exportCurrent(){
-    if(tagPanel?.hasPending())return toast('Tag 图库还有未保存的词条或批量内容，请先处理');
+    if(tagPanel?.hasPending())return toast('TAG 发布内容还有未保存的记录或批量内容，请先处理');
     if(formDirty)return toast('请先保存当前条目，再导出数据');
     try{
       const current=$('#copyFileSelect').value;if(current!==configPath&&current!==menuConfigPath)await loadSource(current);
@@ -863,7 +863,7 @@
     }
   }
   async function exportAll(){
-    if(tagPanel?.hasPending())return toast('Tag 图库还有未保存的词条或批量内容，请先处理');
+    if(tagPanel?.hasPending())return toast('TAG 发布内容还有未保存的记录或批量内容，请先处理');
     if(formDirty)return toast('请先保存当前条目，再导出修改');
     const paths=dirtyPaths();if(!paths.length)return toast('目前没有修改');
     try{
@@ -912,7 +912,7 @@
   }
   function openClearContent(){
     if(!managerReady||clearingAll)return;
-    if(eaglePanel?.isBusy()||tagPanel?.isBusy())return toast('请先完成正在进行的 Eagle 导入或 Tag 图库读取');
+    if(eaglePanel?.isBusy()||tagPanel?.isBusy())return toast('请先完成正在进行的 Eagle 导入或 TAG 发布内容读取');
     $('#clearIncludeBuiltins').checked=false;
     const dialog=$('#clearContentDialog');
     dialog.returnValue='cancel';dialog.showModal();
@@ -931,7 +931,7 @@
   }
   async function clearAllContent(includeBuiltins){
     if(clearingAll||!managerReady)return;
-    if(eaglePanel?.isBusy()||tagPanel?.isBusy())return toast('请先完成正在进行的 Eagle 导入或 Tag 图库读取');
+    if(eaglePanel?.isBusy()||tagPanel?.isBusy())return toast('请先完成正在进行的 Eagle 导入或 TAG 发布内容读取');
     clearingAll=true;updateClearContentButton();
     const main=$('.manage-main');main.inert=true;
     const button=$('#clearAllContent span');button.textContent='正在核对…';
