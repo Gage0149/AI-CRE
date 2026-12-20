@@ -348,6 +348,7 @@
     escape: true,
     syntax: 'sd',
     chars: [],
+    appliedPresets: [],
     custom: [],
     randomScene: 'portrait',
     randomN: 8,
@@ -384,12 +385,15 @@
       /* 老存档是单角色 char，新存档是多角色 chars；两种都读 */
       if (Array.isArray(d.chars)) state.chars = d.chars.filter(c => c && c.key);
       else if (d.char && d.char.key) state.chars = [d.char];
+      state.appliedPresets = Array.isArray(d.appliedPresets) ? d.appliedPresets : [];
+      restoreGroupOwners(d.groupVersion);
     } catch (e) { /* ignore */ }
   }
 
   function fixItem(x) {
     const it = { key: norm(x.en), en: x.en, zh: x.zh || '', w: typeof x.w === 'number' ? x.w : 1 };
     if (x.kind) it.kind = x.kind;
+    if (Array.isArray(x.groupOwners)) { it.groupOwners = x.groupOwners.slice(); it.groupOnly = x.groupOnly === true; }
     return it;
   }
 
@@ -400,7 +404,7 @@
     saveTimer = setTimeout(() => {
       try {
         localStorage.setItem(LS_KEY, JSON.stringify({
-          sel: state.sel, neg: state.neg, custom: state.custom, chars: state.chars,
+          sel: state.sel, neg: state.neg, custom: state.custom, chars: state.chars, appliedPresets: state.appliedPresets, groupVersion: 1,
           settings: {
             showZh: state.showZh, escape: state.escape, syntax: state.syntax,
             randomN: state.randomN, autosave: state.autosave, autoOrder: state.autoOrder,
@@ -753,7 +757,8 @@
     const list = currentList();
     const k = norm(en);
     if (!k || !promptVisible(en)) return false;
-    if (list.some(i => i.key === k)) return false;
+    const existing = list.find(i => i.key === k);
+    if (existing) { if (existing.groupOwners) existing.groupOnly = false; return false; }
     const it = { key: k, en: en.trim(), zh: zh || zhLookup(en), w: weight || 1 };
     if (kind) it.kind = kind;
     list.push(it);
@@ -812,88 +817,108 @@
     return stateCharTags;
   }
 
-  /* 同一个角色重复套用只留一份；不同角色可以同时存在，标签是叠加的 */
+  // Keep track of the sources of each positive tag. Removing a card must not
+  // remove a tag that was selected manually or is still used by another card.
+  function claimGroupTag(source, en, zh) {
+    const key = norm(en);
+    if (!key || !promptVisible(en)) return false;
+    let item = state.sel.find(t => t.key === key);
+    const added = !item;
+    if (!item) {
+      item = { key, en: en.trim(), zh: zh || zhLookup(en), w: 1, groupOnly: true };
+      state.sel.push(item);
+      queueTr(en);
+    }
+    item.groupOwners = [...new Set([...(item.groupOwners || []), source])];
+    return added;
+  }
+
+  function releaseGroup(source, keepItems = false) {
+    state.sel = state.sel.filter(item => {
+      if (!(item.groupOwners || []).includes(source)) return true;
+      item.groupOwners = item.groupOwners.filter(owner => owner !== source);
+      if (keepItems) item.groupOnly = false;
+      return item.groupOwners.length > 0 || !item.groupOnly;
+    });
+  }
+
+  function restoreGroupOwners(version) {
+    if (version === 1) return;
+    // Legacy character selections stored their added-tag keys separately.
+    state.chars = state.chars.map(c => {
+      const hit = CHARS.find(x => x.key === c.key);
+      const tags = Array.isArray(c.tags) ? c.tags : hit ? [norm(hit.tag), ...hit.auto.map(a => norm(a.en))] : [];
+      tags.forEach(key => {
+        const item = state.sel.find(t => t.key === key);
+        if (!item) return;
+        item.groupOwners = [...new Set([...(item.groupOwners || []), 'character:' + c.key])];
+        item.groupOnly = true;
+      });
+      return Object.assign({}, c, { tags });
+    });
+  }
+
   function expandCharacter(c) {
     if (!c || !c.tag) return 0;
-    state.chars = state.chars.filter(x => x.key !== c.key);
-    const tags = [];
+    const source = 'character:' + c.key;
+    const entries = [{en:c.tag, zh:c.charZh}, ...c.auto].filter(t => promptVisible(t.en));
+    const tags = [...new Set(entries.map(t => norm(t.en)))];
     let added = 0;
-    if (addTag(c.tag, c.charZh, 1)) { tags.push(norm(c.tag)); added++; }
-    c.auto.forEach(a => {
-      if (addTag(a.en, a.zh, 1)) { tags.push(norm(a.en)); added++; }
-    });
-    state.chars.push({ key: c.key, name: c.name, tag: c.tag, charZh: c.charZh, tags: tags });
+    entries.forEach(t => { if (claimGroupTag(source, t.en, t.zh)) added++; });
+    state.chars = state.chars.filter(x => x.key !== c.key);
+    state.chars.push({ key: c.key, name: c.name, tag: c.tag, charZh: c.charZh, tags });
     syncCharTags();
     return added;
   }
 
-  /* 只摘掉一个角色：它带进来的标签要收走，但别的角色也在用的标签留着 */
-  function removeCharacter(key) {
-    const i = state.chars.findIndex(x => x.key === key);
-    if (i < 0) return;
-    const c = state.chars[i];
-    const gone = new Set(c.tags || []);
-    state.chars.splice(i, 1);
-    const keep = new Set();
-    state.chars.forEach(x => (x.tags || []).forEach(t => keep.add(t)));
-    gone.forEach(t => {
-      if (keep.has(t)) return;
-      state.sel = state.sel.filter(it => it.key !== t);
-      state.neg = state.neg.filter(it => it.key !== t);
-    });
-    syncCharTags();
+  function refreshGroupSelection() {
+    state.mode = 'pos';
+    syncModeSeg();
     renderSelected();
     renderGrid();
     renderCharChip();
+    if (!embedded) { renderCharGrid(); renderPresetModal(); }
     save();
-    toast('已移除角色「' + (c.name || key) + '」');
+  }
+
+  function removeCharacter(key) {
+    if (!state.chars.some(x => x.key === key)) return;
+    releaseGroup('character:' + key);
+    state.chars = state.chars.filter(x => x.key !== key);
+    syncCharTags();
+    refreshGroupSelection();
   }
 
   function applyCharacter(key) {
+    commitOutput();
     const c = CHARS.find(x => x.key === key);
     if (!c) return;
-
-    state.mode = 'pos';
+    if (state.chars.some(x => x.key === key)) { removeCharacter(key); return; }
     expandCharacter(c);
-    syncModeSeg();
-    if (embedded && routedPage === 'characters') renderCharGrid();
-    else closeModal('modalChar');
-    renderSelected();
-    renderGrid();
-    renderCharChip();
-    save();
-    const total = state.chars.length;
-    toast(`已套用「${c.name}」及其 ${c.auto.length} 项外观标签`
-      + (total > 1 ? `（现在同时有 ${total} 个角色）` : ''));
+    refreshGroupSelection();
   }
 
   function clearCharacter() {
-    if (!state.chars.length) return;
-    const old = new Set(stateCharTags);
-    state.sel = state.sel.filter(it => !old.has(it.key));
+    state.chars.forEach(c => releaseGroup('character:' + c.key));
     state.chars = [];
-    stateCharTags = [];
-    renderSelected();
-    renderGrid();
-    renderCharChip();
-    save();
-    toast('已解除全部角色联动');
+    syncCharTags();
+    refreshGroupSelection();
   }
 
   /* ---------- 预设 ---------- */
-
   function applyPreset(key) {
+    commitOutput();
     const p = PRESETS.find(x => x.key === key);
     if (!p) return;
-    let n = 0;
-    state.mode = 'pos';
-    p.tags.forEach(t => { if (addTag(t.en, t.zh, 1)) n++; });
-    syncModeSeg();
-    closeModal('modalPreset');
-    renderSelected();
-    renderGrid();
-    save();
-    toast(`已应用预设「${p.name}」，新增 ${n} 个标签`);
+    const source = 'preset:' + key;
+    if (state.appliedPresets.includes(key)) {
+      releaseGroup(source);
+      state.appliedPresets = state.appliedPresets.filter(x => x !== key);
+    } else {
+      visiblePrompts(p.tags).forEach(t => claimGroupTag(source, t.en, t.zh));
+      state.appliedPresets.push(key);
+    }
+    refreshGroupSelection();
   }
 
   /* ---------- 提示词存档 ---------- */
@@ -925,6 +950,7 @@
     return list.map(x => {
       const it = { en: x.en, zh: x.zh || '', w: typeof x.w === 'number' ? x.w : 1 };
       if (x.kind) it.kind = x.kind;
+      if (Array.isArray(x.groupOwners)) { it.groupOwners = x.groupOwners.slice(); it.groupOnly = x.groupOnly === true; }
       return it;
     });
   }
@@ -974,7 +1000,8 @@
       at: nowText(),
       sel: copyItems(state.sel),
       neg: copyItems(state.neg),
-      chars: state.chars.map(c => ({ key: c.key, name: c.name, tag: c.tag, charZh: c.charZh }))
+      chars: state.chars.map(c => ({ ...c, tags: (c.tags || []).slice() })),
+      appliedPresets: state.appliedPresets.slice(), groupVersion: 1
     });
     persistSaves();
     if (nameEl) nameEl.value = '';
@@ -990,11 +1017,8 @@
     state.chars = Array.isArray(item.chars)
       ? item.chars.filter(c => c && c.key)
       : (item.char && item.char.key ? [item.char] : []);
-    state.chars = state.chars.map(c => {
-      const hit = CHARS.find(x => x.key === c.key);
-      const tags = hit ? [norm(hit.tag)].concat(hit.auto.map(a => norm(a.en))) : (c.tags || []);
-      return Object.assign({}, c, { tags: tags });
-    });
+    state.appliedPresets = Array.isArray(item.appliedPresets) ? item.appliedPresets.slice() : [];
+    restoreGroupOwners(item.groupVersion);
     syncCharTags();
     renderCharChip();
     state.highlight = null;
@@ -1567,6 +1591,7 @@
       state.sel = [];
       state.neg = [];
       state.chars = [];
+      state.appliedPresets = [];
       stateCharTags = [];
     }
 
@@ -1585,14 +1610,7 @@
     };
 
     const applyChar = c => {
-      const tags = [];
-      if (put(state.sel, { en: c.tag, zh: c.charZh, key: norm(c.tag), w: 1 })) tags.push(norm(c.tag));
-      c.auto.forEach(a => {
-        if (put(state.sel, { en: a.en, zh: a.zh, key: norm(a.en), w: 1 })) tags.push(norm(a.en));
-      });
-      state.chars = state.chars.filter(x => x.key !== c.key);
-      state.chars.push({ key: c.key, name: c.name, tag: c.tag, charZh: c.charZh, tags: tags });
-      syncCharTags();
+      expandCharacter(c);
       chars++;
     };
 
@@ -2941,7 +2959,7 @@
     const neg = visiblePrompts(aiLast.negative || []);
     const texts = visiblePrompts(aiLast.texts || []);
     if (!pos.length && !neg.length && !texts.length) { toast('这次没有选中任何标签'); return; }
-    if (mode === 'replace') { state.sel = []; state.neg = []; state.chars = []; stateCharTags = []; }
+    if (mode === 'replace') { state.sel = []; state.neg = []; state.chars = []; state.appliedPresets = []; stateCharTags = []; }
     // 先切到正向，否则 addTag 会写进负面列表
     state.mode = 'pos';
     syncModeSeg();
@@ -3182,15 +3200,15 @@
       return;
     }
     $('#charGrid').innerHTML = list.map(c => `
-      <div class="char-card${state.chars.some(x => x.key === c.key) ? ' on' : ''}" data-char="${esc(c.key)}">
+      <div class="char-card${state.chars.some(x => x.key === c.key) ? ' on' : ''}" data-char="${esc(c.key)}" tabindex="0" role="button" aria-pressed="${state.chars.some(x => x.key === c.key)}">
         <span class="pc-tools">
           <button class="mini" data-cedit="${esc(c.key)}" title="改外观">✎</button>
-          <button class="mini" data-cdel="${esc(c.key)}" title="删除">🗑</button>
+          <span class="card-check" aria-hidden="true">✓</span>
         </span>
         <div class="cn">${esc(c.name)}</div>
         <div class="eg">${esc(c.tag)}</div>
         <div class="gm">${esc(c.game)} · ${c.auto.length} 项外观${c.custom ? ' · 已改' : ''}</div>
-        <button type="button" class="card-apply ${state.chars.some(x => x.key === c.key) ? 'applied' : ''}">${state.chars.some(x => x.key === c.key) ? '✓ 已套用' : '＋ 套用角色'}</button>
+
       </div>`).join('');
   }
 
@@ -3202,20 +3220,19 @@
       $('#presetList').innerHTML = '<div class="muted" style="padding:20px">没有匹配的预设</div>';
       return;
     }
-    const selected = new Set(state.sel.map(t => t.key));
-    const applied = p => { const tags = visiblePrompts(p.tags); return tags.length > 0 && tags.every(t => selected.has(norm(t.en))); };
+    const applied = p => state.appliedPresets.includes(p.key);
     $('#presetList').innerHTML = list.map(p => `
-      <div class="preset-card${applied(p) ? ' on' : ''}" data-preset="${esc(p.key)}">
+      <div class="preset-card${applied(p) ? ' on' : ''}" data-preset="${esc(p.key)}" tabindex="0" role="button" aria-pressed="${applied(p)}">
         <div class="pc-head">
           <b>${esc(p.name)}</b>
           <span class="pc-tools">
             <button class="mini" data-pedit="${esc(p.key)}" title="编辑">✎</button>
-            <button class="mini" data-pdel="${esc(p.key)}" title="删除">🗑</button>
+            <span class="card-check" aria-hidden="true">✓</span>
           </span>
         </div>
         <p>${esc(p.desc)}</p>
         <p class="pc-meta">${visiblePrompts(p.tags).length} 个标签${p.custom ? ' · 已改' : ''}</p>
-        <button type="button" class="card-apply ${applied(p) ? 'applied' : ''}">${applied(p) ? '✓ 已应用' : '＋ 应用预设'}</button>
+
       </div>`).join('');
   }
 
@@ -3295,7 +3312,6 @@
   function deletePreset(key) {
     const p = PRESETS.find(x => x.key === key);
     if (!p) return;
-    if (!confirm('删除预设「' + p.name + '」？')) return;
     const i = PRESETS.indexOf(p);
     if (i >= 0) PRESETS.splice(i, 1);
     if (key.charAt(0) === 'u') {
@@ -3306,6 +3322,10 @@
     }
     saveCustom();
     if (editPresetKey === key) closePresetEditor();
+    releaseGroup('preset:' + key, true);
+    state.appliedPresets = state.appliedPresets.filter(x => x !== key);
+    renderSelected();
+    save();
     renderPresetModal();
     toast('预设已删除');
   }
@@ -3315,7 +3335,6 @@
       toast('内置预设都是原样的');
       return;
     }
-    if (!confirm('把改过、删过的内置预设恢复原样？（你自己新增的预设会保留）')) return;
     CUSTOM.presetEdit = {};
     CUSTOM.presetDel = [];
     saveCustom();
@@ -3398,7 +3417,6 @@
   function deleteChar(key) {
     const c = CHARS.find(x => x.key === key);
     if (!c) return;
-    if (!confirm('删除角色「' + c.name + '」？已经选进提示词里的标签不会动。')) return;
     const i = CHARS.indexOf(c);
     if (i >= 0) CHARS.splice(i, 1);
     if (key.charAt(0) === 'u') {
@@ -3409,7 +3427,12 @@
     }
     saveCustom();
     if (editCharKey === key) closeCharEditor();
-    if (state.chars.some(x => x.key === key)) removeCharacter(key);
+    releaseGroup('character:' + key, true);
+    state.chars = state.chars.filter(x => x.key !== key);
+    syncCharTags();
+    renderSelected();
+    renderCharChip();
+    save();
     renderCharModal();
     toast('角色已删除');
   }
@@ -3419,7 +3442,6 @@
       toast('内置角色都是原样的');
       return;
     }
-    if (!confirm('把改过、删过的内置角色恢复原样？（你自己新增的角色会保留）')) return;
     CUSTOM.charEdit = {};
     CUSTOM.charDel = [];
     saveCustom();
@@ -3501,6 +3523,8 @@
         if (hasCustom) {
           saveCustom();
           state.chars = [];
+          state.appliedPresets = [];
+          state.sel.forEach(t => { delete t.groupOwners; delete t.groupOnly; });
           stateCharTags = [];
           applyCustom();
           renderAll();
@@ -3508,6 +3532,8 @@
           toast('导入成功，自定义预设与角色已合并（刷新后全部生效）');
         } else {
           state.chars = [];
+          state.appliedPresets = [];
+          state.sel.forEach(t => { delete t.groupOwners; delete t.groupOnly; });
           stateCharTags = [];
           renderAll();
           save();
@@ -3541,13 +3567,14 @@
     commitOutput();
     const positive = all || state.mode === 'pos';
     const negative = all || state.mode === 'neg';
-    if (!(positive && state.sel.length) && !(negative && state.neg.length)) return;
+    if (!(positive && (state.sel.length || state.chars.length || state.appliedPresets.length)) && !(negative && state.neg.length)) return;
     clearSnapshot = {
       sel: positive ? state.sel.slice() : [],
       neg: negative ? state.neg.slice() : [],
-      chars: positive ? state.chars.slice() : []
+      chars: positive ? state.chars.slice() : [],
+      presets: positive ? state.appliedPresets.slice() : []
     };
-    if (positive) { state.sel = []; state.chars = []; syncCharTags(); }
+    if (positive) { state.sel = []; state.chars = []; state.appliedPresets = []; syncCharTags(); }
     if (negative) state.neg = [];
     $('#btnUndoClear').hidden = false;
     renderAll();
@@ -3557,12 +3584,19 @@
   function undoClearSelection() {
     if (!clearSnapshot) return;
     const merge = (before, now) => {
+      const previous = new Map(before.map(x => [x.key, x]));
       const keys = new Set(now.map(x => x.key));
-      return before.filter(x => !keys.has(x.key)).concat(now);
+      return before.filter(x => !keys.has(x.key)).concat(now.map(x => {
+        const old = previous.get(x.key);
+        if (!old?.groupOwners) return x;
+        return { ...x, groupOwners: [...new Set([...old.groupOwners, ...(x.groupOwners || [])])],
+          groupOnly: old.groupOnly === true && x.groupOnly === true };
+      }));
     };
     state.sel = merge(clearSnapshot.sel, state.sel);
     state.neg = merge(clearSnapshot.neg, state.neg);
     state.chars = merge(clearSnapshot.chars, state.chars);
+    state.appliedPresets = [...new Set([...clearSnapshot.presets, ...state.appliedPresets])];
     syncCharTags();
     clearSnapshot = null;
     $('#btnUndoClear').hidden = true;
@@ -3910,10 +3944,14 @@
     $('#charGrid').addEventListener('click', e => {
       const edit = e.target.closest('[data-cedit]');
       if (edit) { e.stopPropagation(); openCharEditor(edit.dataset.cedit); return; }
-      const del = e.target.closest('[data-cdel]');
-      if (del) { e.stopPropagation(); deleteChar(del.dataset.cdel); return; }
       const card = e.target.closest('[data-char]');
       if (card) applyCharacter(card.dataset.char);
+    });
+    on('#charGrid', 'keydown', e => {
+      if (e.target.matches('[data-char]') && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault(); applyCharacter(e.target.dataset.char);
+        [...$('#charGrid').querySelectorAll('[data-char]')].find(card => card.dataset.char === e.target.dataset.char)?.focus();
+      }
     });
     on('#btnCharNew', 'click', () => openCharEditor(null));
     on('#btnCharReset', 'click', resetChars);
@@ -3925,10 +3963,14 @@
     $('#presetList').addEventListener('click', e => {
       const edit = e.target.closest('[data-pedit]');
       if (edit) { e.stopPropagation(); openPresetEditor(edit.dataset.pedit); return; }
-      const del = e.target.closest('[data-pdel]');
-      if (del) { e.stopPropagation(); deletePreset(del.dataset.pdel); return; }
       const card = e.target.closest('[data-preset]');
       if (card) applyPreset(card.dataset.preset);
+    });
+    on('#presetList', 'keydown', e => {
+      if (e.target.matches('[data-preset]') && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault(); applyPreset(e.target.dataset.preset);
+        [...$('#presetList').querySelectorAll('[data-preset]')].find(card => card.dataset.preset === e.target.dataset.preset)?.focus();
+      }
     });
     on('#btnSaveNow', 'click', saveCurrent);
     on('#btnSaveWipe', 'click', deleteAllSaves);
@@ -5672,12 +5714,15 @@
   function setListFromText(text, mode, collect) {
     const items = visiblePrompts(textToItems(text));
     const list = mode === 'neg' ? state.neg : state.sel;
+    const prior = new Map(list.map(t => [t.key, t]));
     const hidden = list.filter(t => !promptVisible(t));
     list.length = 0;
     list.push(...hidden);
     lastFresh = 0;
     items.forEach(it => {
       if (!it.zh) it.zh = zhLookup(it.en) || trGet(it.en) || '';
+      const old = prior.get(it.key);
+      if (old?.groupOwners) { it.groupOwners = old.groupOwners.slice(); it.groupOnly = old.groupOnly; }
       list.push(it);
       if (!it.zh) queueTr(it.en);
       if (collect && collectNewTag(it.en, it.zh)) lastFresh++;
@@ -5750,7 +5795,8 @@
       if (state.autoOrder) {
         const list = currentList();
         const ordered = viewList(list);
-        const hidden = list.filter(t => !promptVisible(t));
+        const prior = new Map(list.map(t => [t.key, t]));
+    const hidden = list.filter(t => !promptVisible(t));
         list.splice(0, list.length, ...ordered, ...hidden);
         state.autoOrder = false;
         const cb = $('#chkOrder');
@@ -5939,14 +5985,7 @@
     load();
     lastAdultPermission = undefined;
     syncAdultPermission();
-    if (state.chars && state.chars.length) {
-      state.chars = state.chars.map(c => {
-        const hit = CHARS.find(x => x.key === c.key);
-        if (!hit) return Object.assign({}, c, { tags: c.tags || [] });
-        return Object.assign({}, c, { name: c.name, tag: c.tag, charZh: c.charZh,
-          tags: [norm(hit.tag)].concat(hit.auto.map(a => norm(a.en))) });
-      });
-    }
+
     syncCharTags();
     el.search.value = '';
     $('#chkZh').checked = state.showZh;
