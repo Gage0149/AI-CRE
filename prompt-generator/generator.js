@@ -680,6 +680,8 @@
     const text = buildText(list);
     const jump = $('#jumpComposer');
     if (jump) jump.textContent = '已选 ' + (state.sel.length + state.neg.length) + ' 项 ↓';
+    const embeddedJump = $('#embeddedJumpComposer');
+    if (embeddedJump) embeddedJump.textContent = '已选 ' + (state.sel.length + state.neg.length) + ' 项 ↓';
     el.output.value = text;
     const chars = text.length;
     el.outStat.textContent = `${list.length} 个标签 · 约 ${Math.ceil(chars / 4)} tokens`;
@@ -832,7 +834,8 @@
     expandCharacter(c);
     state.mode = 'pos';
     syncModeSeg();
-    closeModal('modalChar');
+    if (embedded && routedPage === 'characters') renderCharGrid();
+    else closeModal('modalChar');
     renderSelected();
     renderGrid();
     renderCharChip();
@@ -3081,16 +3084,50 @@
      6. 弹窗
      ===================================================================== */
 
+  const routedPages = {
+    ai: ['modalAI','btnAI'], random: ['modalRandom','btnRandom'],
+    characters: ['modalChar','btnChar'], presets: ['modalPreset','btnPreset'],
+    custom: ['modalAdd','btnAdd'], settings: ['modalSettings','btnSettings']
+  };
+  let routedPage = 'library';
+  const embedded = parent !== window;
+  document.body.classList.toggle('embedded-generator', embedded);
+  document.body.dataset.generatorPage = 'library';
+  function isRoutedPage(m) {
+    return embedded && m?.dataset.generatorPage === routedPage;
+  }
   function openModal(id) {
-    $$('.modal').forEach(m => m.hidden = true);
+    $$('.modal').forEach(m => { if (!isRoutedPage(m)) m.hidden = true; });
     const m = document.getElementById(id);
     if (m) m.hidden = false;
   }
   function closeModal(id) {
     const m = document.getElementById(id);
+    if (isRoutedPage(m)) {
+      // Applying a result returns to the shared composer, not to a blank page.
+      try { parent.SITE_SHELL.showGeneratorPage('library'); } catch { navigateGenerator('library'); }
+      return;
+    }
     if (m) m.hidden = true;
   }
-  function closeAll() { $$('.modal').forEach(m => m.hidden = true); }
+  function closeAll() { $$('.modal').forEach(m => { if (!isRoutedPage(m)) m.hidden = true; }); }
+  function navigateGenerator(page) {
+    if (page !== 'library' && !Object.hasOwn(routedPages,page)) page = 'library';
+    if (page === routedPage) return;
+    routedPage = page;
+    document.body.dataset.generatorPage = page;
+    $$('.modal').forEach(m => m.hidden = true);
+    if (page !== 'library') document.getElementById(routedPages[page][1]).click();
+    window.scrollTo(0,0);
+  }
+  function searchGenerator(value) {
+    const id = routedPage === 'characters' ? 'charSearch' : routedPage === 'presets' ? 'presetSearch' : routedPage === 'library' ? 'search' : null;
+    if (!id) return;
+    const input = document.getElementById(id);
+    if (input.value === value) return;
+    input.value = value;
+    input.dispatchEvent(new Event('input', {bubbles:true}));
+  }
 
   function renderCharModal() {
     const tabs = ['全部', ...GAMES];
@@ -3472,6 +3509,7 @@
       state.cat = b.dataset.cat;
       state.q = '';
       el.search.value = '';
+      if (embedded) { try { parent.SITE_SHELL?.clearGeneratorSearchFromFrame(); } catch {} }
       renderNav();
       renderGrid();
     });
@@ -3610,18 +3648,21 @@
     /* 顶部按钮 */
     $('#btnChar').addEventListener('click', () => { renderCharModal(); openModal('modalChar'); });
     $('#btnPreset').addEventListener('click', () => { renderPresetModal(); openModal('modalPreset'); });
-    $('#btnSaves').addEventListener('click', () => { renderSaves(); openModal('modalSaves'); });
+    $('#btnSaves')?.addEventListener('click', () => { renderSaves(); openModal('modalSaves'); });
     $('#btnAdd').addEventListener('click', () => {
-      $('#addInput').value = '';
-      $('#addResult').value = '';
-      $('#addPreview').innerHTML = '';
-      $('#addTransStat').textContent = '';
+      if (!embedded) {
+        $('#addInput').value = '';
+        $('#addResult').value = '';
+        $('#addPreview').innerHTML = '';
+        $('#addTransStat').textContent = '';
+      }
       openModal('modalAdd');
-      $('#addInput').focus();
+      if (!embedded) $('#addInput').focus();
     });
     $('#btnRandom').addEventListener('click', () => {
       openModal('modalRandom');
-      generateRandom();
+      if (!embedded || !state.randomSet?.length) generateRandom();
+      else renderRandom();
     });
     $('#btnAI').addEventListener('click', () => {
       $('#aiBase').value = aiCfg.base || '';
@@ -3634,7 +3675,7 @@
       renderUsage();
       renderAiLog();
       openModal('modalAI');
-      $('#aiMsg').focus();
+      if (!embedded) $('#aiMsg').focus();
     });
     $('#btnAiSave').addEventListener('click', () => {
       aiCfg.base = (($('#aiBase').value || '').trim()).replace(/\/+$/, '');
@@ -3668,7 +3709,7 @@
     });
     $('#aiApply').addEventListener('click', () => applyAi('replace'));
     $('#aiAppend').addEventListener('click', () => applyAi('append'));
-    $('#btnTrans').addEventListener('click', () => {
+    $('#btnTrans')?.addEventListener('click', () => {
       $('#transStat').textContent = '';
       openModal('modalTrans');
       setTimeout(() => $('#transSrc').focus(), 30);
@@ -3704,7 +3745,7 @@
       renderSelected();
       save();
     });
-    $('#btnParse').addEventListener('click', () => {
+    $('#btnParse')?.addEventListener('click', () => {
       $('#parseStat').textContent = '等待识别…';
       $('#parseChips').innerHTML = '';
       $('#parseUnknownBox').hidden = true;
@@ -3788,7 +3829,7 @@
     /* 弹窗关闭 */
     $$('.modal').forEach(m => {
       m.addEventListener('click', e => {
-        if (e.target === m || e.target.closest('[data-close]')) m.hidden = true;
+        if (!isRoutedPage(m) && (e.target === m || e.target.closest('[data-close]'))) m.hidden = true;
       });
     });
 
@@ -3964,7 +4005,8 @@
       if (e.key === 'Escape') { closeAll(); return; }
       if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
         e.preventDefault();
-        el.search.focus();
+        if (embedded) { try { parent.document.getElementById('q').focus(); } catch {} }
+        else el.search.focus();
       }
     });
   }
@@ -5859,6 +5901,7 @@
       `${TOTAL_TAGS} 个标签 · ${CATS.length} 个分类 · ${CHARS.length} 个游戏角色 · ${PRESETS.length} 个预设`;
     state.randomSet = [];
     bind();
+    $('#embeddedJumpComposer')?.addEventListener('click', e => { e.preventDefault(); $('#composer').scrollIntoView({block:'start'}); });
     bindExtra();
     syncModeSeg();
     renderAll();
@@ -5867,6 +5910,8 @@
     // Connect to ComfyUI only when the user explicitly opens or checks generation.
     queueTr([].concat(state.sel, state.neg, state.custom).map(x => x.en));
     setTimeout(queueTrAllMissing, 2500);
+    window.PromptGenerator = {navigate:navigateGenerator, search:searchGenerator};
+    if (embedded) { try { parent.SITE_SHELL?.syncGeneratorFrame(); } catch {} }
   }
 
   /* ===== 界面主题 ===== */

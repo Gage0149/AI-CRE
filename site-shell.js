@@ -92,6 +92,100 @@
     if (section === 'tags') return 'tags';
     return 'prompts';
   };
+  // Generator pages share the host navigation, header search and one retained iframe.
+  const GENERATOR_PAGES = {
+    library: '标签组合', ai: 'AI 选词', random: '随机组合', characters: '角色库',
+    presets: '预设', custom: '新增', settings: '设置'
+  };
+  const GENERATOR_SEARCH = {library: '搜索提示词（中文 / 英文）', characters: '搜索角色、作品或英文标签', presets: '搜索预设名称、说明'};
+  const generatorQueries = {library:'', characters:'', presets:''};
+  let activeGeneratorPage = null, previousHeaderSearch = null;
+  function generatorPageForHash() {
+    const page = location.hash.slice(1).split('/')[1];
+    return Object.hasOwn(GENERATOR_PAGES, page) ? page : 'library';
+  }
+  function generatorApi() {
+    try { return $('#promptGenerator')?.contentWindow?.PromptGenerator; } catch { return null; }
+  }
+  function syncGeneratorFrame() {
+    if (viewForHash() !== 'tags') return;
+    const page = generatorPageForHash();
+    const api = generatorApi();
+    if (!api) return;
+    api.navigate(page);
+    if (Object.hasOwn(GENERATOR_SEARCH, page)) api.search(generatorQueries[page]);
+  }
+  function setGeneratorHeaderQuery(page, value) {
+    const input = $('#q');
+    input.value = value;
+    $('#qx').hidden = !value;
+    input.placeholder = GENERATOR_SEARCH[page] || GENERATOR_SEARCH.library;
+    input.setAttribute('aria-label', input.placeholder);
+  }
+  function showGeneratorPage(page, query) {
+    if (!Object.hasOwn(GENERATOR_PAGES, page)) page = 'library';
+    if (typeof query === 'string' && Object.hasOwn(generatorQueries, page)) generatorQueries[page] = query;
+    const hash = page === 'library' ? '#tags' : '#tags/' + page;
+    if (location.hash !== hash) history.pushState(null, '', hash);
+    sync();
+  }
+  function syncGeneratorShell(view) {
+    const nav = $('#generatorSubnav');
+    nav.hidden = view !== 'tags';
+    if (view !== 'tags') {
+      if (activeGeneratorPage !== null && previousHeaderSearch) {
+        const input = $('#q');
+        // The prompt gallery owns and has already initialized its own search.
+        if (view !== 'prompts') {
+          input.value = previousHeaderSearch.value;
+          input.placeholder = previousHeaderSearch.placeholder;
+          $('#qx').hidden = !input.value;
+        }
+        input.setAttribute('aria-label', previousHeaderSearch.label);
+      }
+      activeGeneratorPage = null;
+      previousHeaderSearch = null;
+      return;
+    }
+    const page = generatorPageForHash();
+    if (activeGeneratorPage === null) {
+      const input = $('#q');
+      previousHeaderSearch = {value:input.value, placeholder:input.placeholder, label:input.getAttribute('aria-label') || '搜索'};
+    }
+    if (activeGeneratorPage !== page) {
+      activeGeneratorPage = page;
+      setGeneratorHeaderQuery(page, generatorQueries[page] || '');
+      window.scrollTo(0,0);
+    }
+    nav.querySelectorAll('[data-generator-page]').forEach(button => {
+      const active = button.dataset.generatorPage === page;
+      button.classList.toggle('active', active);
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    syncHorizontalCategoryNav($('#generatorFilters'));
+    document.documentElement.style.setProperty('--generator-nav-height', nav.offsetHeight + 'px');
+    document.title = GENERATOR_PAGES[page] + ' · 生成器 · 绘影';
+    const frame = $('#promptGenerator');
+    if (frame && !frame.getAttribute('src')) frame.src = frame.dataset.src;
+    syncGeneratorFrame();
+  }
+  function generatorSearchChanged() {
+    let page = generatorPageForHash();
+    const value = $('#q').value;
+    if (!Object.hasOwn(GENERATOR_SEARCH, page)) {
+      // A form page has no searchable collection. Typing searches the tag library instead.
+      if (value.trim()) showGeneratorPage('library', value);
+      return;
+    }
+    generatorQueries[page] = value;
+    generatorApi()?.search(value);
+  }
+  function clearGeneratorSearchFromFrame() {
+    if (viewForHash() !== 'tags' || generatorPageForHash() !== 'library') return;
+    generatorQueries.library = '';
+    setGeneratorHeaderQuery('library', '');
+  }
   // 每个内容页面只显示自己的分类导航；没有配置分类时不保留空导航行。
   function syncCollectionSubnav(view) {
     const shell = $('#collectionSubnav');
@@ -112,6 +206,7 @@
     const view = viewForHash();
     document.body.dataset.view = view;
     syncCollectionSubnav(view);
+    syncGeneratorShell(view);
     document.querySelectorAll('[data-view-link]').forEach(link => {
       const active = link.dataset.viewLink === view;
       link.classList.toggle('active', active);
@@ -122,12 +217,7 @@
     if (view === 'gallery') { document.title = '画廊 · 绘影'; load('gallery'); }
     if (view === 'portfolio') { document.title = '作品 · 绘影'; load('portfolio'); }
     if (view === 'video') { document.title = '视频 · 绘影'; load('video'); }
-    if (view === 'tags') {
-      document.title = '提示词生成器 · 绘影';
-      const frame = $('#promptGenerator');
-      if (frame && !frame.getAttribute('src')) frame.src = frame.dataset.src;
-      window.scrollTo(0, 0);
-    }
+
   }
   async function load(view) {
     const state = datasets[view];
@@ -722,6 +812,7 @@
   const search = $('#q');
   search.addEventListener('input', () => {
     const view = viewForHash();
+    if (view === 'tags') { generatorSearchChanged(); return; }
     if (datasets[view]) render(view);
     if (view === 'home' && search.value.trim()) {
       const term = search.value;
@@ -734,6 +825,7 @@
   });
   $('#qx').addEventListener('click', () => {
     const view = viewForHash();
+    if (view === 'tags') { setTimeout(generatorSearchChanged, 0); return; }
     if (datasets[view]) setTimeout(() => render(view), 0);
   });
   $('#qDone').onclick = () => search.blur();
@@ -766,6 +858,15 @@
   });
   window.addEventListener('hashchange', sync);
   window.addEventListener('popstate', sync);
-  window.SITE_SHELL = {sync, refreshAdult};
+  $('#generatorFilters').addEventListener('click', event => {
+    const button = event.target.closest('[data-generator-page]');
+    if (button) showGeneratorPage(button.dataset.generatorPage);
+  });
+  $('#promptGenerator').addEventListener('load', syncGeneratorFrame);
+  new ResizeObserver(() => {
+    const nav = $('#generatorSubnav');
+    if (!nav.hidden) document.documentElement.style.setProperty('--generator-nav-height', nav.offsetHeight + 'px');
+  }).observe($('#generatorSubnav'));
+  window.SITE_SHELL = {sync, refreshAdult, syncGeneratorFrame, showGeneratorPage, clearGeneratorSearchFromFrame};
   sync();
 })();

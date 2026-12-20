@@ -4,24 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<script src="theme-init.js"></script>
+<script src="theme-init.js?v=2"></script>
 <title>提示词生成器 · 绘影</title>
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=2">
 <meta name="pg-build" content="single-file">
 </head>
 <body>
 <div class="app">
 
-  <header class="topbar">
-    <div class="brand">
-      
-      <div class="brand-txt">
-        <h1>提示词生成器</h1>
-        <p id="libStat">加载中…</p>
-      </div>
-    </div>
-
+  <header class="topbar" id="standaloneToolbar">
+    <span id="libStat" hidden></span>
     <div class="search-wrap">
       <span class="search-ico">⌕</span>
       <input id="search" aria-label="搜索提示词" type="search" autocomplete="off" placeholder="搜索提示词（中文 / English）">
@@ -30,16 +23,10 @@
 
     <a class="jump-composer" id="jumpComposer" href="#composer">已选 0 项 ↓</a>
     <div class="topbar-actions" role="group" aria-label="创作工具">
-      <button id="btnAI" class="ghost" title="连接本地大模型服务，用自然语言描述需求，让它帮你选好全部标签">🤖 AI 选词</button>
-      <button id="btnTrans" class="ghost" title="中英双向互译：中文出英文标签，英文出中文释义">🌐 翻译</button>
-      <button id="btnParse" class="ghost" title="把现成的一整段提示词粘贴进来，自动识别并在库里勾选好">📥 逆向识别</button>
-      <button id="btnImg" class="ghost" title="传一张图，把它的生成参数反推成提示词（ComfyUI / WebUI 出的图能精确读出）">📷 图片反推</button>
-      <button id="btnGallery" class="ghost" title="图片库：拖图进来存提示词，点图一键填回主界面；生图结果也会自动存档（最多 100 张）">🖼 图片库</button>
+      <button id="btnAI" class="ghost" title="连接本地大模型服务，用自然语言描述需求，让它帮你选好全部标签">AI 选词</button>
       <button id="btnRandom" class="ghost" title="从各分类随机抽一组，约等于一次灵感开局">🎲 随机组合</button>
       <button id="btnChar" class="ghost">🧝 角色库</button>
       <button id="btnPreset" class="ghost">📚 预设</button>
-      <button id="btnSaves" class="ghost" title="把当前这套提示词与角色存成一份存档，随时载入">💾 存档</button>
-      <button id="btnGen" class="ghost" title="连本机 ComfyUI，直接用当前提示词一键生图">🎨 生图</button>
       <button id="btnAdd" class="primary">＋ 新增</button>
       <button id="btnSettings" class="icon" title="设置">⚙</button>
     </div>
@@ -62,6 +49,7 @@
       <div class="content-head">
         <h2 id="catTitle">全部</h2>
         <div class="content-tools">
+          <a class="jump-composer embedded-jump" id="embeddedJumpComposer" href="#composer">已选 0 项 ↓</a>
           <label class="chk"><input type="checkbox" id="chkZh" checked> 中文对照</label>
           <span id="resultCount" class="muted"></span>
         </div>
@@ -98,7 +86,6 @@
         <textarea id="output" aria-label="生成的提示词" spellcheck="false" placeholder="勾选左侧标签后，这里会实时生成提示词"></textarea>
         <div class="output-foot">
           <span id="outStat" class="muted">0 个标签</span>
-          <button id="btnGenQuick" class="ghost" title="把当前提示词送进本机 ComfyUI 生图">🎨 生图</button>
           <button id="btnCopy" class="primary">复制</button>
         </div>
       </div>
@@ -110,7 +97,7 @@
 </div>
 
 <!-- 角色库 -->
-<div class="modal" id="modalChar" hidden>
+<div class="modal" id="modalChar" data-generator-page="characters" hidden>
   <div class="modal-card wide">
     <header>
       <h3>角色库</h3>
@@ -153,7 +140,7 @@
 </div>
 
 <!-- 预设 -->
-<div class="modal" id="modalPreset" hidden>
+<div class="modal" id="modalPreset" data-generator-page="presets" hidden>
   <div class="modal-card wide">
     <header>
       <h3>预设段落</h3>
@@ -206,7 +193,7 @@
 </div>
 
 <!-- 新增提示词 -->
-<div class="modal" id="modalAdd" hidden>
+<div class="modal" id="modalAdd" data-generator-page="custom" hidden>
   <div class="modal-card">
     <header>
       <h3>新增提示词</h3>
@@ -232,7 +219,7 @@
 </div>
 
 <!-- 设置 -->
-<div class="modal" id="modalSettings" hidden>
+<div class="modal" id="modalSettings" data-generator-page="settings" hidden>
   <div class="modal-card">
     <header>
       <h3>设置</h3>
@@ -284,7 +271,7 @@
           <button id="btnImport2" class="mini">导入</button>
         </div>
       </div>
-      <p class="muted small">联网翻译、AI 选词与生图需要连接相应服务，使用时可能向所选服务发送提示词或图片。API 密钥保存在本机浏览器。</p>
+      <p class="muted small">联网翻译和 AI 选词需要连接相应服务，使用时可能向所选服务发送提示词。API 密钥保存在本机浏览器。</p>
       <p class="muted small">键盘：<kbd>/</kbd> 聚焦搜索 · <kbd>Esc</kbd> 关闭弹窗 · 按住 <kbd>Shift</kbd> 点击标签 = 权重 1.2</p>
     </div>
   </div>
@@ -374,10 +361,10 @@
 </div>
 
 <!-- AI 选词 -->
-<div class="modal" id="modalAI" hidden>
+<div class="modal" id="modalAI" data-generator-page="ai" hidden>
   <div class="modal-card wide ai">
     <header>
-      <h3>🤖 AI 选词</h3>
+      <h3>AI 选词</h3>
       <button class="icon close" data-close>×</button>
     </header>
     <div class="ai-body">
@@ -459,10 +446,10 @@
 </div>
 
 <!-- 随机生成 -->
-<div class="modal" id="modalRandom" hidden>
+<div class="modal" id="modalRandom" data-generator-page="random" hidden>
   <div class="modal-card wide">
     <header>
-      <h3>🎲 随机生成提示词</h3>
+      <h3>随机组合</h3>
       <button class="icon close" data-close>×</button>
     </header>
     <div class="modal-tools random-tools">
@@ -677,8 +664,8 @@
 <script src="dictionary.js" defer></script>
 <script src="danbooru-hot.js" defer></script>
 <script src="ai.js" defer></script>
-<script src="generator.js" defer></script>
+<script src="generator.js?v=2" defer></script>
 
-<script src="modal-scroll.js" defer></script>
+<script src="modal-scroll.js?v=2" defer></script>
 </body>
 </html>

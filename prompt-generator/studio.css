@@ -133,3 +133,78 @@ button.primary:hover{filter:brightness(.95)}
 :root[data-theme="light"] .cat-item.active{box-shadow:none;border-color:var(--accent);color:var(--chip-on)}
 :root[data-theme="light"] .seg button.active{box-shadow:none;background:var(--accent);color:#fff}
 .seg button.active{box-shadow:none}
+
+/* Host navigation owns pages and search; internal controls remain only for standalone use. */
+.embedded-generator #standaloneToolbar,
+.embedded-generator #charSearch,
+.embedded-generator #presetSearch{display:none!important}
+.embedded-generator .app{height:100dvh}
+.embedded-generator:not([data-generator-page="library"]) .app{display:none}
+.embedded-generator .layout{height:100%;flex:1}
+.embedded-jump{display:none}
+.embedded-generator .modal[data-generator-page]:not([hidden]){
+  position:relative;inset:auto;display:flex;align-items:stretch;justify-content:center;min-height:100dvh;
+  padding:14px;background:var(--bg);backdrop-filter:none;animation:none;z-index:1;
+}
+.embedded-generator .modal[data-generator-page] > .modal-card{
+  width:100%;max-width:1680px;height:calc(100dvh - 28px);max-height:none;min-height:0;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:none;
+  animation:none;overflow:hidden;
+}
+.embedded-generator .modal[data-generator-page] > .modal-card > header,
+.embedded-generator .modal[data-generator-page] > .modal-card > .pg-flip{display:none!important}
+.embedded-generator .modal[data-generator-page] .modal-tools{
+  padding:14px 18px;gap:10px;background:var(--panel);border-color:var(--line);
+}
+.embedded-generator #gameTabs{max-width:100%;overflow-x:auto;flex-wrap:nowrap;padding:3px 0;scrollbar-width:thin}
+.embedded-generator #gameTabs button{flex:none;white-space:nowrap;min-height:34px;border-radius:999px}
+.embedded-generator #gameTabs button.active{background:var(--accent-soft);border-color:var(--accent);box-shadow:none;color:var(--chip-on)}
+.embedded-generator .char-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;padding:16px 18px}
+.embedded-generator .preset-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;padding:18px}
+.embedded-generator .char-card,.embedded-generator .preset-card{padding:15px 13px;background:var(--field);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.embedded-generator .char-card.on{background:var(--accent-soft);border-color:var(--accent)}
+.embedded-generator .char-card .cn,.embedded-generator .preset-card b{font-size:15px;color:var(--txt)}
+.embedded-generator .char-card .eg,.embedded-generator .char-card .gm,.embedded-generator .preset-card p{font-size:12px;color:var(--muted)}
+.embedded-generator .char-card:hover,.embedded-generator .preset-card:hover{border-color:var(--accent);transform:none}
+.embedded-generator .modal[data-generator-page] .edit-panel{background:var(--panel)}
+.embedded-generator #modalSettings,.embedded-generator #modalAdd,.embedded-generator #modalRandom{align-items:flex-start}
+.embedded-generator :is(#modalSettings,#modalAdd,#modalRandom) > .modal-card{height:auto;max-height:calc(100dvh - 28px);max-width:960px}
+.embedded-generator #modalSettings .modal-body,.embedded-generator #modalAdd .modal-body{padding:22px;gap:12px}
+.embedded-generator #modalAdd textarea{min-height:112px}
+.embedded-generator #modalRandom textarea{min-height:135px}
+.embedded-generator #modalRandom .rand-preview{padding:20px}
+.embedded-generator #modalAI .modal-card{max-width:1680px}
+.embedded-generator #modalAI .ai-body{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}
+.embedded-generator #modalAI .ai-side{background:var(--field)}
+.embedded-generator #modalAI .ai-log{min-height:80px}
+.embedded-generator #modalAI .ai-config{gap:10px}
+.embedded-generator #modalAI .ai-config label{min-width:0}
+.embedded-generator #modalAI .ai-config input{max-width:100%}
+.embedded-generator #modalAI .ai-input textarea{min-width:0}
+@media(max-width:980px){
+  .embedded-generator .app{height:auto;min-height:100dvh}
+  .embedded-generator .layout{height:auto}
+  .embedded-generator .embedded-jump{display:inline-flex;align-items:center}
+  .embedded-generator .modal[data-generator-page]:not([hidden]){padding:10px;min-height:100dvh;align-items:flex-start}
+  .embedded-generator .modal[data-generator-page] > .modal-card{width:100%!important;height:auto;min-height:calc(100dvh - 20px);max-height:none}
+  .embedded-generator :is(#modalSettings,#modalAdd,#modalRandom) > .modal-card{min-height:0;max-height:none}
+  .embedded-generator .modal[data-generator-page] .modal-tools{padding:12px}
+  .embedded-generator .char-grid,.embedded-generator .preset-list{padding:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+  .embedded-generator .char-card,.embedded-generator .preset-card{padding:12px;min-width:0}
+  .embedded-generator #modalAI .ai-body{display:flex;flex-direction:column}
+  .embedded-generator #modalAI .ai-left{border:0}
+  .embedded-generator #modalAI .ai-log{min-height:180px;max-height:40dvh}
+  .embedded-generator #modalAI .ai-side{border-top:1px solid var(--line)}
+  .embedded-generator #modalAI .ai-side-body{min-height:220px}
+  .embedded-generator #modalSettings .modal-body,.embedded-generator #modalAdd .modal-body{padding:14px}
+  .embedded-generator #modalRandom .rand-preview{padding:14px}
+  .embedded-generator .modal[data-generator-page] .edit-panel{max-height:none}
+}
+@media(max-width:420px){
+  .embedded-generator .char-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .embedded-generator .preset-list{grid-template-columns:minmax(0,1fr)}
+  .embedded-generator .content-tools{flex-wrap:wrap}
+  .embedded-generator .modal[data-generator-page] .modal-tools button{white-space:normal}
+}
+
+.embedded-generator-root #standaloneToolbar,.embedded-generator-root #charSearch,.embedded-generator-root #presetSearch{display:none!important}
