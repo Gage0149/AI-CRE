@@ -810,11 +810,5 @@ asymmetrical|左右不对称
 bad eyes|眼睛错误
 ugly face|丑陋面容
 `},
-{id:"Hairstyles", name:"发型", icon:"💇", tags:`
-long, flowing hair|披肩长发
-high ponytail|高马尾
-bangs|刘海
-straight-across bangs|齐刘海
-`},
 ]);
 
