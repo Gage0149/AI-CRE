@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<script src="theme-init.js"></script>
+<title>提示词生成器 · 绘影</title>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="studio.css">
+<meta name="pg-build" content="single-file">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      
+      <div class="brand-txt">
+        <h1>提示词生成器</h1>
+        <p id="libStat">加载中…</p>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-ico">⌕</span>
+      <input id="search" aria-label="搜索提示词" type="search" autocomplete="off" placeholder="搜索提示词（中文 / English）">
+      <kbd>/</kbd>
+    </div>
+
+    <a class="jump-composer" id="jumpComposer" href="#composer">已选 0 项 ↓</a>
+    <div class="topbar-actions" role="group" aria-label="创作工具">
+      <button id="btnAI" class="ghost" title="连接本地大模型服务，用自然语言描述需求，让它帮你选好全部标签">🤖 AI 选词</button>
+      <button id="btnTrans" class="ghost" title="中英双向互译：中文出英文标签，英文出中文释义">🌐 翻译</button>
+      <button id="btnParse" class="ghost" title="把现成的一整段提示词粘贴进来，自动识别并在库里勾选好">📥 逆向识别</button>
+      <button id="btnImg" class="ghost" title="传一张图，把它的生成参数反推成提示词（ComfyUI / WebUI 出的图能精确读出）">📷 图片反推</button>
+      <button id="btnGallery" class="ghost" title="图片库：拖图进来存提示词，点图一键填回主界面；生图结果也会自动存档（最多 100 张）">🖼 图片库</button>
+      <button id="btnRandom" class="ghost" title="从各分类随机抽一组，约等于一次灵感开局">🎲 随机组合</button>
+      <button id="btnChar" class="ghost">🧝 角色库</button>
+      <button id="btnPreset" class="ghost">📚 预设</button>
+      <button id="btnSaves" class="ghost" title="把当前这套提示词与角色存成一份存档，随时载入">💾 存档</button>
+      <button id="btnGen" class="ghost" title="连本机 ComfyUI，直接用当前提示词一键生图">🎨 生图</button>
+      <button id="btnAdd" class="primary">＋ 新增</button>
+      <button id="btnSettings" class="icon" title="设置">⚙</button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <aside class="sidebar">
+      <div class="side-head">分类</div>
+      <nav id="catNav" class="cat-nav" aria-label="词库分类"></nav>
+      <div class="side-foot">
+        <button id="btnExport" class="mini">导出</button>
+        <button id="btnImport" class="mini">导入</button>
+        <button id="btnReset" class="mini danger">清空</button>
+        <input type="file" id="fileImport" accept=".json,application/json" hidden>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="content-head">
+        <h2 id="catTitle">全部</h2>
+        <div class="content-tools">
+          <label class="chk"><input type="checkbox" id="chkZh" checked> 中文对照</label>
+          <span id="resultCount" class="muted"></span>
+        </div>
+      </div>
+      <div id="tagGrid" class="tag-grid"></div>
+      <div id="emptyState" class="empty" hidden>没有匹配的提示词</div>
+    </section>
+
+    <aside class="panel" id="composer" aria-label="提示词组合">
+      <div class="panel-head">
+        <div class="seg" id="modeSeg">
+          <button data-mode="pos" class="active">正向</button>
+          <button data-mode="neg">负面</button>
+        </div>
+        <div class="panel-head-right">
+          <div id="charChip" class="char-chips" hidden></div>
+          <button id="btnClear" class="icon" title="清空当前列表">🗑</button>
+        </div>
+      </div>
+
+      <div class="out-controls">
+        <select id="syntax" title="输出语法">
+          <option value="sd">SD / WebUI（权重解析）</option>
+          <option value="nai">NovelAI（{} 与 []）</option>
+          <option value="plain">纯标签（无权重）</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="chkEscape" checked> 括号转义</label>
+        <label class="chk" title="按 质量 → 画师 → 角色 → 外貌 → 服装 → 姿势 → 场景 → 光影 → 镜头 的顺序输出"><input type="checkbox" id="chkOrder" checked> 语义排序</label>
+      </div>
+
+      <div id="selectedList" class="selected-list"></div>
+
+      <div class="output-box">
+        <textarea id="output" aria-label="生成的提示词" spellcheck="false" placeholder="勾选左侧标签后，这里会实时生成提示词"></textarea>
+        <div class="output-foot">
+          <span id="outStat" class="muted">0 个标签</span>
+          <button id="btnGenQuick" class="ghost" title="把当前提示词送进本机 ComfyUI 生图">🎨 生图</button>
+          <button id="btnCopy" class="primary">复制</button>
+        </div>
+      </div>
+
+      <div id="warn" class="warn" hidden></div>
+    </aside>
+
+  </main>
+</div>
+
+<!-- 角色库 -->
+<div class="modal" id="modalChar" hidden>
+  <div class="modal-card wide">
+    <header>
+      <h3>角色库</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="modal-tools">
+      <div class="tabs" id="gameTabs"></div>
+      <input id="charSearch" type="search" placeholder="搜索角色（中 / 英）" autocomplete="off">
+    </div>
+    <div class="modal-tools">
+      <button id="btnCharNew" class="ghost">＋ 新增角色</button>
+      <button id="btnCharReset" class="ghost" title="把改过的内置角色恢复原样">恢复默认</button>
+    </div>
+    <div id="charGrid" class="char-grid"></div>
+    <footer id="charInfo" class="muted">可以同时套用多个角色：点一个套一个，标签会叠加（同一个角色再点一次不会重复叠）。<br>右上角的 ✎ 改外观、🗑 删角色；已套用的角色会出现在右栏顶部，点它后面的 ⨯ 就单独摘掉这一个。每个角色会自动选中它的发色、瞳色、特征、服装与体型提示词。</footer>
+    <section id="charEdit" class="edit-panel" hidden>
+      <div class="edit-head">
+        <b id="charEditTitle">编辑角色</b>
+        <span id="charEditHint" class="muted"></span>
+        <button id="ceFold" class="mini fold" title="收起编辑区">▾</button>
+      </div>
+      <div class="edit-row">
+        <label>中文名<input id="ceName" class="input" maxlength="30" placeholder="风堇"></label>
+        <label>作品<input id="ceGame" class="input" maxlength="20" placeholder="崩坏：星穹铁道"></label>
+      </div>
+      <div class="edit-row">
+        <label>提示词标签<input id="ceTag" class="input" maxlength="80" placeholder="hyacine (honkai: star rail)"></label>
+        <label>中文全称<input id="ceZh" class="input" maxlength="60" placeholder="风堇（崩坏：星穹铁道）"></label>
+      </div>
+      <label>外观标签（选中角色时自动带出）<textarea id="ceAuto" class="input" rows="7" spellcheck="false"
+        placeholder="一行一个，英文|中文，例如：&#10;pink hair|粉色头发&#10;long hair|长发&#10;white dress|白色连衣裙"></textarea></label>
+      <div class="edit-actions">
+        <span class="spacer"></span>
+        <button id="ceDelete" class="ghost danger">删除</button>
+        <button id="ceCancel" class="ghost">取消</button>
+        <button id="ceSave" class="primary">保存</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 预设 -->
+<div class="modal" id="modalPreset" hidden>
+  <div class="modal-card wide">
+    <header>
+      <h3>预设段落</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="modal-tools">
+      <input id="presetSearch" type="search" placeholder="搜索预设…" autocomplete="off">
+      <button id="btnPresetNew" class="ghost">＋ 新增预设</button>
+      <button id="btnPresetReset" class="ghost" title="把改过的内置预设恢复原样（自己新增的不会删）">恢复默认</button>
+    </div>
+    <div id="presetList" class="preset-list"></div>
+    <section id="presetEdit" class="edit-panel" hidden>
+      <div class="edit-head">
+        <b id="presetEditTitle">编辑预设</b>
+        <span id="presetEditHint" class="muted"></span>
+        <button id="peFold" class="mini fold" title="收起编辑区">▾</button>
+      </div>
+      <div class="edit-row">
+        <label>名称<input id="peName" class="input" maxlength="40" placeholder="比如：雨夜告白"></label>
+        <label>说明<input id="peDesc" class="input" maxlength="80" placeholder="一句话描述这个预设的画面"></label>
+      </div>
+      <label>标签<textarea id="peTags" class="input" rows="9" spellcheck="false"
+        placeholder="一行一个，英文|中文，例如：&#10;masterpiece|杰作&#10;1girl|一个女孩&#10;rain|下雨"></textarea></label>
+      <div class="edit-actions">
+        <button id="peFromSel" class="ghost">用当前已选填入</button>
+        <span class="spacer"></span>
+        <button id="peDelete" class="ghost danger">删除</button>
+        <button id="peCancel" class="ghost">取消</button>
+        <button id="peSave" class="primary">保存</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 提示词存档 -->
+<div class="modal" id="modalSaves" hidden>
+  <div class="modal-card wide">
+    <header>
+      <h3>提示词存档</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="modal-tools">
+      <input id="saveName" type="text" maxlength="40" placeholder="给这份存档起个名（不填就按时间自动命名）">
+      <button id="btnSaveNow" class="primary">保存当前</button>
+      <button id="btnSaveWipe" class="ghost danger">清空全部存档</button>
+    </div>
+    <div id="saveList" class="save-list"></div>
+    <footer id="saveFoot" class="muted">存档只存在这台电脑的浏览器里，数量不限。</footer>
+  </div>
+</div>
+
+<!-- 新增提示词 -->
+<div class="modal" id="modalAdd" hidden>
+  <div class="modal-card">
+    <header>
+      <h3>新增提示词</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="modal-body">
+      <label class="lbl">输入中文或英文（自动互译），多个用逗号 / 换行分隔</label>
+      <textarea id="addInput" rows="3" placeholder="例如：红色连衣裙，银发，站在雨中的天台"></textarea>
+      <div class="row">
+        <button id="btnTranslate" class="primary">翻译</button>
+        <label class="chk"><input type="checkbox" id="chkOnline"> 联网翻译（未覆盖的词走在线翻译）</label>
+        <span id="addTransStat" class="muted"></span>
+      </div>
+      <label class="lbl">英文结果（可手动修改，逗号分隔）</label>
+      <textarea id="addResult" rows="3" placeholder="翻译结果会出现在这里"></textarea>
+      <div id="addPreview" class="preview"></div>
+    </div>
+    <footer>
+      <button id="btnSaveCustom" class="ghost">保存到自定义分类</button>
+      <button id="btnAddToSel" class="primary">加入已选</button>
+    </footer>
+  </div>
+</div>
+
+<!-- 设置 -->
+<div class="modal" id="modalSettings" hidden>
+  <div class="modal-card">
+    <header>
+      <h3>设置</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="modal-body settings">
+      <div class="set-row">
+        <div><b>界面主题</b><small>白色模式适合白天看，选完立刻生效</small></div>
+        <select id="setTheme">
+          <option value="dark">深色（默认）</option>
+          <option value="light">白色</option>
+        </select>
+      </div>
+      <div class="set-row">
+        <div><b>显示 NSFW 标签</b><small>仅在绘影站点已启用成人内容时可开启；关闭后隐藏相应分类</small></div>
+        <input id="setNsfw" type="checkbox">
+      </div>
+      <div class="set-row">
+        <div><b>默认输出语法</b><small>影响逗号、权重的写法</small></div>
+        <select id="setSyntax">
+          <option value="sd">SD / WebUI</option>
+          <option value="nai">NovelAI</option>
+          <option value="plain">纯标签</option>
+        </select>
+      </div>
+      <div class="set-row">
+        <div><b>随机组合数量</b><small>每个分类各抽 1 个</small></div>
+        <input id="setRandom" type="number" min="2" max="20" value="8">
+      </div>
+      <div class="set-row">
+        <div><b>自动保存</b><small>已选与自定义标签保存在本机浏览器</small></div>
+        <input id="setAutosave" type="checkbox" checked>
+      </div>
+      <div class="set-row">
+        <div><b>自动翻译未译词</b><small>词库没有的词自动联网翻成中文并记住，下次不再翻一遍</small></div>
+        <input id="setAutoTr" type="checkbox">
+      </div>
+      <div class="set-row">
+        <div><b>翻译记忆</b><small>查看 / 修改 / 导出已保存的中文释义</small></div>
+        <div class="row">
+          <button id="btnTrMgr" class="mini">管理</button>
+        </div>
+      </div>
+      <hr>
+      <div class="set-row">
+        <div><b>数据</b><small>导出 / 导入为 JSON 备份</small></div>
+        <div class="row">
+          <button id="btnExport2" class="mini">导出</button>
+          <button id="btnImport2" class="mini">导入</button>
+        </div>
+      </div>
+      <p class="muted small">联网翻译、AI 选词与生图需要连接相应服务，使用时可能向所选服务发送提示词或图片。API 密钥保存在本机浏览器。</p>
+      <p class="muted small">键盘：<kbd>/</kbd> 聚焦搜索 · <kbd>Esc</kbd> 关闭弹窗 · 按住 <kbd>Shift</kbd> 点击标签 = 权重 1.2</p>
+    </div>
+  </div>
+</div>
+
+<!-- 逆向识别 -->
+<div class="modal" id="modalParse" hidden>
+  <div class="modal-card wide">
+    <header>
+      <h3>📥 逆向识别提示词</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="modal-body">
+      <label class="lbl">把现成的整段提示词粘贴进来，自动在库里找出对应条目并勾选</label>
+      <textarea id="parseInput" rows="5" spellcheck="false" placeholder="1girl, solo, (silver hair:1.2), {{looking at viewer}}, suzuran \(arknights\), long_hair&#10;Negative prompt: lowres, bad anatomy"></textarea>
+      <div class="row parse-opts">
+        <label class="chk"><input type="checkbox" id="parseSmart" checked> 智能分段（自动区分正/负面）</label>
+        <label class="chk"><input type="checkbox" id="parseWipe" checked> 先清空当前列表</label>
+        <label class="chk"><input type="checkbox" id="parseFuzzy" checked> 模糊匹配（下划线 / 复数 / 别名）</label>
+        <label class="chk"><input type="checkbox" id="parseUnknown" checked> 未收录词自动加入自定义</label>
+      </div>
+    </div>
+    <div class="parse-result">
+      <div id="parseStat" class="muted">等待识别…</div>
+      <div id="parseChips" class="preview"></div>
+      <div id="parseUnknownBox" class="parse-unknown" hidden></div>
+    </div>
+    <footer>
+      <button id="btnParseRun" class="ghost">仅识别（预览）</button>
+      <button id="btnParseApply" class="primary" disabled>识别并应用</button>
+    </footer>
+  </div>
+</div>
+
+<!-- 图片反推 -->
+<div class="modal" id="modalImg" hidden>
+  <div class="modal-card wide">
+    <header>
+      <h3>📷 图片反推提示词</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="modal-body">
+      <div id="imgDrop" class="img-drop" title="点击选择图片，也可以直接拖进来或 Ctrl+V 粘贴">
+        <img id="imgPreview" alt="" hidden>
+        <div class="img-tip">
+          <div class="big">🖼</div>
+          <div>把图片拖进来，或点击选择，也可以直接 Ctrl+V 粘贴</div>
+          <div class="muted small">PNG / JPEG / WebP。ComfyUI、WebUI、NovelAI 出的图会把提示词和<b>底模 / LoRA / 采样参数</b>写进文件里，能原样读出来。</div>
+        </div>
+        <input id="imgFile" type="file" accept="image/*" hidden>
+      </div>
+      <div id="imgStatus" class="muted">等待图片…</div>
+
+      <!-- 底模 & LoRA 反查 -->
+      <div id="imgModelBox" class="img-model" hidden>
+        <div class="im-head">
+          <span><b>🧬 生成参数来源</b> · 从图片元数据里挖出来的底模与 LoRA</span>
+          <span id="imgModelFrom" class="muted"></span>
+        </div>
+        <div class="im-body">
+          <div class="im-row"><span class="im-k">底模</span><span class="im-v" id="imgBaseModel"><span class="im-none">未识别</span></span></div>
+          <div class="im-row"><span class="im-k">LoRA</span><span class="im-v" id="imgLoraList"><span class="im-none">未发现</span></span></div>
+          <div class="im-row"><span class="im-k">VAE</span><span class="im-v" id="imgVae"><span class="im-none">—</span></span></div>
+          <div class="im-row"><span class="im-k">采样</span><span class="im-v im-settings" id="imgSampler">—</span></div>
+          <div class="im-row"><span class="im-k">查证</span><span class="im-v" id="imgLookup"><span class="im-none">—</span></span></div>
+        </div>
+      </div>
+
+      <div class="row parse-opts">
+        <label class="chk"><input type="checkbox" id="imgModel" checked> 没有元数据时用视觉模型反推</label>
+        <label class="chk"><input type="checkbox" id="imgWipe" checked> 先清空当前列表</label>
+        <label class="chk"><input type="checkbox" id="imgApplyUnknown" checked> 未收录词加入自定义</label>
+      </div>
+      <div id="imgStat" class="muted"></div>
+      <div id="imgChips" class="preview"></div>
+      <details id="imgRawBox" class="img-raw" hidden>
+        <summary>读到的原始提示词</summary>
+        <pre id="imgRaw"></pre>
+      </details>
+    </div>
+    <footer>
+      <button id="btnImgCopyRaw" class="ghost">复制原文</button>
+      <button id="btnImgCopyModel" class="ghost" disabled>复制底模/LoRA</button>
+      <button id="btnImgApply" class="primary" disabled>应用到已选</button>
+    </footer>
+  </div>
+</div>
+
+<!-- AI 选词 -->
+<div class="modal" id="modalAI" hidden>
+  <div class="modal-card wide ai">
+    <header>
+      <h3>🤖 AI 选词</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="ai-body">
+    <div class="ai-left">
+    <div class="ai-config">
+      <label>接口<input id="aiBase" spellcheck="false" placeholder="https://api.deepseek.com"></label>
+      <label>模型<input id="aiModel" spellcheck="false" placeholder="deepseek-chat"></label>
+      <label title="查角色时用它看角色的官方立绘；留空就跟主模型一样。要能看图的模型，例如 gpt-4o-mini / qwen-vl-max / glm-4v"><input id="aiVision" spellcheck="false" placeholder="视觉模型（可留空）"></label>
+      <label>Key<input id="aiKey" type="password" spellcheck="false" placeholder="填自己的，只存在本机"></label>
+      <div class="ai-actions">
+        <button id="btnAiSave" class="mini">保存</button>
+        <button id="btnAiTest" class="mini">测试连接</button>
+        <button id="btnAiClear" class="mini danger">清空对话</button>
+      </div>
+    </div>
+    <div id="aiLog" class="ai-log">
+      <div class="ai-hint">接口填 <code>https://api.deepseek.com</code>、模型 <code>deepseek-chat</code>、再填上自己的 Key，保存后就能直接用——不用开命令行、不用跑服务。<br>问到具体角色时，它会先翻<b>本地角色库</b>；库里没有就去<b>百度百科 / AniList</b> 拿角色的官方立绘与简介，再把图直接丢给<b>视觉模型</b>认外观，最后换成标签。<br>百科和图站都查不到也不要紧 —— 它会按自己的理解把外观推断出来，推断的项在回复里标「推断」。<br>标签库表达不了的细节（比如「双手举高比耶」）会补成自然英文短句，并附中文翻译。</div>
+    </div>
+    <div class="ai-switches">
+      <label class="chk" title="关闭时不做任何联网查证：不查百科、不查图站、不调视觉模型，模型直接按自己的理解选词">
+        <input type="checkbox" id="aiOnline" checked><span>联网查证<span class="muted">（关掉＝快速模式，不联网、不查角色资料）</span></span>
+      </label>
+      <span id="aiUsage" class="ai-usage"></span>
+    </div>
+    <div class="ai-input">
+      <textarea id="aiMsg" rows="3" placeholder="例如：银发红瞳的少女站在夜晚的霓虹街道上，湿滑地面倒映灯光，特写，电影感打光"></textarea>
+      <button id="aiSend" class="primary">发送</button>
+    </div>
+    </div>
+    <div class="ai-side">
+      <div class="ai-side-head"><b>选中的提示词</b><span class="muted small">点「替换已选 / 追加到已选」才会进右栏</span></div>
+      <div class="ai-side-body">
+        <div id="aiResult" class="ai-result" hidden>
+          <div class="ai-result-head"><b>选中 <span id="aiCount">0</span> 个标签</b><span id="aiNote" class="muted"></span></div>
+          <div id="aiChips" class="preview"></div>
+          <div id="aiTexts" class="preview"></div>
+          <div id="aiSrc" class="preview"></div>
+          <div class="row">
+            <button id="aiApply" class="primary">替换已选</button>
+            <button id="aiAppend" class="ghost">追加到已选</button>
+          </div>
+        </div>
+        <div class="ai-empty">
+          <div class="big">🏷</div>
+          <div>这里显示 AI 选出来的标签、补充短句和查证来源</div>
+          <div class="muted small">对话和结果分开放，问得再多也不会把输入框挤没</div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- 中英双向翻译 -->
+<div class="modal" id="modalTrans" hidden>
+  <div class="modal-card">
+    <header>
+      <h3>🌐 中英互译</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="modal-body">
+      <label class="lbl">源文本（中文 → 英文提示词；英文 → 中文释义，可整段粘贴）</label>
+      <textarea id="transSrc" rows="4" placeholder="例如：双手举过头顶比出剪刀手 ／ raising both hands above head making a peace sign"></textarea>
+      <div class="row">
+        <button id="btnTransRun" class="primary">翻译</button>
+        <label class="chk"><input type="checkbox" id="transOnline"> 联网翻译（未覆盖的词走在线翻译）</label>
+        <label class="chk"><input type="checkbox" id="transForce"> 强制在线（词库能译也走接口）</label>
+        <span id="transStat" class="muted"></span>
+      </div>
+      <label class="lbl">结果（可手动修改）</label>
+      <textarea id="transOut" rows="4"></textarea>
+      <div class="row">
+        <button id="btnTransSwap" class="ghost">⇄ 交换</button>
+        <button id="btnTransCopy" class="ghost">复制结果</button>
+        <button id="btnTransSel" class="primary">英文加入已选</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 随机生成 -->
+<div class="modal" id="modalRandom" hidden>
+  <div class="modal-card wide">
+    <header>
+      <h3>🎲 随机生成提示词</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="modal-tools random-tools">
+      <div class="seg" id="randScene">
+        <button data-scene="portrait" class="active">角色特写</button>
+        <button data-scene="full">全身立绘</button>
+        <button data-scene="scenery">场景插画</button>
+      </div>
+      <label class="chk"><input id="randArtist" type="checkbox" checked> 含画师</label>
+      <label class="chk"><input id="randQuality" type="checkbox" checked> 含质量词</label>
+      <label class="chk"><input id="randNsfw" type="checkbox"> 含 NSFW</label>
+      <label class="chk"><input id="randDice" type="checkbox" checked> 随机性拉满</label>
+      <button id="btnReroll" class="primary">再摇一次</button>
+    </div>
+    <div class="rand-preview">
+      <div id="randChips" class="rand-chips"></div>
+      <div class="rand-out">
+        <textarea id="randOutput" readonly spellcheck="false"></textarea>
+        <div class="row">
+          <span id="randStat" class="muted"></span>
+          <button id="btnRandCopy" class="ghost">复制</button>
+          <button id="btnRandApply" class="primary">应用到已选</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 翻译记忆 -->
+<div class="modal" id="modalTr" hidden>
+  <div class="modal-card wide">
+    <header>
+      <h3>🌐 翻译记忆</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="modal-tools">
+      <input id="trSearch" type="search" placeholder="搜索英文或中文…" autocomplete="off">
+      <label class="chk"><input type="checkbox" id="trOnlyMiss"> 只看未翻译</label>
+      <label class="chk"><input type="checkbox" id="trAll"> 含词库全部</label>
+    </div>
+    <div class="modal-tools">
+      <button id="btnTrAuto" class="primary">自动翻译未译词</button>
+      <button id="btnTrClearAuto" class="ghost">清空自动翻译</button>
+      <button id="btnTrExport" class="ghost">导出</button>
+      <button id="btnTrImport" class="ghost">导入</button>
+      <span id="trStat" class="tr-stat"></span>
+      <input id="trFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <div class="modal-body" style="padding:6px 18px 10px">
+      <div class="muted small">改完中文回车即保存，手动翻译优先、不会被自动结果覆盖。点标签上的中文也能就地改。</div>
+    </div>
+    <div class="tr-list" id="trList"></div>
+    <footer><span class="muted small">翻译只存在这台电脑的浏览器里</span></footer>
+  </div>
+</div>
+
+<!-- 生图（ComfyUI） -->
+<div class="modal" id="modalGen" hidden>
+  <div class="modal-card wide gen">
+    <header>
+      <h3>🎨 本机 ComfyUI 生图</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="gen-cfg">
+      <label class="span2">ComfyUI 地址
+        <span class="hrow">
+          <input id="genBase" spellcheck="false" placeholder="http://127.0.0.1:8188">
+          <button id="btnGenPing" class="mini">测试</button>
+        </span>
+      </label>
+      <label>模型
+        <span class="hrow">
+          <select id="genCkpt"></select>
+          <button id="btnGenCkpt" class="mini">刷新</button>
+        </span>
+      </label>
+      <div class="gen-unet" id="genUnetBox" data-on="0">
+        <label>文本编码器<select id="genClip"></select></label>
+        <label>CLIP 类型<select id="genClipType"></select></label>
+        <label>VAE<select id="genVae"></select></label>
+      </div>
+      <label>尺寸预设
+        <select id="genSize">
+          <option value="832x1216">竖图 832×1216</option>
+          <option value="1216x832">横图 1216×832</option>
+          <option value="1024x1024">方图 1024×1024</option>
+          <option value="768x1024">竖图 768×1024</option>
+          <option value="1024x1536">竖图 1024×1536</option>
+          <option value="1536x1024">横图 1536×1024</option>
+          <option value="">自定义</option>
+        </select>
+      </label>
+      <label>宽<input id="genW" type="number" min="64" max="4096" step="64"></label>
+      <label>高<input id="genH" type="number" min="64" max="4096" step="64"></label>
+      <label>步数<input id="genSteps" type="number" min="1" max="200"></label>
+      <label>CFG<input id="genCfg" type="number" min="0" max="40" step="0.5"></label>
+      <label>采样器<select id="genSampler"></select></label>
+      <label>调度器<select id="genSched"></select></label>
+      <label>张数<input id="genBatch" type="number" min="1" max="8"></label>
+    </div>
+    <div class="gen-lora">
+      <div class="gen-lora-top">
+        <span class="gen-lora-title">LoRA</span>
+        <select id="genLoraSel"><option value="">（点刷新读取 LoRA 列表）</option></select>
+        <input id="genLoraW" type="number" step="0.05" min="-3" max="3" value="1" title="这个 LoRA 的权重">
+        <button id="btnLoraAdd" class="mini">添加</button>
+        <button id="btnLoraRefresh" class="mini">刷新</button>
+      </div>
+      <div id="genLoraList" class="gen-lora-list"></div>
+    </div>
+    <details class="gen-adv">
+      <summary>高级：自定义工作流（API 格式 JSON，留空用内置基础工作流）</summary>
+      <textarea id="genWf" spellcheck="false" placeholder="把 ComfyUI 里「保存(API 格式)」得到的 JSON 粘进来，会自动找 KSampler 的正负连线写提示词，并把模型 / 尺寸 / 步数尽量覆盖掉"></textarea>
+    </details>
+    <div class="gen-body">
+      <div class="gen-left">
+        <div class="gen-prompt">
+          <label>正向提示词<textarea id="genPos" spellcheck="false" placeholder="点「同步当前提示词」从右栏取"></textarea></label>
+          <label>负面提示词<textarea id="genNeg" spellcheck="false"></textarea></label>
+        </div>
+        <div class="gen-bar">
+          <button id="btnGenRun" class="primary">生成</button>
+          <button id="btnGenSync" class="ghost">同步当前提示词</button>
+          <span id="genStatus" class="gen-status"><span class="gen-dot"></span><span>还没连接</span></span>
+        </div>
+      </div>
+      <div class="gen-side">
+        <div class="gen-side-head"><b>输出</b><span id="genSideHint" class="muted small">出图会固定出现在这一栏</span></div>
+        <div class="gen-side-body">
+          <div id="genImgs" class="gen-grid">
+            <div class="gen-empty">
+              <div class="big">🖼</div>
+              <div class="ph">这里是出图的位置</div>
+              <div>点左边「生成」，结果会固定落在这一栏，不再把参数挤变形</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 翻译就地编辑 -->
+<div id="trPopup" class="tr-popup" hidden>
+  <div class="tr-popup-head"><b id="trPopupEn"></b><span>的中文释义</span></div>
+  <input id="trPopupIn" placeholder="填中文，例如：银色长发" spellcheck="false">
+  <div class="row">
+    <button id="trPopupDel" class="mini">清除记忆</button>
+    <span style="flex:1"></span>
+    <button id="trPopupCancel" class="mini">取消</button>
+    <button id="trPopupSave" class="primary">保存</button>
+  </div>
+</div>
+
+
+<!-- 图片库 -->
+<div class="modal" id="modalGallery" hidden>
+  <div class="modal-card wide">
+    <header>
+      <h3>🖼 图片库 · 提示词收藏</h3>
+      <button class="icon close" data-close>×</button>
+    </header>
+    <div class="modal-body">
+      <div class="row" style="gap:8px;align-items:center">
+        <input id="galSearch" type="search" placeholder="搜提示词 / 底模 / LoRA…" style="flex:1">
+        <select id="galFilter" style="width:auto">
+          <option value="all">全部</option>
+          <option value="fav">★ 收藏</option>
+          <option value="auto">自动保存生图</option>
+        </select>
+        <span id="galCount" class="muted small"></span>
+      </div>
+      <div id="galDrop" class="gal-drop">
+        把图片拖进来（可多选），或点这里选文件<br>
+        <span class="small muted">自动读出图里的提示词 / 底模 / LoRA 一起存下来</span>
+        <input id="galFile" type="file" accept="image/*" multiple hidden>
+      </div>
+      <div id="galGrid" class="gal-grid"></div>
+      <div id="galDetail" class="gal-detail" hidden>
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <b id="galTitle">—</b>
+          <span class="muted small" id="galMeta"></span>
+        </div>
+        <div class="muted small">正向提示词</div>
+        <textarea id="galPos" spellcheck="false"></textarea>
+        <div class="muted small">负面提示词</div>
+        <textarea id="galNeg" spellcheck="false"></textarea>
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <button id="galFill" class="primary">填入主提示词</button>
+          <button id="galFillNeg">只填负面</button>
+          <button id="galSaveBtn">保存修改</button>
+          <button id="galFavBtn">★ 收藏 / 取消</button>
+          <button id="galDelBtn" class="ghost">删除</button>
+        </div>
+        <div class="muted small" id="galInfo"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="tags-core.js" defer></script>
+<script src="tags-character.js" defer></script>
+<script src="tags-world.js" defer></script>
+<script src="tags-extra.js" defer></script>
+<script src="tags-text.js" defer></script>
+<script src="tags-nsfw.js" defer></script>
+
+<script src="characters.js" defer></script>
+<script src="presets.js" defer></script>
+<script src="dictionary.js" defer></script>
+<script src="danbooru-hot.js" defer></script>
+<script src="ai.js" defer></script>
+<script src="generator.js" defer></script>
+
+<script src="modal-scroll.js" defer></script>
+</body>
+</html>
