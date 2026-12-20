@@ -255,9 +255,8 @@
 
   const TOTAL_TAGS = CATS.reduce((n, c) => n + c.tags.length, 0);
 
-  /* ---------- NSFW 显示过滤（纯界面层） ----------
-     只决定「列表里显示什么」，不删标签、不动已选、不影响出图与提示词内容。 */
-  const NSFW_CAT_IDS = ['nsfw_nude', 'nsfw_sex', 'nsfw_fluid', 'nsfw_kink', 'nsfw_scene'];
+  /* R18 permission is owned exclusively by the host site. Hide known adult
+     category tags in lists, previews and output without deleting stored selections. */
   const isNsfwCat = id => /^nsfw_/.test(String(id));
   function siteAdultAllowed() {
     try {
@@ -266,17 +265,35 @@
     } catch { return false; }
   }
 
-  /* 主标签库当前该显示哪些分类 */
-  function catsForView() {
-    return state.showNsfw && siteAdultAllowed() ? CATS : CATS.filter(c => !isNsfwCat(c.id));
+  const adultTagKey = value => norm(String(value || '').replace(/_/g, ' '));
+  const adultTagKeys = new Set();
+  (window.PG_TAGS || []).filter(c => isNsfwCat(c.id)).forEach(c => {
+    String(c.tags || '').split('\n').forEach(row => {
+      const tag = parsePair(row.trim());
+      if (tag.en) adultTagKeys.add(adultTagKey(tag.en));
+    });
+  });
+  CATS.filter(c => isNsfwCat(c.id)).forEach(c => c.tags.forEach(t => adultTagKeys.add(adultTagKey(t.en))));
+  function knownAdultTag(value) {
+    const key = adultTagKey(value);
+    return adultTagKeys.has(key) || /^(?:nsfw|explicit|rating[: ]+explicit)$/.test(key);
   }
-  /* 主标签库当前该显示多少个标签（侧栏「全部」那个数字） */
+  function promptVisible(item, allowed = siteAdultAllowed()) {
+    return allowed || !knownAdultTag(typeof item === 'string' ? item : item?.en);
+  }
+  function visiblePrompts(items) {
+    if (siteAdultAllowed()) return items;
+    return items.filter(item => promptVisible(item, false));
+  }
+  function catsForView() {
+    if (siteAdultAllowed()) return CATS;
+    return CATS.filter(c => !isNsfwCat(c.id)).map(c => ({...c, tags: visiblePrompts(c.tags)}));
+  }
   function visibleTotal() {
     return catsForView().reduce((n, c) => n + c.tags.length, 0);
   }
-  /* 随机抽词时可用的分类池 */
   function catsForRandom() {
-    return CATS.filter(c => c.id !== 'negative' && ((state.randNsfw && siteAdultAllowed()) || !isNsfwCat(c.id)));
+    return catsForView().filter(c => c.id !== 'negative' && c.tags.length);
   }
 
   /* ---------- 输出顺序 ----------
@@ -334,8 +351,6 @@
     custom: [],
     randomScene: 'portrait',
     randomN: 8,
-    showNsfw: false,
-    randNsfw: false,
     autosave: true,
     autoOrder: true,
     online: false,
@@ -365,8 +380,6 @@
         if (typeof s.online === 'boolean') state.online = s.online;
         if (typeof s.forceOnline === 'boolean') state.forceOnline = s.forceOnline;
         if (typeof s.autoTr === 'boolean') state.autoTr = s.autoTr;
-        if (typeof s.showNsfw === 'boolean') state.showNsfw = s.showNsfw;
-        if (typeof s.randNsfw === 'boolean') state.randNsfw = s.randNsfw;
       }
       /* 老存档是单角色 char，新存档是多角色 chars；两种都读 */
       if (Array.isArray(d.chars)) state.chars = d.chars.filter(c => c && c.key);
@@ -392,7 +405,7 @@
             showZh: state.showZh, escape: state.escape, syntax: state.syntax,
             randomN: state.randomN, autosave: state.autosave, autoOrder: state.autoOrder,
             online: state.online, forceOnline: state.forceOnline,
-            autoTr: state.autoTr, showNsfw: state.showNsfw, randNsfw: state.randNsfw
+            autoTr: state.autoTr
           }
         }));
       } catch (e) { /* 存储已满时忽略 */ }
@@ -516,7 +529,7 @@
     });
     html += '<div class="cat-sep"></div>';
     html += `<button class="cat-item ${state.cat === 'custom' ? 'active' : ''}" data-cat="custom">
-      <span class="ico">⭐</span><span class="nm">自定义</span><span class="ct">${state.custom.length}</span></button>`;
+      <span class="ico">⭐</span><span class="nm">自定义</span><span class="ct">${visiblePrompts(state.custom).length}</span></button>`;
     el.catNav.innerHTML = html;
   }
 
@@ -551,6 +564,7 @@
   }
 
   function renderGrid() {
+    _selCache.key = '';
     const q = state.q.trim();
     const lower = norm(q);
     let html = '';
@@ -569,7 +583,7 @@
       catsForView().forEach(c => c.tags.forEach(t => {
         if (norm(t.en).includes(lower) || String(t.zh).includes(q)) hits.push({ t, cat: c.name });
       }));
-      state.custom.forEach(t => {
+      visiblePrompts(state.custom).forEach(t => {
         if (norm(t.en).includes(lower) || String(t.zh).includes(q)) hits.push({ t, cat: '自定义' });
       });
       if (hits.length) {
@@ -581,7 +595,7 @@
       if (!state.custom.length) {
         html = '';
       } else {
-        state.custom.forEach(t => { html += chipHTML(t, { custom: true }); count++; });
+        visiblePrompts(state.custom).forEach(t => { html += chipHTML(t, { custom: true }); count++; });
       }
     } else if (state.cat === 'all') {
       catsForView().forEach(c => {
@@ -590,10 +604,10 @@
       });
       if (state.custom.length) {
         html += `<div class="group-title"><b>⭐ 自定义</b><span>${state.custom.length}</span></div>`;
-        state.custom.forEach(t => { html += chipHTML(t, { custom: true }); count++; });
+        visiblePrompts(state.custom).forEach(t => { html += chipHTML(t, { custom: true }); count++; });
       }
     } else {
-      const c = CATS.find(x => x.id === state.cat);
+      const c = catsForView().find(x => x.id === state.cat);
       if (c) {
         c.tags.forEach(t => { html += chipHTML(t); count++; });
       }
@@ -602,7 +616,7 @@
     el.grid.innerHTML = html;
     el.grid.scrollTop = 0;
     el.empty.hidden = count > 0;
-    if (count === 0 && q) {
+    if (count === 0 && q && promptVisible(q)) {
       el.empty.innerHTML = '没有匹配的提示词<br>' +
         '<button class="chip" id="btnCollect">＋ 把「' + esc(q) + '」收进自定义</button>';
     } else if (count === 0) {
@@ -622,6 +636,7 @@
 
   /* 按语义顺序排好的视图（不改动原始数组，勾选先后仍被保留） */
   function viewList(list) {
+    list = visiblePrompts(list);
     if (!state.autoOrder) return list;
     return list
       .map((it, i) => ({ it, i }))
@@ -630,6 +645,7 @@
   }
 
   function buildText(list) {
+    list = visiblePrompts(list);
     if (!list.length) return '';
     return list.map(it => {
       let en = it.en;
@@ -673,18 +689,23 @@
     }
     renderOutput();
     renderNav();
+    if (embedded && routedPage === 'characters') renderCharGrid();
+    if (embedded && routedPage === 'presets') renderPresetModal();
   }
 
   function renderOutput() {
     const list = viewList(currentList());
     const text = buildText(list);
+    const selectedCount = visiblePrompts(state.sel).length + visiblePrompts(state.neg).length;
     const jump = $('#jumpComposer');
-    if (jump) jump.textContent = '已选 ' + (state.sel.length + state.neg.length) + ' 项 ↓';
+    if (jump) jump.textContent = '已选 ' + selectedCount + ' 项 ↓';
     const embeddedJump = $('#embeddedJumpComposer');
-    if (embeddedJump) embeddedJump.textContent = '已选 ' + (state.sel.length + state.neg.length) + ' 项 ↓';
+    if (embeddedJump) embeddedJump.textContent = '已选 ' + selectedCount + ' 项 ↓';
+    $$('.page-composer-jump').forEach(b => b.textContent = '查看已选 ' + selectedCount + ' 项 ↓');
     el.output.value = text;
     const chars = text.length;
-    el.outStat.textContent = `${list.length} 个标签 · 约 ${Math.ceil(chars / 4)} tokens`;
+    const hidden = currentList().length - list.length;
+    el.outStat.textContent = `${list.length} 个标签 · 约 ${Math.ceil(chars / 4)} tokens` + (hidden ? ` · R18 已隐藏 ${hidden} 项` : '');
     updateWarn();
   }
 
@@ -731,7 +752,7 @@
   function addTag(en, zh, weight, kind) {
     const list = currentList();
     const k = norm(en);
-    if (!k) return false;
+    if (!k || !promptVisible(en)) return false;
     if (list.some(i => i.key === k)) return false;
     const it = { key: k, en: en.trim(), zh: zh || zhLookup(en), w: weight || 1 };
     if (kind) it.kind = kind;
@@ -743,6 +764,7 @@
   function toggleTag(en, shift) {
     const list = currentList();
     const k = norm(en);
+    if (!promptVisible(en)) return;
     const i = list.findIndex(x => x.key === k);
     if (i >= 0) {
       list.splice(i, 1);
@@ -831,8 +853,8 @@
     const c = CHARS.find(x => x.key === key);
     if (!c) return;
 
-    expandCharacter(c);
     state.mode = 'pos';
+    expandCharacter(c);
     syncModeSeg();
     if (embedded && routedPage === 'characters') renderCharGrid();
     else closeModal('modalChar');
@@ -864,8 +886,8 @@
     const p = PRESETS.find(x => x.key === key);
     if (!p) return;
     let n = 0;
-    p.tags.forEach(t => { if (addTag(t.en, t.zh, 1)) n++; });
     state.mode = 'pos';
+    p.tags.forEach(t => { if (addTag(t.en, t.zh, 1)) n++; });
     syncModeSeg();
     closeModal('modalPreset');
     renderSelected();
@@ -1022,7 +1044,7 @@
   function pickTag(catId) {
     const c = CATS.find(x => x.id === catId);
     if (!c) return null;
-    const pool = state.randNsfw && siteAdultAllowed() ? c.tags : c.tags.filter(t => !RAND_DENY.test(t.en));
+    const pool = siteAdultAllowed() ? c.tags : visiblePrompts(c.tags).filter(t => !RAND_DENY.test(t.en));
     if (!pool.length) return null;
     return rand(pool);
   }
@@ -1031,7 +1053,7 @@
     const out = [];
     const seen = new Set();
     const push = (t) => {
-      if (!t) return;
+      if (!t || !promptVisible(t)) return;
       const k = norm(t.en);
       if (seen.has(k)) return;
       seen.add(k);
@@ -1057,8 +1079,8 @@
       if (chance(0.78)) push(pickTag(id));
     });
 
-    /* 随机 NSFW 开关打开时，额外掺 1~2 个成人标签 */
-    if (state.randNsfw && siteAdultAllowed() && Math.random() < 0.85) {
+    /* 由绘影 R18 总开关控制随机分类池。 */
+    if (siteAdultAllowed() && Math.random() < 0.85) {
       const pool = CATS.filter(c => isNsfwCat(c.id));
       if (pool.length) {
         push(pickTag(rand(pool).id));
@@ -1081,9 +1103,9 @@
   }
 
   function renderRandom() {
-    const list = state.randomSet || [];
+    const list = visiblePrompts(state.randomSet || []);
     $('#randChips').innerHTML = list.map((t, i) =>
-      `<span class="pill" data-i="${i}" title="点击移除">${esc(t.en)}${(state.showZh && t.zh) ? `<span class="zh">(${esc(t.zh)})</span>` : ''}</span>`
+      `<span class="pill" data-i="${state.randomSet.indexOf(t)}" title="点击移除">${esc(t.en)}${(state.showZh && t.zh) ? `<span class="zh">(${esc(t.zh)})</span>` : ''}</span>`
     ).join('');
     const text = list.map(t => t.en).join(', ');
     $('#randOutput').value = text;
@@ -1337,7 +1359,7 @@
   }
 
   function renderPreview(items, box) {
-    box.innerHTML = items.map(it => {
+    box.innerHTML = visiblePrompts(items).map(it => {
       if (!it.en) return '';
       const bad = it.miss && it.miss.length;
       const zh = it.zh || zhLookup(it.en);
@@ -2706,9 +2728,9 @@
   function renderAiResult(res) {
     aiLast = res;
     if (res && res.usage) renderUsage(res.usage);
-    const pos = (res && res.positive) || [];
-    const neg = (res && res.negative) || [];
-    const texts = (res && res.texts) || [];
+    const pos = visiblePrompts((res && res.positive) || []);
+    const neg = visiblePrompts((res && res.negative) || []);
+    const texts = visiblePrompts((res && res.texts) || []);
     $('#aiCount').textContent = String(pos.filter(it => !it.sep).length);
     $('#aiNote').textContent = neg.length ? `负面 ${neg.length} 个` : '';
     $('#aiChips').innerHTML = pos.map(it => it.sep
@@ -2915,9 +2937,9 @@
 
   function applyAi(mode) {
     if (!aiLast) { toast('还没有可应用的选词结果'); return; }
-    const pos = aiLast.positive || [];
-    const neg = aiLast.negative || [];
-    const texts = aiLast.texts || [];
+    const pos = visiblePrompts(aiLast.positive || []);
+    const neg = visiblePrompts(aiLast.negative || []);
+    const texts = visiblePrompts(aiLast.texts || []);
     if (!pos.length && !neg.length && !texts.length) { toast('这次没有选中任何标签'); return; }
     if (mode === 'replace') { state.sel = []; state.neg = []; state.chars = []; stateCharTags = []; }
     // 先切到正向，否则 addTag 会写进负面列表
@@ -3090,6 +3112,13 @@
     custom: ['modalAdd','btnAdd'], settings: ['modalSettings','btnSettings']
   };
   let routedPage = 'library';
+  const composerPages = new Set(['ai','random','characters','presets','custom']);
+  const composer = $('#composer');
+  const composerHome = composer.parentElement;
+  function placeComposer(page) {
+    const target = composerPages.has(page) ? document.getElementById(routedPages[page][0]) : composerHome;
+    target.appendChild(composer);
+  }
   const embedded = parent !== window;
   document.body.classList.toggle('embedded-generator', embedded);
   document.body.dataset.generatorPage = 'library';
@@ -3104,8 +3133,7 @@
   function closeModal(id) {
     const m = document.getElementById(id);
     if (isRoutedPage(m)) {
-      // Applying a result returns to the shared composer, not to a blank page.
-      try { parent.SITE_SHELL.showGeneratorPage('library'); } catch { navigateGenerator('library'); }
+      // Results are applied in place; the same composer is visible on this page.
       return;
     }
     if (m) m.hidden = true;
@@ -3117,7 +3145,10 @@
     routedPage = page;
     document.body.dataset.generatorPage = page;
     $$('.modal').forEach(m => m.hidden = true);
+    placeComposer(page);
     if (page !== 'library') document.getElementById(routedPages[page][1]).click();
+    renderSelected();
+    renderCharChip();
     window.scrollTo(0,0);
   }
   function searchGenerator(value) {
@@ -3159,19 +3190,22 @@
         <div class="cn">${esc(c.name)}</div>
         <div class="eg">${esc(c.tag)}</div>
         <div class="gm">${esc(c.game)} · ${c.auto.length} 项外观${c.custom ? ' · 已改' : ''}</div>
+        <button type="button" class="card-apply ${state.chars.some(x => x.key === c.key) ? 'applied' : ''}">${state.chars.some(x => x.key === c.key) ? '✓ 已套用' : '＋ 套用角色'}</button>
       </div>`).join('');
   }
 
   function renderPresetModal() {
     const qEl = $('#presetSearch');
     const q = norm(qEl ? qEl.value : '');
-    const list = PRESETS.filter(p => !q || norm(p.name).includes(q) || norm(p.desc).includes(q));
+    const list = PRESETS.filter(p => (siteAdultAllowed() || p.adult !== true) && (!q || norm(p.name).includes(q) || norm(p.desc).includes(q)));
     if (!list.length) {
       $('#presetList').innerHTML = '<div class="muted" style="padding:20px">没有匹配的预设</div>';
       return;
     }
+    const selected = new Set(state.sel.map(t => t.key));
+    const applied = p => { const tags = visiblePrompts(p.tags); return tags.length > 0 && tags.every(t => selected.has(norm(t.en))); };
     $('#presetList').innerHTML = list.map(p => `
-      <div class="preset-card" data-preset="${esc(p.key)}">
+      <div class="preset-card${applied(p) ? ' on' : ''}" data-preset="${esc(p.key)}">
         <div class="pc-head">
           <b>${esc(p.name)}</b>
           <span class="pc-tools">
@@ -3180,7 +3214,8 @@
           </span>
         </div>
         <p>${esc(p.desc)}</p>
-        <p class="pc-meta">${p.tags.length} 个标签${p.custom ? ' · 已改' : ''}</p>
+        <p class="pc-meta">${visiblePrompts(p.tags).length} 个标签${p.custom ? ' · 已改' : ''}</p>
+        <button type="button" class="card-apply ${applied(p) ? 'applied' : ''}">${applied(p) ? '✓ 已应用' : '＋ 应用预设'}</button>
       </div>`).join('');
   }
 
@@ -3501,6 +3536,41 @@
     renderRandom();
   }
 
+  let clearSnapshot = null;
+  function clearSelection(all = false) {
+    commitOutput();
+    const positive = all || state.mode === 'pos';
+    const negative = all || state.mode === 'neg';
+    if (!(positive && state.sel.length) && !(negative && state.neg.length)) return;
+    clearSnapshot = {
+      sel: positive ? state.sel.slice() : [],
+      neg: negative ? state.neg.slice() : [],
+      chars: positive ? state.chars.slice() : []
+    };
+    if (positive) { state.sel = []; state.chars = []; syncCharTags(); }
+    if (negative) state.neg = [];
+    $('#btnUndoClear').hidden = false;
+    renderAll();
+    save();
+    toast(all ? '已清空全部已选提示词，可撤销' : '已清空当前提示词，可撤销');
+  }
+  function undoClearSelection() {
+    if (!clearSnapshot) return;
+    const merge = (before, now) => {
+      const keys = new Set(now.map(x => x.key));
+      return before.filter(x => !keys.has(x.key)).concat(now);
+    };
+    state.sel = merge(clearSnapshot.sel, state.sel);
+    state.neg = merge(clearSnapshot.neg, state.neg);
+    state.chars = merge(clearSnapshot.chars, state.chars);
+    syncCharTags();
+    clearSnapshot = null;
+    $('#btnUndoClear').hidden = true;
+    renderAll();
+    save();
+    toast('已撤销清空');
+  }
+
   function bind() {
     /* 分类导航 */
     el.catNav.addEventListener('click', e => {
@@ -3580,15 +3650,8 @@
       renderGrid();
     });
 
-    $('#btnClear').addEventListener('click', () => {
-      const list = currentList();
-      if (!list.length) return;
-      if (!confirm(`确定清空当前${state.mode === 'pos' ? '正向' : '负面'}列表？`)) return;
-      list.length = 0;
-      if (state.mode === 'pos') { state.chars = []; stateCharTags = []; }
-      renderAll();
-      save();
-    });
+    $('#btnClear').addEventListener('click', () => clearSelection());
+    $('#btnUndoClear').addEventListener('click', undoClearSelection);
 
     /* 搜索 */
     let st = null;
@@ -3605,7 +3668,7 @@
       const btn = e.target.closest('#btnCollect');
       if (!btn) return;
       const raw = el.search.value.trim();
-      if (!raw) return;
+      if (!raw || !promptVisible(raw)) return;
       const isNew = collectNewTag(raw, '');
       const k = norm(raw);
       const cur = currentList();
@@ -3921,11 +3984,11 @@
     });
     $('#btnRandCopy').addEventListener('click', () => copyText($('#randOutput').value));
     $('#btnRandApply').addEventListener('click', () => {
-      const list = state.randomSet || [];
+      const list = visiblePrompts(state.randomSet || []);
       if (!list.length) { toast('先生成一组标签'); return; }
       let n = 0;
-      list.forEach(t => { if (addTag(t.en, t.zh, 1)) n++; });
       state.mode = 'pos';
+      list.forEach(t => { if (addTag(t.en, t.zh, 1)) n++; });
       syncModeSeg();
       closeModal('modalRandom');
       renderSelected();
@@ -3956,8 +4019,8 @@
       const items = collectAddItems();
       if (!items.length) { toast('没有可加入的标签'); return; }
       let n = 0;
-      items.forEach(it => { if (it.en && addTag(it.en, it.zh, 1)) n++; });
       state.mode = 'pos';
+      items.forEach(it => { if (it.en && addTag(it.en, it.zh, 1)) n++; });
       syncModeSeg();
       closeModal('modalAdd');
       renderSelected();
@@ -3994,11 +4057,7 @@
       if (f) importData(f);
       e.target.value = '';
     });
-    $('#btnReset').addEventListener('click', () => {
-      if (!confirm('清空所有已选、自定义标签与设置？此操作不可撤销。')) return;
-      localStorage.removeItem(LS_KEY);
-      location.reload();
-    });
+    $('#btnReset').addEventListener('click', () => clearSelection(true));
 
     /* 键盘 */
     document.addEventListener('keydown', e => {
@@ -5611,9 +5670,11 @@
   }
 
   function setListFromText(text, mode, collect) {
-    const items = textToItems(text);
+    const items = visiblePrompts(textToItems(text));
     const list = mode === 'neg' ? state.neg : state.sel;
+    const hidden = list.filter(t => !promptVisible(t));
     list.length = 0;
+    list.push(...hidden);
     lastFresh = 0;
     items.forEach(it => {
       if (!it.zh) it.zh = zhLookup(it.en) || trGet(it.en) || '';
@@ -5687,9 +5748,10 @@
       const row = e.target.closest('.sel-item');
       const targetKey = row && row.getAttribute('data-key');
       if (state.autoOrder) {
-        const vis = currentList().slice();
-        state.sel.length = 0;
-        vis.forEach(x => state.sel.push(x));
+        const list = currentList();
+        const ordered = viewList(list);
+        const hidden = list.filter(t => !promptVisible(t));
+        list.splice(0, list.length, ...ordered, ...hidden);
         state.autoOrder = false;
         const cb = $('#chkOrder');
         if (cb) cb.checked = false;
@@ -5901,7 +5963,8 @@
       `${TOTAL_TAGS} 个标签 · ${CATS.length} 个分类 · ${CHARS.length} 个游戏角色 · ${PRESETS.length} 个预设`;
     state.randomSet = [];
     bind();
-    $('#embeddedJumpComposer')?.addEventListener('click', e => { e.preventDefault(); $('#composer').scrollIntoView({block:'start'}); });
+    $('#embeddedJumpComposer')?.addEventListener('click', e => { e.preventDefault(); composer.scrollIntoView({block:'start'}); });
+    $$('.page-composer-jump').forEach(b => b.addEventListener('click', () => composer.scrollIntoView({block:'start'})));
     bindExtra();
     syncModeSeg();
     renderAll();
@@ -5939,51 +6002,18 @@
       } catch { selTheme.addEventListener('change', e => applyTheme(e.target.value)); }
     } else selTheme.addEventListener('change', e => applyTheme(e.target.value));
   }
-  /* NSFW 显示开关：切换后立刻重画侧栏与网格，并落盘 */
-  const setNsfw = $('#setNsfw');
-  if (setNsfw) {
-    setNsfw.checked = state.showNsfw === true;
-    setNsfw.addEventListener('change', () => {
-      state.showNsfw = siteAdultAllowed() && setNsfw.checked === true;
-      setNsfw.checked = state.showNsfw;
-      /* 当前停在某个成人分类上时，退回「全部」，免得看到空列表 */
-      if (!state.showNsfw && isNsfwCat(state.cat)) state.cat = 'all';
-      renderNav();
-      renderGrid();
-      save();
-      toast(state.showNsfw ? '主标签库已显示 NSFW 分类' : '主标签库已隐藏 NSFW 分类');
-    });
-  }
-
-  /* 随机生成里的 NSFW 开关：只管随机抽词 */
-  const randNsfwBox = $('#randNsfw');
-  if (randNsfwBox) {
-    randNsfwBox.checked = state.randNsfw === true;
-    randNsfwBox.addEventListener('change', () => {
-      state.randNsfw = siteAdultAllowed() && randNsfwBox.checked === true;
-      randNsfwBox.checked = state.randNsfw;
-      save();
-      if (state.randomSet && state.randomSet.length) generateRandom();
-    });
-  }
-
   let lastAdultPermission;
   function syncAdultPermission() {
     const allowed = siteAdultAllowed();
     if (lastAdultPermission === allowed) return;
     lastAdultPermission = allowed;
-    if (!allowed) {
-      state.showNsfw = false;
-      state.randNsfw = false;
-      if (isNsfwCat(state.cat)) state.cat = 'style';
+    if (!allowed && isNsfwCat(state.cat)) state.cat = 'style';
+    if (el.grid && el.grid.children.length) {
+      renderAll();
+      if (aiLast) renderAiResult(aiLast);
+      const draft = $('#addResult');
+      if (draft?.value) renderPreview(resultItems(), $('#addPreview'));
     }
-    for (const input of [setNsfw, randNsfwBox]) {
-      if (!input) continue;
-      input.disabled = !allowed;
-      input.checked = allowed && (input === setNsfw ? state.showNsfw : state.randNsfw);
-      input.title = allowed ? '' : '请先在绘影主站启用成人内容';
-    }
-    if (el.grid && el.grid.children.length) { renderNav(); renderGrid(); }
   }
   syncAdultPermission();
   try {
@@ -5992,12 +6022,6 @@
     });
   } catch {}
   window.addEventListener('storage', e => { if (e.key === 'adult') syncAdultPermission(); });
-
-  const btnSet = $('#btnSettings');
-  if (btnSet) btnSet.addEventListener('click', () => {
-    const s = $('#setTheme'); if (s) s.value = currentTheme();
-    const n = $('#setNsfw'); if (n) n.checked = state.showNsfw === true;
-  });
 
   /* ===== 分离加载的三个下拉：一改就存 ===== */
   [['#genClip', 'clip'], ['#genClipType', 'clipType'], ['#genVae', 'vae'], ['#genWeightDtype', 'weightDtype']].forEach(pair => {

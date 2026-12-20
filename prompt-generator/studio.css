@@ -168,7 +168,7 @@ button.primary:hover{filter:brightness(.95)}
 .embedded-generator .char-card:hover,.embedded-generator .preset-card:hover{border-color:var(--accent);transform:none}
 .embedded-generator .modal[data-generator-page] .edit-panel{background:var(--panel)}
 .embedded-generator #modalSettings,.embedded-generator #modalAdd,.embedded-generator #modalRandom{align-items:flex-start}
-.embedded-generator :is(#modalSettings,#modalAdd,#modalRandom) > .modal-card{height:auto;max-height:calc(100dvh - 28px);max-width:960px}
+.embedded-generator :is(#modalSettings,#modalAdd,#modalRandom) > .modal-card{height:100%;max-width:none}
 .embedded-generator #modalSettings .modal-body,.embedded-generator #modalAdd .modal-body{padding:22px;gap:12px}
 .embedded-generator #modalAdd textarea{min-height:112px}
 .embedded-generator #modalRandom textarea{min-height:135px}
@@ -208,3 +208,107 @@ button.primary:hover{filter:brightness(.95)}
 }
 
 .embedded-generator-root #standaloneToolbar,.embedded-generator-root #charSearch,.embedded-generator-root #presetSearch{display:none!important}
+
+/* v3: strong tag boundaries, primary actions and a shared, full-height composer. */
+:root{--tag-fill:#28292b;--tag-border:#55565a;--tag-hover:#383a3e;--tag-selected:#512b34}
+:root[data-theme="light"]{--tag-fill:#f0f2f5;--tag-border:#c4c9d1;--tag-hover:#e5e9ee;--tag-selected:#ffe4e9}
+.tag-grid .chip,
+.preview .pill,
+.rand-chips .pill,
+.preview .pchip:not(.sep){
+  background:var(--tag-fill);border:1px solid var(--tag-border);border-radius:8px;
+  color:var(--txt);padding:9px 12px;min-height:36px;font-size:13px;line-height:1.35;
+  overflow-wrap:anywhere;white-space:normal;box-shadow:none;
+}
+.tag-grid .chip .zh,.preview .pill .zh,.rand-chips .pill .zh,.preview .pchip .zh{color:var(--muted);font-size:12px}
+.tag-grid .chip:hover{background:var(--tag-hover);border-color:var(--accent);color:var(--txt)}
+.tag-grid .chip.on{background:var(--tag-selected);border:2px solid var(--accent);padding:8px 11px;color:var(--chip-on);font-weight:700}
+.tag-grid .chip.on .zh{color:var(--chip-on)}
+.tag-grid .chip.on:after{font-size:12px;color:var(--accent)}
+.tag-grid .chip.char-hit{border-color:var(--tag-border)}
+.tag-grid .chip.char-hit:hover{border-color:var(--accent)}
+.preview .pill.bad,.preview .pchip.neg{border-color:var(--neg);color:var(--neg-ink)}
+:root[data-theme="light"] .tag-grid .chip:not(.on),:root[data-theme="light"] .preview .pill:not(.bad),:root[data-theme="light"] .rand-chips .pill{background:var(--tag-fill);border-color:var(--tag-border)}
+:root[data-theme="light"] .tag-grid .chip.on{background:var(--tag-selected);border-color:var(--accent);box-shadow:none}
+:root[data-theme="light"] .tag-grid .chip.on .zh{color:var(--chip-on)}
+.tag-grid{gap:10px;align-content:start}
+.cat-item:not(.active){border-color:var(--line);background:var(--field)}
+.cat-item.active{background:var(--tag-selected);border-color:var(--accent)}
+.sel-item{background:var(--tag-fill);border-color:var(--tag-border)}
+.sel-item .sel-txt{color:var(--txt)}
+.composer-title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 14px 9px;border-bottom:1px solid var(--line)}
+.composer-title h2{font-size:16px;font-weight:750;margin:0}
+#btnUndoClear,.prominent-secondary{border:1px solid var(--accent)!important;color:var(--accent)!important;font-weight:650;background:var(--accent-soft)!important}
+.clear-action,.side-foot #btnReset{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:650;padding:8px 12px;border-radius:9px;white-space:nowrap}
+.clear-action:hover,.side-foot #btnReset:hover{background:var(--accent);color:#fff}
+#btnClear{min-height:34px}
+#btnCopy,#btnReroll,#btnRandApply,#btnAddToSel,#aiApply,#aiSend,#btnCharNew,#btnPresetNew{min-height:40px;padding:9px 15px;border-radius:9px;font-size:13px;font-weight:700}
+#btnCopy{flex:0 0 auto;min-width:105px}
+.card-apply{display:block;width:100%;margin-top:10px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:650;text-align:center}
+.card-apply:hover{background:var(--accent);color:#fff}
+.card-apply.applied{background:var(--tag-selected);color:var(--chip-on);border-color:var(--accent)}
+.embedded-generator .preset-card.on,.embedded-generator .char-card.on{background:var(--tag-selected);border-color:var(--accent)}
+.embedded-generator .char-card,.embedded-generator .preset-card{display:flex;flex-direction:column;min-height:125px;border-color:var(--tag-border)}
+.embedded-generator .char-card .card-apply,.embedded-generator .preset-card .card-apply{margin-top:auto}
+.embedded-generator .char-card .gm,.embedded-generator .preset-card .pc-meta{margin-bottom:10px}
+.embedded-generator .char-card .cn{padding-right:52px;overflow-wrap:anywhere}
+.page-composer-jump{display:none}
+
+/* Full viewport workspace. The composer is physically moved between views,
+   preserving its selection, editing, copy, weights and event listeners. */
+.embedded-generator .modal[data-generator-page]:not([hidden]){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,365px);gap:14px;
+  align-items:stretch;justify-content:stretch;width:100%;height:100dvh;min-height:0;padding:14px;
+}
+.embedded-generator .modal[data-generator-page="settings"]:not([hidden]){grid-template-columns:minmax(0,1fr)}
+.embedded-generator .modal[data-generator-page] > .modal-card{
+  width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;margin:0;align-self:stretch;
+}
+.embedded-generator :is(#modalSettings,#modalAdd,#modalRandom) > .modal-card{
+  max-width:none;height:100%;max-height:none;
+}
+.embedded-generator .modal[data-generator-page] > #composer{
+  display:flex;flex-direction:column;height:100%;min-width:0;min-height:0;max-height:none;
+}
+.embedded-generator #modalSettings .settings{flex:1;gap:14px;padding:22px;overflow:auto}
+.embedded-generator #modalSettings .set-row{padding:18px;border:1px solid var(--line2);border-radius:12px;background:var(--field);min-height:68px}
+.embedded-generator #modalSettings .set-row b{font-size:15px}
+.embedded-generator #modalSettings .set-row small{font-size:12px}
+.embedded-generator #modalSettings .set-row select{min-width:180px;max-width:100%}
+.embedded-generator #modalAdd .modal-body{flex:1;overflow:auto;gap:12px}
+.embedded-generator #modalAdd textarea{min-height:140px;flex:0 0 auto}
+.embedded-generator #modalAdd .modal-card > footer{flex:0 0 auto;gap:10px}
+.embedded-generator #modalRandom .rand-preview{flex:1;min-height:0;gap:20px}
+.embedded-generator #modalRandom .rand-out textarea{height:180px}
+.embedded-generator #modalRandom .rand-chips{gap:9px}
+.embedded-generator #modalRandom .rand-chips .pill{cursor:pointer}
+.embedded-generator .modal[data-generator-page] .modal-card.editing .edit-panel{min-height:0}
+.embedded-generator #modalAI .ai-body{grid-template-columns:minmax(0,1.25fr) minmax(240px,1fr)}
+.embedded-generator #modalAI .ai-config{flex-wrap:wrap}
+.embedded-generator #modalAI .ai-config label{min-width:120px;flex:1 1 120px}
+@media(min-width:981px) and (max-width:1300px){
+  .embedded-generator .modal[data-generator-page]:not([hidden]){grid-template-columns:minmax(0,1fr) 320px;gap:10px;padding:10px}
+  .embedded-generator .modal[data-generator-page="settings"]:not([hidden]){grid-template-columns:minmax(0,1fr)}
+  .embedded-generator #modalAI .ai-body{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);overflow:auto}
+  .embedded-generator #modalAI .ai-left{min-height:280px;border:0}
+  .embedded-generator #modalAI .ai-side{min-height:180px;border-top:1px solid var(--line)}
+}
+@media(max-width:980px){
+  .embedded-generator .modal[data-generator-page]:not([hidden]){grid-template-columns:minmax(0,1fr);height:auto;min-height:100dvh;padding:10px;gap:10px;align-items:start}
+  .embedded-generator .modal[data-generator-page] > .modal-card{width:100%!important;height:auto;max-width:none;max-height:none;min-height:0}
+  .embedded-generator .modal[data-generator-page] > #composer{height:auto;min-height:350px}
+  .embedded-generator .page-composer-jump{display:block;margin:10px 12px 0;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:650;border-radius:9px;padding:10px;text-align:center}
+  .embedded-generator #modalSettings .settings{padding:12px;gap:10px}
+  .embedded-generator #modalSettings .set-row{padding:12px;flex-wrap:wrap}
+  .embedded-generator #modalAdd .modal-body,.embedded-generator #modalRandom .rand-preview{padding:14px}
+  .embedded-generator #modalAI .ai-body{display:flex;flex-direction:column}
+  .embedded-generator #modalAI .ai-log{max-height:40dvh}
+  .embedded-generator #modalAI .ai-side-body{min-height:200px}
+  .embedded-generator .char-grid,.embedded-generator .preset-list{max-height:55dvh;overflow:auto}
+}
+@media(max-width:420px){
+  .tag-grid .chip,.preview .pill,.rand-chips .pill,.preview .pchip:not(.sep){font-size:12px;padding:8px 10px}
+  .tag-grid .chip.on{padding:7px 9px}
+  .embedded-generator .char-card .cn{padding-right:0}
+  .embedded-generator .char-card .pc-tools{position:static;align-self:flex-end}
+}

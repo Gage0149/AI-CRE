@@ -7,7 +7,7 @@
 <script src="theme-init.js?v=2"></script>
 <title>提示词生成器 · 绘影</title>
 <link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="studio.css?v=2">
+<link rel="stylesheet" href="studio.css?v=3">
 <meta name="pg-build" content="single-file">
 </head>
 <body>
@@ -40,7 +40,7 @@
       <div class="side-foot">
         <button id="btnExport" class="mini">导出</button>
         <button id="btnImport" class="mini">导入</button>
-        <button id="btnReset" class="mini danger">清空</button>
+        <button id="btnReset" class="mini danger" title="清空正向与负面提示词（保留自定义词库及设置）">清空已选</button>
         <input type="file" id="fileImport" accept=".json,application/json" hidden>
       </div>
     </aside>
@@ -59,6 +59,7 @@
     </section>
 
     <aside class="panel" id="composer" aria-label="提示词组合">
+      <div class="composer-title"><h2>已选提示词</h2><button type="button" id="btnUndoClear" class="mini" hidden>撤销清空</button></div>
       <div class="panel-head">
         <div class="seg" id="modeSeg">
           <button data-mode="pos" class="active">正向</button>
@@ -66,7 +67,7 @@
         </div>
         <div class="panel-head-right">
           <div id="charChip" class="char-chips" hidden></div>
-          <button id="btnClear" class="icon" title="清空当前列表">🗑</button>
+          <button id="btnClear" class="clear-action" title="清空当前正向或负面列表">清空</button>
         </div>
       </div>
 
@@ -86,7 +87,7 @@
         <textarea id="output" aria-label="生成的提示词" spellcheck="false" placeholder="勾选左侧标签后，这里会实时生成提示词"></textarea>
         <div class="output-foot">
           <span id="outStat" class="muted">0 个标签</span>
-          <button id="btnCopy" class="primary">复制</button>
+          <button id="btnCopy" class="primary">复制提示词</button>
         </div>
       </div>
 
@@ -103,12 +104,13 @@
       <h3>角色库</h3>
       <button class="icon close" data-close>×</button>
     </header>
+    <button type="button" class="page-composer-jump">已选提示词 ↓</button>
     <div class="modal-tools">
       <div class="tabs" id="gameTabs"></div>
       <input id="charSearch" type="search" placeholder="搜索角色（中 / 英）" autocomplete="off">
     </div>
     <div class="modal-tools">
-      <button id="btnCharNew" class="ghost">＋ 新增角色</button>
+      <button id="btnCharNew" class="primary">＋ 新增角色</button>
       <button id="btnCharReset" class="ghost" title="把改过的内置角色恢复原样">恢复默认</button>
     </div>
     <div id="charGrid" class="char-grid"></div>
@@ -146,9 +148,10 @@
       <h3>预设段落</h3>
       <button class="icon close" data-close>×</button>
     </header>
+    <button type="button" class="page-composer-jump">已选提示词 ↓</button>
     <div class="modal-tools">
       <input id="presetSearch" type="search" placeholder="搜索预设…" autocomplete="off">
-      <button id="btnPresetNew" class="ghost">＋ 新增预设</button>
+      <button id="btnPresetNew" class="primary">＋ 新增预设</button>
       <button id="btnPresetReset" class="ghost" title="把改过的内置预设恢复原样（自己新增的不会删）">恢复默认</button>
     </div>
     <div id="presetList" class="preset-list"></div>
@@ -199,6 +202,7 @@
       <h3>新增提示词</h3>
       <button class="icon close" data-close>×</button>
     </header>
+    <button type="button" class="page-composer-jump">已选提示词 ↓</button>
     <div class="modal-body">
       <label class="lbl">输入中文或英文（自动互译），多个用逗号 / 换行分隔</label>
       <textarea id="addInput" rows="3" placeholder="例如：红色连衣裙，银发，站在雨中的天台"></textarea>
@@ -212,7 +216,7 @@
       <div id="addPreview" class="preview"></div>
     </div>
     <footer>
-      <button id="btnSaveCustom" class="ghost">保存到自定义分类</button>
+      <button id="btnSaveCustom" class="ghost prominent-secondary">保存到自定义分类</button>
       <button id="btnAddToSel" class="primary">加入已选</button>
     </footer>
   </div>
@@ -232,10 +236,6 @@
           <option value="dark">深色（默认）</option>
           <option value="light">白色</option>
         </select>
-      </div>
-      <div class="set-row">
-        <div><b>显示 NSFW 标签</b><small>仅在绘影站点已启用成人内容时可开启；关闭后隐藏相应分类</small></div>
-        <input id="setNsfw" type="checkbox">
       </div>
       <div class="set-row">
         <div><b>默认输出语法</b><small>影响逗号、权重的写法</small></div>
@@ -367,6 +367,7 @@
       <h3>AI 选词</h3>
       <button class="icon close" data-close>×</button>
     </header>
+    <button type="button" class="page-composer-jump">已选提示词 ↓</button>
     <div class="ai-body">
     <div class="ai-left">
     <div class="ai-config">
@@ -375,7 +376,7 @@
       <label title="查角色时用它看角色的官方立绘；留空就跟主模型一样。要能看图的模型，例如 gpt-4o-mini / qwen-vl-max / glm-4v"><input id="aiVision" spellcheck="false" placeholder="视觉模型（可留空）"></label>
       <label>Key<input id="aiKey" type="password" spellcheck="false" placeholder="填自己的，只存在本机"></label>
       <div class="ai-actions">
-        <button id="btnAiSave" class="mini">保存</button>
+        <button id="btnAiSave" class="mini prominent-secondary">保存配置</button>
         <button id="btnAiTest" class="mini">测试连接</button>
         <button id="btnAiClear" class="mini danger">清空对话</button>
       </div>
@@ -452,6 +453,7 @@
       <h3>随机组合</h3>
       <button class="icon close" data-close>×</button>
     </header>
+    <button type="button" class="page-composer-jump">已选提示词 ↓</button>
     <div class="modal-tools random-tools">
       <div class="seg" id="randScene">
         <button data-scene="portrait" class="active">角色特写</button>
@@ -460,9 +462,8 @@
       </div>
       <label class="chk"><input id="randArtist" type="checkbox" checked> 含画师</label>
       <label class="chk"><input id="randQuality" type="checkbox" checked> 含质量词</label>
-      <label class="chk"><input id="randNsfw" type="checkbox"> 含 NSFW</label>
       <label class="chk"><input id="randDice" type="checkbox" checked> 随机性拉满</label>
-      <button id="btnReroll" class="primary">再摇一次</button>
+      <button id="btnReroll" class="primary">重新生成</button>
     </div>
     <div class="rand-preview">
       <div id="randChips" class="rand-chips"></div>
@@ -664,7 +665,7 @@
 <script src="dictionary.js" defer></script>
 <script src="danbooru-hot.js" defer></script>
 <script src="ai.js" defer></script>
-<script src="generator.js?v=2" defer></script>
+<script src="generator.js?v=3" defer></script>
 
 <script src="modal-scroll.js?v=2" defer></script>
 </body>
