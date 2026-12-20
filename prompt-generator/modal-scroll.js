@@ -62,7 +62,7 @@
   }
 
   function attach(card) {
-    if (!card || card._pgReady) return;
+    if (!card || card._pgReady || (parent !== window && card.parentElement?.dataset.generatorPage)) return;
     card._pgReady = true;
 
     var bar = document.createElement('div');
@@ -111,7 +111,7 @@
     var cards = document.querySelectorAll('.modal-card');
     for (var i = 0; i < cards.length; i++) {
       var m = cards[i].parentElement;
-      if (!m || m.hidden) continue;
+      if (!m || m.hidden || (document.body.classList.contains('embedded-generator') && m.dataset.generatorPage)) continue;
       var st;
       try { st = getComputedStyle(m); } catch (e) { continue; }
       if (st.display === 'none' || st.visibility === 'hidden') continue;

@@ -600,7 +600,7 @@ const clearAll=()=>{st.f={};st.q='';$('#q').value='';$('#qx').hidden=true;viewT(
 $('#sugg').onclick=e=>{const s=e.target.closest('[data-s]');if(s){st.f={};$('#q').value=st.q=s.dataset.s;$('#qx').hidden=false;drawFilters();apply()}};
 $('#sort').onchange=e=>{st.sort=e.target.value;viewT(apply)};
 $('#qDone').onclick=()=>$('#poseMenu summary').focus({preventScroll:true});
-let qt;$('#q').oninput=e=>{$('#qx').hidden=!e.target.value;clearTimeout(qt);qt=setTimeout(()=>{st.q=e.target.value;apply()},160)};$('#qx').onclick=()=>{$('#q').value='';st.q='';$('#qx').hidden=true;apply();$('#q').focus()};
+let qt;$('#q').oninput=e=>{$('#qx').hidden=!e.target.value;clearTimeout(qt);if(document.body.dataset.view==='tags')return;qt=setTimeout(()=>{if(document.body.dataset.view!=='tags'){st.q=e.target.value;apply()}},160)};$('#qx').onclick=()=>{$('#q').value='';$('#qx').hidden=true;if(document.body.dataset.view!=='tags'){st.q='';apply()}$('#q').focus()};
 function randPick(){if(!st.list.length)return toast('当前没有可选的内容');const i=Math.random()*st.list.length|0;lbOpen(i)}
 $('#rand').onclick=randPick;
 // 语言
