@@ -121,3 +121,7 @@
 .tag-manage-list .item-choice{text-align:left;white-space:normal;overflow-wrap:anywhere}
 .tag-manage-preview{width:100%;height:220px;object-fit:contain;background:#f2f4f6;border-radius:10px}
 .tag-manage-preview[hidden]{display:none!important}
+
+#panel-tags [hidden]{display:none!important}
+#panel-tags textarea{resize:vertical}
+#panel-tags .tag-manage-list .item-choice{display:flex;flex-direction:column;gap:4px;align-items:flex-start}

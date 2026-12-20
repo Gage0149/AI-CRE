@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>内容与素材管理 · 绘影 AI-CRE</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="manage.css?v=13">
+  <link rel="stylesheet" href="manage.css?v=14">
 </head>
 <body>
   <header class="manage-top">
@@ -35,7 +35,7 @@
       <button type="button" data-panel="migration" aria-selected="false">04 图床迁移</button>
       <button type="button" data-panel="export" aria-selected="false">05 导出与部署</button>
       <button type="button" data-panel="eagle" aria-selected="false">06 Eagle 批量导入</button>
-      <button type="button" data-panel="tags" aria-selected="false">07 Tag 图库</button>
+      <button type="button" data-panel="tags" aria-selected="false">07 TAG 管理</button>
     </nav>
 
     <section id="panel-categories" class="workspace" aria-labelledby="categoriesHeading">
@@ -209,20 +209,30 @@
       </div>
     </section>
     <section id="panel-tags" class="workspace" hidden>
-      <div class="section-head"><h2>Tag 图库管理</h2><p>收藏关键词和优质短句；无需图片，配图和来源均可选。保存后导出 content/tags.json 发布。</p></div>
+      <div class="section-head"><h2>TAG 管理</h2><p>发布到 TAG 的标签组合、角色库和预设。新增记录与内置数据共同显示；保存后导出 content/tags.json。</p></div>
       <div class="manage-columns">
-        <article class="panel edit-form"><div class="panel-title"><h3>词条列表</h3><button id="tagNew" type="button" class="primary">＋ 新增词条</button></div><label>搜索词条<input id="tagManageSearch" type="search" placeholder="中英文、分类、备注"></label><div id="tagManageList" class="tag-manage-list"></div><p id="tagManageCount" class="field-hint"></p></article>
+        <article class="panel edit-form">
+          <div class="panel-title"><h3>已发布 / 待发布记录</h3><button id="tagNew" type="button" class="primary">＋ 新增</button></div>
+          <label>查看类型<select id="tagManageFilter"><option value="all">全部</option><option value="tag">标签</option><option value="phrase">提示词短句</option><option value="character">角色</option><option value="preset">预设</option></select></label>
+          <label>搜索记录<input id="tagManageSearch" type="search" placeholder="名称、中英文、分类、作品"></label>
+          <div id="tagManageList" class="tag-manage-list"></div><p id="tagManageCount" class="field-hint"></p>
+          <p class="field-hint">此列表管理 content/tags.json 内的内容。内置词库、角色和预设独立保存在 prompt-generator/，不受后台清空影响。</p>
+        </article>
         <article class="panel"><form id="tagManageForm" class="edit-form">
-          <div class="panel-title"><h3 id="tagEditTitle">新增词条</h3></div>
-          <div class="form-grid"><label>分类<input id="tagEditCategory" list="tagCategoryOptions" placeholder="输入新分类或选择已有分类"><datalist id="tagCategoryOptions"></datalist></label><label>类型<select id="tagEditType"><option value="tag">关键词</option><option value="phrase">短句 / 指令</option></select></label></div>
-          <label>中文内容<textarea id="tagEditZh" rows="3"></textarea></label><label>英文内容<textarea id="tagEditEn" rows="3"></textarea></label>
-          <label>用途说明 / 备注<textarea id="tagEditDesc" rows="3"></textarea></label><label>搜索关键词（逗号分隔）<input id="tagEditKeywords"></label>
-          <label>参考图片直链（可选）<input id="tagEditImage" type="url" placeholder="https://img.wyfing.top/..."></label><img id="tagEditPreview" class="tag-manage-preview" alt="参考图预览" hidden>
-          <label>来源网址（可选）<input id="tagEditSource" type="url"></label><label class="checkbox-line"><input id="tagEditAdult" type="checkbox">R18，仅开启后显示</label>
-          <div class="row-actions"><button class="primary" type="submit">保存词条</button><button id="tagDelete" type="button" class="subtle" disabled>删除当前词条</button><button id="tagPublish" type="button" class="subtle">导出与部署</button></div>
+          <div class="panel-title"><h3 id="tagEditTitle">新增 TAG 内容</h3></div>
+          <label>添加到<select id="tagEditType"><option value="tag">标签组合 · 标签</option><option value="phrase">标签组合 · 提示词短句</option><option value="character">角色库</option><option value="preset">预设</option></select></label>
+          <label data-tag-field="category">分类<input id="tagEditCategory" list="tagCategoryOptions" placeholder="选择原分类，或输入新分类"><datalist id="tagCategoryOptions"></datalist></label>
+          <label data-tag-field="name" hidden>名称<input id="tagEditName" placeholder="角色名或预设名"></label>
+          <label data-tag-field="game" hidden>作品 / 游戏<input id="tagEditGame" placeholder="如：自定义角色"></label>
+          <label data-tag-field="en"><span id="tagEnLabel">英文提示词</span><textarea id="tagEditEn" rows="2" placeholder="soft lighting"></textarea></label>
+          <label data-tag-field="zh"><span id="tagZhLabel">中文释义（可选）</span><textarea id="tagEditZh" rows="2" placeholder="柔和光线"></textarea></label>
+          <label data-tag-field="tags" hidden><span id="tagPairsLabel">组合标签</span><textarea id="tagEditPairs" rows="7" placeholder="soft lighting|柔和光线&#10;outdoors|户外"></textarea><small class="field-hint">每行一个英文标签；可用英文竖线 | 分隔中文释义。</small></label>
+          <label data-tag-field="description"><span id="tagDescLabel">备注（可选）</span><textarea id="tagEditDesc" rows="2"></textarea></label>
+          <label class="checkbox-line"><input id="tagEditAdult" type="checkbox">R18，仅主站 R18 开启后显示</label>
+          <div class="row-actions"><button class="primary" type="submit">保存记录</button><button id="tagDelete" type="button" class="subtle" disabled>删除当前记录</button><button id="tagPublish" type="button" class="subtle">导出与部署</button></div>
         </form></article>
       </div>
-      <article class="panel edit-form" style="margin-top:18px"><h3>批量添加</h3><p class="field-hint">每行一个关键词或短句；中英文配对时使用 Tab 分隔。沿用上方分类和类型。相同分类、内容、类型的词条会跳过。</p><label>批量内容<textarea id="tagBulk" rows="6" placeholder="柔和光线&#9;soft lighting&#10;浅景深&#9;shallow depth of field"></textarea></label><div class="row-actions"><button id="tagBulkAdd" type="button" class="primary">批量添加</button></div></article>
+      <article id="tagBulkPanel" class="panel edit-form" style="margin-top:18px"><h3>批量添加标签 / 短句</h3><p class="field-hint">每行英文|中文（推荐），或旧格式中文 Tab 英文。沿用上方分类、类型和 R18 设置。重复英文会跳过。</p><label>批量内容<textarea id="tagBulk" rows="6" placeholder="soft lighting|柔和光线&#10;shallow depth of field|浅景深"></textarea></label><div class="row-actions"><button id="tagBulkAdd" type="button" class="primary">批量添加</button></div></article>
     </section>
   </main>
   <aside class="manage-floating-actions" aria-label="管理快捷工具">
@@ -232,7 +242,7 @@
   <dialog id="clearContentDialog" class="clear-content-dialog" aria-labelledby="clearContentTitle">
     <form method="dialog">
       <h2 id="clearContentTitle">一键清空后台内容</h2>
-      <p>默认清空画廊、作品、视频、Tag 图库、自定义提示词图库中的全部内容，包括历史添加、已发布、未发布的记录及当前表单、Eagle 导入预览。不受当前栏目、搜索或 R18 筛选限制。</p>
+      <p>默认清空画廊、作品、视频、TAG 发布内容、自定义提示词图库中的全部内容，包括历史添加、已发布、未发布的记录及当前表单、Eagle 导入预览。不受当前栏目、搜索或 R18 筛选限制。TAG 内置词库、角色和预设保留。</p>
       <label class="clear-original-option"><input id="clearIncludeBuiltins" type="checkbox">同时清空网站自带的原始提示词图库（姿势、服装、人像等）</label>
       <p class="notice warning">保留一级/二级菜单、网站程序及图床文件。清空结果暂存在后台；只有导出并提交所有对应 JSON 后才会删除线上展示内容。建议先备份。</p>
       <div class="row-actions"><button value="cancel" class="subtle" autofocus>取消</button><button id="confirmClearContent" value="proceed" class="clear-confirm">继续，核对清空范围</button></div>
@@ -241,7 +251,14 @@
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="zip.js" defer></script>
   <script src="eagle-import.js?v=2" defer></script>
-  <script src="tag-manager.js?v=2" defer></script>
-  <script src="manage.js?v=16" defer></script>
+  <script src="prompt-generator/tags-core.js" defer></script>
+  <script src="prompt-generator/tags-character.js" defer></script>
+  <script src="prompt-generator/tags-world.js" defer></script>
+  <script src="prompt-generator/tags-extra.js" defer></script>
+  <script src="prompt-generator/tags-text.js" defer></script>
+  <script src="prompt-generator/tags-nsfw.js" defer></script>
+  <script src="tag-content.js?v=1" defer></script>
+  <script src="tag-manager.js?v=3" defer></script>
+  <script src="manage.js?v=17" defer></script>
 </body>
 </html>
