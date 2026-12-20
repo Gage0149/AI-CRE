@@ -811,10 +811,10 @@ bad eyes|眼睛错误
 ugly face|丑陋面容
 `},
 {id:"Hairstyles", name:"发型", icon:"💇", tags:`
-Long, flowing hair|披肩长发
-High Ponytail|高马尾
-Bangs|刘海
-Straight-across bangs|齐刘海
+long, flowing hair|披肩长发
+high ponytail|高马尾
+bangs|刘海
+straight-across bangs|齐刘海
 `},
 ]);
 
