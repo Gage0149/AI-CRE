@@ -1797,10 +1797,12 @@ body:is([data-view="gallery"],[data-view="portfolio"]) #collectionDialogTitle{fo
 /* Generator: same second-level navigation and header search as the gallery. */
 body[data-view="tags"] #generatorSubnav:not([hidden]){display:block}
 body[data-view="tags"] #generatorFilters{display:flex}
-body[data-view="tags"] #pageTags{max-width:none;margin:0;padding:0;height:calc(100dvh - var(--hdr,72px) - var(--generator-nav-height,52px));min-height:320px;overflow:hidden}
+body[data-view="tags"] #pageTags{width:100%;max-width:var(--w);margin:0 auto;padding:0 24px;height:calc(100dvh - var(--hdr,72px) - var(--generator-nav-height,52px));min-height:320px;overflow:hidden}
 #promptGenerator{display:block;width:100%;height:100%;border:0;background:var(--bg)}
 body[data-view="tags"] #top .search{display:block!important}
 @media(max-width:800px){
   body[data-view="tags"] .site-main-nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
   body[data-view="tags"] .site-main-nav a{flex:1 0 auto}
 }
+
+@media(max-width:860px){body[data-view="tags"] #pageTags{padding-inline:14px}}
