@@ -1793,3 +1793,16 @@ body[data-view="tags"] :is(.bar,#filters,#grid,#sentinel,#empty,#studio,#histSec
 /* 2026-12-10: 画廊、作品统一纯图片预览及详情标题字号。 */
 :is(#galleryMasonry,#portfolioMasonry) :is(.masonry-caption,.masonry-set-count,.masonry-demo){display:none!important}
 body:is([data-view="gallery"],[data-view="portfolio"]) #collectionDialogTitle{font-size:clamp(11px,1.25vw,17px);overflow-wrap:anywhere}
+
+/* Prompt generator: isolated workspace, sharing the site navigation and theme. */
+body[data-view="tags"] #pageTags{max-width:none;margin:0;padding:0;height:calc(100dvh - var(--hdr,72px));min-height:360px;overflow:hidden}
+#promptGenerator{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+body[data-view="tags"] #top .search{display:none}
+body[data-view="tags"] #top .tools{margin-left:auto}
+@media(max-width:800px){
+  body[data-view="tags"] .site-main-nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+  body[data-view="tags"] .site-main-nav a{flex:1 0 auto}
+}
+
+@media(min-width:1021px){body[data-view="tags"] #top{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand nav tools"}}
+@media(max-width:1020px){body[data-view="tags"] #top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand tools" "nav nav"}}

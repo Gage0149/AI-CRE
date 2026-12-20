@@ -122,7 +122,12 @@
     if (view === 'gallery') { document.title = '画廊 · 绘影'; load('gallery'); }
     if (view === 'portfolio') { document.title = '作品 · 绘影'; load('portfolio'); }
     if (view === 'video') { document.title = '视频 · 绘影'; load('video'); }
-    if (view === 'tags') { document.title = 'Tag 图库 · 绘影'; window.TAG_LIBRARY?.load(); }
+    if (view === 'tags') {
+      document.title = '提示词生成器 · 绘影';
+      const frame = $('#promptGenerator');
+      if (frame && !frame.getAttribute('src')) frame.src = frame.dataset.src;
+      window.scrollTo(0, 0);
+    }
   }
   async function load(view) {
     const state = datasets[view];
@@ -718,7 +723,6 @@
   search.addEventListener('input', () => {
     const view = viewForHash();
     if (datasets[view]) render(view);
-    if (view === 'tags') window.TAG_LIBRARY?.search(search.value);
     if (view === 'home' && search.value.trim()) {
       const term = search.value;
       location.hash = '#pose';
@@ -731,7 +735,6 @@
   $('#qx').addEventListener('click', () => {
     const view = viewForHash();
     if (datasets[view]) setTimeout(() => render(view), 0);
-    if (view === 'tags') setTimeout(()=>window.TAG_LIBRARY?.search(search.value),0);
   });
   $('#qDone').onclick = () => search.blur();
   window.addEventListener('resize', () => {
@@ -748,7 +751,6 @@
     }
     const view = viewForHash();
     if (datasets[view]?.items !== null && datasets[view]?.items !== undefined) render(view);
-    if (view === 'tags') window.TAG_LIBRARY?.render();
   }
   // 主导航改为即时更新历史记录和视图，避免旧提示词页异步路由抢走首次点击。
   document.querySelectorAll('[data-view-link]').forEach(link => {

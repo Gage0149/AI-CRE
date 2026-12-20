@@ -740,7 +740,7 @@ $('#help').onclick=()=>{const menu=$('#noticeMenu');menu.open=false;openDialog($
 $('#helpBox').onclick=e=>{if(e.target.id==='helpBox'||e.target.closest('[data-close]'))closeDialog($('#helpBox'))};
 $('.skip').onclick=e=>{
  e.preventDefault();
- const target=$(st.tab==='studio'?'#studio':st.tab==='history'?'#histSec':'#grid');
+ const target=$(document.body.dataset.view==='tags'?'#promptGenerator':st.tab==='studio'?'#studio':st.tab==='history'?'#histSec':'#grid');
  target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
 };
 // 滚动
