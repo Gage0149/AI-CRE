@@ -16,6 +16,8 @@
 - [2. 日常操作速查](#2-日常操作速查)
 - [3. 全部文件及用途](#3-全部文件及用途)
 - [4. 后台管理与发布](#4-后台管理与发布)
+  - [4.6 TAG 提示词工作区](#46-tag-提示词工作区)
+  - [TAG 分类与文件对应表：要修改哪个文件？](#tag-分类与文件对应表要修改哪个文件)
 - [5. 新增画廊和作品](#5-新增画廊和作品)
 - [6. 多图专题与封面](#6-多图专题与封面)
 - [7. 二级菜单管理](#7-二级菜单管理)
@@ -282,6 +284,117 @@ flowchart LR
 ```
 
 此示例仅展示格式，不要用它覆盖已有完整数组。标为 R18 的单独标签进入受限分类；角色或预设的 R18 标记控制整张卡片，组合中的单独受限标签也应在词库正确标记。
+
+#### TAG 分类与文件对应表：要修改哪个文件？
+
+TAG 的内置分类不需要修改 HTML。仓库根目录下的 `prompt-generator/` 存放内置词库，按下表选择相应文件；后台发布的内容则存放在 `content/tags.json`。
+
+| 想修改的前台分类或内容 | 对应文件 |
+| --- | --- |
+| 质量与风格、画师风格、构图与取景、镜头与渲染、光影与氛围 | [tags-core.js](prompt-generator/tags-core.js) |
+| 人物基础、身材体型、姿势动作、表情情绪、发型发色、面部特征 | [tags-character.js](prompt-generator/tags-character.js) |
+| 服饰、配饰、场景、天气、道具、负面 | [tags-world.js](prompt-generator/tags-world.js) |
+| 服饰与道具（补充） | [tags-extra.js](prompt-generator/tags-extra.js) |
+| 文本提示词（自然英文长句） | [tags-text.js](prompt-generator/tags-text.js) |
+| R18 相关分类 | [tags-nsfw.js](prompt-generator/tags-nsfw.js) |
+| 背景 / 描边（内置特殊分类） | [generator.js](prompt-generator/generator.js)，搜索 `isolateCategory` |
+| 角色库的角色、游戏和外观标签 | [characters.js](prompt-generator/characters.js) |
+| 预设的名称、说明和组合标签 | [presets.js](prompt-generator/presets.js) |
+| 管理后台新增的标签、短句、角色和预设 | [content/tags.json](content/tags.json) |
+
+##### 1. 修改已有分类、新增或删除单个标签
+
+例如要修改「服饰」，在 GitHub 打开 [tags-world.js](prompt-generator/tags-world.js)，点击铅笔图标编辑，搜索 `id:"clothing"`。分类结构如下（仅截取示例，不要替换整个原有分类）：
+
+```javascript
+{id:"clothing", name:"服饰", icon:"👗", tags:`
+dress|连衣裙
+shirt|衬衫
+skirt|半身裙
+`},
+```
+
+| 字段 | 含义 | 修改规则 |
+| --- | --- | --- |
+| `id` | 程序使用的分类唯一编号 | 已有分类尽量不要修改；新分类必须使用不重复的编号 |
+| `name` | 前台显示的分类名称 | 可改成「服装搭配」等名称 |
+| `icon` | 分类左侧显示的图标 | 可换成其他合适的 Emoji |
+| `tags` | 分类里的全部标签 | 反引号之间每行一个 `英文标签\|中文释义`，英文必填、中文可选 |
+
+- **新增标签**：在 `tags` 的两处反引号之间增加一行，例如 `linen jacket|亚麻夹克`。保留已有其他标签。
+- **删除标签**：删除对应的整行，例如删除 `shirt|衬衫`，不要误删反引号或分类括号。
+- **修改翻译**：只修改竖线 `|` 右侧中文，例如 `skirt|裙子` 改为 `skirt|半身裙`。
+- **修改分类名称**：修改 `name`，例如 `name:"服饰"` 改为 `name:"服装搭配"`。如果已有后台发布记录的 `category` 使用旧名称，也应同步修改，否则旧分类仍可能显示。
+- **移动标签至其他分类**：从原分类剪切整行，再粘贴至目标分类的 `tags` 中。跨文件移动同样适用。不要单纯复制，因为内置标签会按英文去重，可能仍显示在原分类。
+- **删除内置分类**：删除整个分类对象（从 `{id:` 到对应的反引号、右花括号及逗号），但不要删除文件的外层数组。对内置特殊分类，例如 `style`、`negative` 或 `isolate`，优先修改标签而不是直接删除分类，以免影响默认导航、随机选词和语义排序。
+
+##### 2. 新建独立的内置分类（修改 JS 文件）
+
+例如增加「摄影风格」分类。打开 [tags-core.js](prompt-generator/tags-core.js)，在现有分类对象之间或最后一个分类之后、文件结尾的 `]);` 之前，插入以下完整对象：
+
+```javascript
+{id:"photography_style", name:"摄影风格", icon:"📸", tags:`
+portrait photography|人像摄影
+fashion photography|时尚摄影
+street photography|街头摄影
+film photography|胶片摄影
+studio photography|影棚摄影
+documentary photography|纪实摄影
+`},
+```
+
+例如文件尾部应保持类似以下结构：
+
+```javascript
+window.PG_TAGS = (window.PG_TAGS || []).concat([
+  // 原有分类对象仍保留在这里
+  {id:"photography_style", name:"摄影风格", icon:"📸", tags:`
+portrait photography|人像摄影
+film photography|胶片摄影
+`},
+]);
+```
+
+这只是结构示意，**不要用整个示例覆盖原文件**。分类对象之间以英文逗号分隔，保留文件最后的 `]);`。提交后网页会自动显示新分类及其标签，不需要在导航 HTML 中另外增加按钮。
+
+- 同一文件中分类对象的排列次序决定该部分分类的显示次序；不同文件的加载顺序由 [prompt-generator/index.html](prompt-generator/index.html) 的脚本顺序决定。
+- 新分类的 `id` 推荐英文小写和下划线，例如 `photography_style`，不得与现有 ID 重复；避免使用已有特殊 ID，如 `all`、`custom`、`negative`。
+- R18 内置分类放在 `tags-nsfw.js`，其 ID 以 `nsfw_` 开头，主站 R18 关闭时会隐藏。不要把受限标签归入普通分类。
+- 直接改内置脚本后，可同步增加相关 HTML 脚本引用的版本号，更新 `sw.js` 的缓存版本及预缓存 URL，再提交部署。旧版本缓存可能导致刷新后暂时看不到结果。
+
+##### 3. 不修改代码：通过管理后台创建新分类
+
+适合日常新增公开标签或短句。打开 [TAG 管理后台](https://ai.wyfing.top/manage.html#tags)：
+
+1. 选择「07 TAG 管理」→「新增」。
+2. 「添加到」选择「标签组合 · 标签」或「标签组合 · 提示词短句」。
+3. 分类输入框可以选择已有分类，也可以输入新名称，例如「摄影风格」。与已有分类名称完全一致时会加入该分类；不同名称则会创建新分类。
+4. 填写英文提示词和中文释义；如内容需要 R18 限制，勾选 R18。
+5. 点击「保存记录」。新建分类不需要单独保存分类配置。
+6. 同一分类的多条标签可以使用下方「批量添加」。沿用上方选好的分类、类型和 R18 设置，例如：
+
+   ```text
+   portrait photography|人像摄影
+   film photography|胶片摄影
+   studio photography|影棚摄影
+   ```
+
+7. 点击「导出与部署」，选择并复制完整的 [content/tags.json](content/tags.json)，到 GitHub 编辑同名文件，替换为导出的完整 JSON 并提交。
+8. 等待 GitHub Pages 部署成功后刷新 [TAG 页面](https://ai.wyfing.top/#tags)，在左侧分类查看新内容。
+
+通过后台录入不需要修改内置 JS 文件。新分类由发布数据自动生成；如果删除了该自定义分类中的全部发布标签且没有同名内置分类，该分类也不会再显示。后台只能编辑和删除 `content/tags.json` 中的发布记录，不能直接删除内置 JS 中的标签。
+
+##### 4. 排查标签重复、删除后仍显示等情况
+
+- 先确定是内置标签还是后台发布标签，可在分类对应 JS 和 [content/tags.json](content/tags.json) 中搜索英文标签。
+- 如果两处存在相同英文标签，发布记录优先指定分类和翻译。只删发布记录时，内置标签可能恢复显示；想彻底删除，必须检查两处，以及其他可能重复的内置分类。
+- 角色外观、预设组合、本机自定义标签是独立数据。删除标签组合中的标签不会自动删除这些数据中的同名提示词，也不会强制清空用户已选提示词。
+- 分类改名或移动后仍显示原分类：检查旧的发布分类名称是否还有记录、英文标签是否在其他文件重复，以及缓存和部署是否已经更新。
+- 修改后检查 GitHub Pages 部署结果，再刷新网页；需要时使用浏览器强制刷新（Ctrl+F5 / Cmd+Shift+R）。检查分类名称、标签中英文、R18 开关是否符合预期。
+
+**推荐操作方式：** 日常增加标签和新分类使用后台；修改、删除、重新整理内置词库时按上表直接编辑对应文件。不要为新增分类重复创建页面，也不需要另建一个 JSON 文件。
+
+#### TAG 代码与其他数据维护
 
 内置数据与代码维护：
 
