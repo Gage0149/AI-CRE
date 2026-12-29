@@ -2,10 +2,10 @@
 <title>绘影 · AI 摄影与视觉叙事</title>
 <meta name="description" content="绘影：探索 AI 摄影与视觉叙事的边界。收藏提示词、参考图库与个人 AI 绘画作品。">
 <meta name="keywords" content="绘画参考,姿势参考,服装参考,提示词,Stable Diffusion,Midjourney,姿势库,服装库">
-<meta name="theme-color" content="#ffffff"><meta property="og:title" content="绘影素材库：AI 绘画参考图库"><meta property="og:description" content="288 个姿势、1407 套服装、1760 套动画服装、1499 张人像，附中英文提示词，可上传照片试穿。"><meta property="og:type" content="website"><meta property="og:image" content="https://pwimg.0vo.pro/s/t/E001_above.webp"><meta property="og:url" content="https://ai.wyfing.top/"><link rel="canonical" href="https://ai.wyfing.top/"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff"><meta property="og:title" content="绘影素材库：AI 绘画参考图库"><meta property="og:description" content="288 个姿势、1407 套服装、1760 套动画服装、1499 张人像，附中英文提示词，可上传照片试穿。"><meta property="og:type" content="website"><meta property="og:image" content="https://ai.wyfing.top/og.png"><meta property="og:url" content="https://ai.wyfing.top/"><link rel="canonical" href="https://ai.wyfing.top/"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <script src="theme.js"></script>
-<link rel="preload" href="poses.json" as="fetch" crossorigin><link rel="stylesheet" href="style.css?v=20261219-pg4">
+<link rel="preload" href="poses.json" as="fetch" crossorigin><link rel="stylesheet" href="style.css?v=20261229-p0">
 <script>try{document.documentElement.dataset.lang=JSON.parse(localStorage.lang||'"zh"');}catch(e){}</script></head><body data-view="home">
 <a class="skip" href="#pageHome">跳到内容</a>
 <header class="top" id="top"><a class="brand" href="#home" aria-label="绘影首页"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="6.6" r="4" fill="currentColor"/><path d="M16 13.4 3.4 25.6h25.2z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/></svg></span><span class="wm"><b>绘影</b><small>Gallery</small></span></a>
@@ -25,7 +25,7 @@
 </div></details><details id="noticeMenu" class="shell-menu" name="header-popover"><summary class="icon" aria-label="通知" title="通知"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16c1.4-1.4 1.8-3.4 1.8-6a5.2 5.2 0 0 1 10.4 0c0 2.6.4 4.6 1.8 6l.6 1H4.4zM10 20a2.5 2.5 0 0 0 4 0"/></svg></summary>
 <section class="shell-pop notice-pop" aria-label="通知"><h2>通知</h2><button id="noticeReload" class="sm" hidden>更新已就绪，刷新页面</button>
 <p id="noticeAction" hidden></p><article id="officialNotice"><strong>关于本站</strong><p>本站基于开源 PoseWear 改造，非 PoseWear 官方网站。图库图片均通过第三方资源链接加载，部分示例素材的授权及访问情况以原作者说明为准。</p></article><article id="releaseNotice"><strong>图库更新</strong><p>支持自定义分类及外链图片；复制提示词可附参考图链接。</p></article>
-<button id="help" class="notice-help" type="button">快捷键</button></section></details><a id="manageLink" class="icon manage-link" href="./manage.html" aria-label="管理后台" title="管理后台"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M9 9v11M12.5 13h4.5m-4.5 3.5h4.5"/></svg><span>管理后台</span></a></div>
+<button id="help" class="notice-help" type="button">快捷键</button></section></details></div>
 </header>
 <div id="promptSubnav" class="prompt-subnav-shell"><nav class="tabs" aria-label="提示词分类">
 <details class="shell-menu" name="header-popover" id="poseMenu" data-library-menu><summary class="nav-trigger"><span>姿势</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m8 10 4 4 4-4"/></svg></summary>
@@ -59,24 +59,48 @@
   </nav>
 </div>
 <section id="pageHome" class="page-home" aria-labelledby="homeTitle">
-  <img class="home-photo" src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=2200&amp;auto=format&amp;fit=crop&amp;q=86" alt="" aria-hidden="true" fetchpriority="high" referrerpolicy="no-referrer">
-  <div class="home-scrim" aria-hidden="true"></div>
-  <div class="home-content">
-    <p class="home-eyebrow">AI ART &amp; VISUAL STORYTELLING</p>
-    <h1 id="homeTitle">探索 AI 摄影与视觉叙事的边界</h1>
-    <p class="home-lead">从灵感、镜头语言到一幅完整的画面。发现适合你的视觉表达方式。</p>
-    <a class="home-cta" href="#pose">探索 AI</a>
+  <div class="home-hero">
+    <img class="home-photo" src="https://img.wyfing.top/cdn-cgi/image/width=1600,quality=80,format=webp/r2_1796812926586_93q8na.jpg" onerror="this.onerror=null;this.src='https://img.wyfing.top/r2_1796812926586_93q8na.jpg'" alt="" aria-hidden="true" fetchpriority="high" referrerpolicy="no-referrer">
+    <div class="home-scrim" aria-hidden="true"></div>
+    <div class="home-content">
+      <p class="home-eyebrow">AI ART &amp; VISUAL STORYTELLING</p>
+      <h1 id="homeTitle">探索 AI 摄影与视觉叙事的边界</h1>
+      <p class="home-lead">从灵感、镜头语言到一幅完整的画面。发现适合你的视觉表达方式。</p>
+      <div class="home-ctas"><a class="home-cta" href="#pose">浏览提示词库</a><a class="home-cta ghost" href="#portfolio">看我的作品</a></div>
+      <p class="home-stats"><span><b>5,400+</b> 提示词素材</span><span><b id="homeStatWorks">100+</b> 件作品</span><span><b id="homeStatGallery">80+</b> 张画廊</span><span>一键复制提示词</span></p>
+    </div>
+    <p class="home-footnote">CURATED PROMPTS · INSPIRATION · CREATIONS</p>
   </div>
-  <p class="home-footnote">CURATED PROMPTS · INSPIRATION · CREATIONS</p>
+  <div class="home-sections">
+    <section class="home-block" aria-labelledby="homeWorksTitle">
+      <div class="home-block-head"><h2 id="homeWorksTitle">最新作品</h2><a href="#portfolio">全部作品 →</a></div>
+      <div class="home-grid" id="homeWorks"></div>
+    </section>
+    <section class="home-block" aria-labelledby="homeGalleryTitle">
+      <div class="home-block-head"><h2 id="homeGalleryTitle">画廊精选 · 附提示词</h2><a href="#gallery">全部画廊 →</a></div>
+      <div class="home-grid" id="homeGallery"></div>
+    </section>
+    <section class="home-block" aria-labelledby="homePromptTitle">
+      <div class="home-block-head"><h2 id="homePromptTitle">提示词素材库</h2><a href="#tags">TAG 组合工具 →</a></div>
+      <div class="home-cats">
+        <a href="#pose"><b>姿势</b><span>288 个姿势参考</span></a>
+        <a href="#costume"><b>服装</b><span>1,407 套服装</span></a>
+        <a href="#portrait"><b>人像</b><span>1,499 张人像</span></a>
+        <a href="#anime"><b>动画服装</b><span>1,760 套</span></a>
+        <a href="#scene"><b>场景与光影</b><span>场景 · 光影 · 道具</span></a>
+        <a href="#tags"><b>TAG 组合</b><span>拼装自己的提示词</span></a>
+      </div>
+    </section>
+  </div>
 </section>
 <section id="pageGallery" class="collection-page" aria-label="画廊">
   <div class="collection-heading"><span class="collection-counter" id="galleryCount"></span></div>
-  <div class="masonry" id="galleryMasonry" aria-live="polite"></div>
+  <div class="masonry" id="galleryMasonry" aria-live="polite"></div><div class="collection-more" id="galleryMore" hidden><button type="button"></button></div>
   <div class="collection-empty" id="galleryEmpty" hidden></div>
 </section>
 <section id="pagePortfolio" class="collection-page" aria-label="作品">
   <div class="collection-heading"><span class="collection-counter" id="portfolioCount"></span></div>
-  <div class="masonry" id="portfolioMasonry" aria-live="polite"></div>
+  <div class="masonry" id="portfolioMasonry" aria-live="polite"></div><div class="collection-more" id="portfolioMore" hidden><button type="button"></button></div>
   <div class="collection-empty" id="portfolioEmpty" hidden></div>
 </section>
 <section id="pageVideo" class="collection-page" aria-label="视频">
@@ -197,11 +221,11 @@
 <main id="histGrid" class="grid hist-grid" aria-live="polite"></main>
 <div id="histEmpty" hidden><div class="emo">🎨</div><h3>还没有生成记录</h3><p>在试穿工作台生成的图片会保存在这里</p><button class="pri sm" data-go="studio">去试穿</button></div>
 </section>
-<footer class="foot"><div class="foot-line"><small>绘影素材库 · 基于 PoseWear 改造</small><a href="#" id="privO">隐私说明</a><a href="https://github.com/atuizz/posewear" target="_blank" rel="noopener">开源项目</a></div><details id="credits"><summary>素材来源与许可</summary><div class="credit-list">
+<footer class="foot"><div class="foot-line"><small>绘影素材库 · 基于 PoseWear 改造</small><a href="./manage.html">管理后台</a><a href="#" id="privO">隐私说明</a><a href="https://github.com/atuizz/posewear" target="_blank" rel="noopener">开源项目</a></div><details id="credits"><summary>素材来源与许可</summary><div class="credit-list">
 <p><a href="https://ai-pose-gallery.pages.dev/" target="_blank" rel="noopener">AI Pose Gallery</a> · <a href="https://ai-pose-depth-gallery.pages.dev/" target="_blank" rel="noopener">AI Pose Depth Gallery</a> · <a href="https://ai-costume-gallery.pages.dev/" target="_blank" rel="noopener">AI Costume Gallery</a> · <a href="https://ai-costume-anime-gallery.pages.dev/" target="_blank" rel="noopener">AI Costume Anime Gallery</a> · <a href="https://x.com/giaaibusi" target="_blank" rel="noopener">@giaaibusi</a><span>。非官方整理。图片权利归原作者，转载或商用前请联系原作者。</span></p>
 <p><a href="https://ai-portrait-gallery.pages.dev/" target="_blank" rel="noopener">AI Portrait Gallery</a> · <a href="https://x.com/agi_aibusi" target="_blank" rel="noopener">@agi_aibusi</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="license">CC0 1.0</a><span>。人像为虚构人物。原作者希望避免原样批量转载。</span></p>
 <p><a href="https://charadb-2fi.pages.dev/" target="_blank" rel="noopener">CharaDB</a> · たき AI<span>。发型与部分动画服装使用原站图片，标签为 CC0，图片版权归原作者。</span></p>
 <p>WaveSpeed AI Emotion Gallery · ICT Face Model Light<span>。表情参考使用 ICT-FaceKit 头模，© USC Institute for Creative Technologies，MIT。</span></p>
 <p>Shisei · wquguru<span>。历代服饰、场景、光影、道具与家具采用 CC0 1.0。</span></p>
 </div></details><!-- category-index --></footer><div id="ageBox" class="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="ageT"><div class="hb"><h3 id="ageT">显示成人向内容？</h3><p id="ageP">包括双人互动、性感类姿势、深度姿势里的双人图，以及内衣、性感类服装。仅适合已满 18 岁的用户。只需确认一次，之后用顶部的「18+」开关随时打开或关闭。</p><div class="row"><button class="sm ghost" id="ageN">暂不</button><button class="sm pri" id="ageY">我已满 18 岁，打开</button></div></div></div><div id="privBox" class="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="privT"><div class="hb"><h3 id="privT">隐私说明</h3><ul class="pl"><li><b>本机存储</b>：收藏、浏览记录、筛选偏好、成人内容开关和试穿记录只保存在你的浏览器（localStorage / IndexedDB），不上传。清除浏览器数据即可删除。</li><li><b>API 密钥</b>：密钥保存在此浏览器。直连时，请求发往所选服务商；此版本不提供本站 API 代理。</li><li><b>代理限制</b>：本站代理在此静态版本中不可用，请使用服务商允许的浏览器直连方式。</li><li><b>统计</b>：站点部署者可以开启 Cloudflare Web Analytics。</li><li><b>图片</b>：姿势、服装、人像和深度姿势均使用外部链接加载，来自 AI Pose Gallery、AI Costume Gallery、AI Costume Anime Gallery、AI Pose Depth Gallery（@giaaibusi）与 AI Portrait Gallery（@agi_aibusi）。发型与部分动画服装的图片由 CharaDB 原站托管、页面直接加载，对方能看到请求的 IP。</li></ul><div class="row"><button class="sm pri" data-close>知道了</button></div></div></div>
-<script src="i18n.js?v=20261203-v2" defer></script><script src="references.js" defer></script><script src="app.js?v=20261219-pg2" defer></script><script src="zip.js" defer></script><script src="extras.js" defer></script><script src="image-providers.js" defer></script><script src="studio.js" defer></script><script src="history.js" defer></script><script src="site-shell.js?v=20261219-tag5" defer></script></body></html>
+<script src="i18n.js?v=20261229-p0" defer></script><script src="references.js" defer></script><script src="app.js?v=20261219-pg2" defer></script><script src="zip.js" defer></script><script src="extras.js" defer></script><script src="image-providers.js" defer></script><script src="studio.js" defer></script><script src="history.js" defer></script><script src="site-shell.js?v=20261229-p0" defer></script></body></html>

@@ -5,13 +5,14 @@
   const base = new URL('.', document.currentScript?.src || location.href);
   const siteFile = path => new URL(String(path).replace(/^\/+/, ''), base).href;
   const datasets = {
-    gallery: {path:'content/gallery.json', items:null, pending:null, error:null, filter:'全部', visible:[]},
-    portfolio: {path:'content/portfolio.json', items:null, pending:null, error:null, filter:'全部', visible:[]},
-    video: {path:'content/videos.json', items:null, pending:null, error:null, filter:'全部', visible:[]}
+    gallery: {path:'content/gallery.json', items:null, pending:null, error:null, filter:'全部', visible:[], shown:0},
+    portfolio: {path:'content/portfolio.json', items:null, pending:null, error:null, filter:'全部', visible:[], shown:0},
+    video: {path:'content/videos.json', items:null, pending:null, error:null, filter:'全部', visible:[], shown:0}
   };
   // 画廊、作品、视频的二级菜单统一来自独立文件；素材 subcategory / tags 不会自动创建菜单。
   // 分类 R18 与单条素材 R18 完全独立，素材未配置成人标记时默认公开。
   const collectionFilters = {gallery:[],portfolio:[],video:[]};
+  const PAGE_SIZE = 36; // 画廊/作品每批渲染数量，避免一次加载全部原图
   let collectionFiltersPending, collectionFiltersLoadedAt=0;
   function loadCollectionFilters() {
     if (!collectionFiltersPending && Date.now()-collectionFiltersLoadedAt>10000) collectionFiltersPending = fetch(siteFile('config/collection-menus.json'), {cache:'no-store'})
@@ -28,6 +29,37 @@
   }
   // 画廊、作品共用顶部 R18 状态；未标记的素材默认公开。
   const isAdultItem = item => !!item && (item.adult === true || item.r18 === true || item.nsfw === true);
+  // 内部工作状态不进前台：分类为「待审核/草稿」或带 draft 标记的内容，任何开关下都不显示。
+  const DRAFT_CATEGORIES = new Set(['待审核', '草稿', 'draft']);
+  const isDraftItem = item => !!item && (item.draft === true || DRAFT_CATEGORIES.has(String(item.subcategory || item.category || '').trim().toLowerCase()));
+  // 图片缩略图：图床 img.wyfing.top 开启 Cloudflare Images Transformations 后，
+  // 卡片自动改用 WebP 缩略图（作品原图 1.7–6.5MB，缩略图约几十 KB）；
+  // 未开启时探测失败，自动回退原图，不产生逐图 404。开启方法见 README。
+  let imageTransformReady = false;
+  const imageTransformProbe = new Promise(resolve => {
+    const probe = new Image();
+    const timer = setTimeout(() => resolve(false), 2500);
+    probe.onload = () => { clearTimeout(timer); imageTransformReady = true; resolve(true); };
+    probe.onerror = () => { clearTimeout(timer); resolve(false); };
+    probe.src = 'https://img.wyfing.top/cdn-cgi/image/width=80,quality=60,format=webp/r2_1796812926586_93q8na.jpg';
+  });
+  function thumbURL(url, width, quality = 75) {
+    if (!imageTransformReady || !url) return url;
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname !== 'img.wyfing.top' || parsed.pathname.startsWith('/cdn-cgi/')) return url;
+      return parsed.origin + '/cdn-cgi/image/width=' + width + ',quality=' + quality + ',format=webp' + parsed.pathname;
+    } catch { return url; }
+  }
+  // 缩略图加载失败时回退原图（单张异常不影响整页）。
+  function setImageSource(image, url, width, quality) {
+    const thumb = thumbURL(url, width, quality);
+    if (thumb !== url) {
+      const previous = image.onerror;
+      image.onerror = () => { image.onerror = previous; image.src = url; };
+    }
+    image.src = thumb;
+  }
   const itemCategory = item => String(item?.subcategory || item?.category || '未分类').trim() || '未分类';
   const normalizedPrompt = item => String(item?.prompt_zh || '').trim().replace(/\s+/g,' ').toLowerCase() || String(item?.prompt_en || '').trim().replace(/\s+/g,' ').toLowerCase();
   function imageCollectionKey(item, fallbackIndex) {
@@ -74,6 +106,7 @@
     });
   }
   let selectedItem = null;
+  let pendingOpen = null; // 首页卡片点击后，跳到栏目页并打开对应详情
   let selectedCollection = null;
   let selectedCollectionIndex = 0;
   const safeURL = value => {
@@ -213,7 +246,7 @@
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-    if (view === 'home') document.title = '绘影 · AI 摄影与视觉叙事';
+    if (view === 'home') { document.title = '绘影 · AI 摄影与视觉叙事'; loadHome(); }
     if (view === 'gallery') { document.title = '画廊 · 绘影'; load('gallery'); }
     if (view === 'portfolio') { document.title = '作品 · 绘影'; load('portfolio'); }
     if (view === 'video') { document.title = '视频 · 绘影'; load('video'); }
@@ -239,8 +272,15 @@
           console.warn(state.path, error);
         }).finally(() => { state.pending = null; });
     }
-    await Promise.all([state.pending, filtersReady]);
-    if (document.body.dataset.view === view) render(view);
+    await Promise.all([state.pending, filtersReady, imageTransformProbe]);
+    if (document.body.dataset.view === view) {
+      render(view);
+      if (pendingOpen && pendingOpen.view === view) {
+        const target = state.visible.find(collection => collection.items.some(item => String(item.id) === pendingOpen.id));
+        pendingOpen = null;
+        if (target) openCard(target);
+      }
+    }
   }
   function element(tag, className, content) {
     const node = document.createElement(tag);
@@ -373,8 +413,8 @@
     const scrollLeft = oldViewport?.scrollLeft || 0;
     filters.dataset.hasCategories = String(categories.length > 0);
     filters.replaceChildren();
-    ['全部', ...categories].forEach(category => {
-      const chip = element('button', category === selected ? 'active' : '', category);
+    [{name:'全部', count:null}, ...categories].forEach(({name:category, count}) => {
+      const chip = element('button', category === selected ? 'active' : '', count === null ? category : category + ' · ' + count);
       chip.type = 'button';
       chip.setAttribute('aria-pressed', String(category === selected));
       chip.onclick = () => onSelect(category);
@@ -430,6 +470,17 @@
     }
   }, true);
   window.addEventListener('resize', () => scanHorizontalCategoryNavs());
+  // 只显示当前有可见内容的分类，并带数量；空分类不再出现死胡同按钮。
+  function visibleCategories(view, counts, adultAllowed) {
+    const rules = new Map();
+    for (const rule of collectionFilters[view]) {
+      const name = String(rule?.name || '').trim();
+      if (name && !rules.has(name)) rules.set(name, rule.adult === true);
+    }
+    return [...rules]
+      .filter(([name, adult]) => (adultAllowed || !adult) && counts.get(name) > 0)
+      .map(([name]) => ({name, count:counts.get(name)}));
+  }
   function renderVideoCollection() {
     const state = datasets.video;
     const grid = $('#videoMasonry');
@@ -437,17 +488,14 @@
     const empty = $('#videoEmpty');
     if (!state || !grid || !filters || !empty) return;
 
-    const items = state.items || [];
+    const items = (state.items || []).filter(item => !isDraftItem(item));
     const adultAllowed = document.body.classList.contains('adult');
     const available = adultAllowed ? items : items.filter(item => !isAdultItem(item));
     const adultHidden = items.length - available.length;
-    const categoryRules = new Map();
-    for (const rule of collectionFilters.video) {
-      const name = String(rule?.name || '').trim();
-      if (name && !categoryRules.has(name)) categoryRules.set(name, rule.adult === true);
-    }
-    const categories = [...categoryRules].filter(([,adult]) => adultAllowed || !adult).map(([name]) => name);
-    if (state.filter !== '全部' && !categories.includes(state.filter)) state.filter = '全部';
+    const videoCounts = new Map();
+    for (const item of available) videoCounts.set(itemCategory(item), (videoCounts.get(itemCategory(item)) || 0) + 1);
+    const categories = visibleCategories('video', videoCounts, adultAllowed);
+    if (state.filter !== '全部' && !categories.some(category => category.name === state.filter)) state.filter = '全部';
 
     renderCollectionFilterNav(filters, categories, state.filter, category => {
       state.filter = category;
@@ -487,7 +535,7 @@
         visual.append(player, fallback);
       } else if (posterUrl) {
         const image = element('img');
-        image.src = posterUrl;
+        setImageSource(image, posterUrl, 640);
         image.alt = title;
         image.loading = 'lazy';
         image.decoding = 'async';
@@ -519,7 +567,7 @@
       empty.replaceChildren();
       if (state.error) {
         empty.append(element('strong', '', '视频内容读取失败'));
-        empty.append(element('p', '', state.error + '；请检查 content/videos.json'));
+        empty.append(element('p', '', '请稍后刷新页面重试。'));
       } else if (items.length && adultHidden === items.length && !adultAllowed) {
         empty.append(element('strong', '', '当前视频均被 R18 开关隐藏'));
         empty.append(element('p', '', '如已年满 18 岁，可使用页面顶部 R18 开关查看。'));
@@ -530,35 +578,36 @@
         empty.append(element('strong', '', '这个分类暂时没有视频'));
         empty.append(element('p', '', '切换到“全部”继续浏览。'));
       } else {
-        empty.append(element('strong', '', '视频栏目已经准备好了'));
-        empty.append(element('p', '', '添加视频数据后，就会在这里展示。数据文件：content/videos.json。每条内容可填写 title、video_url（MP4/WebM 直链）、thumbnail、description、prompt_zh 和 tags。'));
+        empty.append(element('strong', '', '视频正在筹备中'));
+        empty.append(element('p', '', '先去画廊和作品逛逛，视频上线后会出现在这里。'));
       }
     }
   }
-  function render(view) {
+  function render(view, keepShown = false) {
     if (view === 'video') { renderVideoCollection(); return; }
     const state = datasets[view];
     const grid = $('#' + view + 'Masonry');
     const filters = $('#' + view + 'Filters');
     const empty = $('#' + view + 'Empty');
-    const items = state.items || [];
+    const items = (state.items || []).filter(item => !isDraftItem(item));
     const adultAllowed = document.body.classList.contains('adult');
     const available = adultAllowed ? items : items.filter(item => !isAdultItem(item));
     const adultHidden = items.length - available.length;
-    const categoryRules = new Map();
-    for (const rule of collectionFilters[view]) {
-      const name = rule.name.trim();
-      if (!categoryRules.has(name)) categoryRules.set(name, rule.adult === true);
+    const grouped = groupImageCollections(available);
+    // 分类按钮只显示有可见内容的分类并带数量（按专题计），空分类不出现。
+    const collectionCounts = new Map();
+    for (const collection of grouped) {
+      for (const name of new Set(collection.items.map(itemCategory))) {
+        collectionCounts.set(name, (collectionCounts.get(name) || 0) + 1);
+      }
     }
-    // 即使当前分类下没有可见图片，分类按钮仍受自己的配置控制；图片和标签无法修改按钮集合。
-    const categories = [...categoryRules].filter(([,adult]) => adultAllowed || !adult).map(([name]) => name);
-    if (state.filter !== '全部' && !categories.includes(state.filter)) state.filter = '全部';
+    const categories = visibleCategories(view, collectionCounts, adultAllowed);
+    if (state.filter !== '全部' && !categories.some(category => category.name === state.filter)) state.filter = '全部';
     renderCollectionFilterNav(filters, categories, state.filter, category => {
       state.filter = category;
       render(view);
     });
     const query = ($('#q')?.value || '').trim().toLowerCase();
-    const grouped = groupImageCollections(available);
     state.visible = grouped.filter(collection => {
       const terms = [
         collection.title, collection.description,
@@ -570,6 +619,7 @@
       const categoryMatch = state.filter === '全部' || collection.items.some(item => itemCategory(item) === state.filter);
       return categoryMatch && (!query || terms.includes(query));
     });
+    if (!keepShown) state.shown = PAGE_SIZE;
     const visibleImageCount = state.visible.reduce((sum, collection) => sum + collection.items.length, 0);
     $('#' + view + 'Count').textContent = state.visible.length + ' 个专题 · ' + visibleImageCount + ' 张图片' + (adultHidden ? ' · ' + adultHidden + ' 张 R18 已隐藏' : '');
     grid.replaceChildren();
@@ -579,7 +629,7 @@
     grid.style.setProperty('--masonry-columns', String(columnCount));
     const columns = Array.from({length: columnCount}, () => element('div', 'masonry-column'));
     grid.append(...columns);
-    state.visible.forEach((collection, index) => {
+    state.visible.slice(0, state.shown).forEach((collection, index) => {
       const cover = collection.cover;
       const title = collection.title || '未命名专题';
       const button = element('button', 'masonry-card collection-set-card');
@@ -592,12 +642,15 @@
       error.hidden = !!url;
       if (url) {
         const image = document.createElement('img');
-        image.src = url;
         image.alt = title;
         image.loading = 'lazy';
         image.decoding = 'async';
         image.referrerPolicy = 'no-referrer';
-        image.onerror = () => {image.hidden = true; error.hidden = false; visual.classList.add('image-failed');};
+        const thumb = thumbURL(url, 480);
+        image.onerror = thumb !== url
+          ? () => { image.onerror = () => {image.hidden = true; error.hidden = false; visual.classList.add('image-failed');}; image.src = url; }
+          : () => {image.hidden = true; error.hidden = false; visual.classList.add('image-failed');};
+        image.src = thumb;
         visual.append(image);
       }
       visual.append(error);
@@ -611,12 +664,22 @@
       button.append(visual, caption);
       columns[index % columnCount].append(button);
     });
+    const more = $('#' + view + 'More');
+    if (more) {
+      const remaining = state.visible.length - state.shown;
+      more.hidden = remaining <= 0;
+      if (remaining > 0) {
+        const button = more.querySelector('button');
+        button.textContent = '加载更多（还剩 ' + remaining + ' 个）';
+        button.onclick = () => { state.shown += PAGE_SIZE; render(view, true); };
+      }
+    }
     empty.hidden = state.visible.length > 0;
     if (!state.visible.length) {
       empty.replaceChildren();
       if (state.error) {
         empty.append(element('strong', '', '内容读取失败'));
-        empty.append(element('p', '', state.error + '；请检查 ' + state.path));
+        empty.append(element('p', '', '请稍后刷新页面重试。'));
       } else if (items.length && adultHidden === items.length && !adultAllowed) {
         empty.append(element('strong', '', '当前图片已被 R18 开关隐藏'));
         empty.append(element('p', '', '如已年满 18 岁，可使用页面顶部 R18 开关查看这部分素材。'));
@@ -628,10 +691,10 @@
         empty.append(element('p', '', '切换到“全部”继续浏览。'));
       } else if (view === 'portfolio') {
         empty.append(element('strong', '', '作品集，等待第一幅创作。'));
-        empty.append(element('p', '', '编辑 GitHub 仓库里的 content/portfolio.json，添加图片外链和作品介绍，这里便会显示瀑布流作品。'));
+        empty.append(element('p', '', '新作品上线后会出现在这里。'));
       } else {
         empty.append(element('strong', '', '画廊还没有图片'));
-        empty.append(element('p', '', '编辑 content/gallery.json 即可添加图片和提示词。'));
+        empty.append(element('p', '', '新图片上线后会出现在这里。'));
       }
     }
   }
@@ -683,7 +746,7 @@
       link.rel = 'noopener noreferrer';
       link.setAttribute('aria-label', `在新标签页查看参考图 ${index + 1}`);
       const image = document.createElement('img');
-      image.src = url;
+      setImageSource(image, url, 480);
       image.alt = `参考图 ${index + 1}`;
       image.loading = 'lazy';
       image.decoding = 'async';
@@ -709,7 +772,7 @@
       const url = safeURL(item.image || item.thumbnail);
       if (url) {
         const image = document.createElement('img');
-        image.src = url;
+        setImageSource(image, url, 240);
         image.alt = item.title || '专题图片 ' + (index + 1);
         image.loading = 'lazy';
         image.decoding = 'async';
@@ -733,7 +796,7 @@
     const url = safeURL(item.image || item.thumbnail);
     const image = $('#collectionDialogImage');
     image.hidden = !url;
-    if (url) image.src = url; else image.removeAttribute('src');
+    if (url) setImageSource(image, url, 1280, 82); else image.removeAttribute('src');
     image.alt = item.title || '图片';
     $('#collectionDialogImageFallback').hidden = !!url;
     $('#collectionDialogCategory').textContent = itemCategory(item);
@@ -835,7 +898,7 @@
     if (!state || state.items === null) return;
     const width = $('#' + view + 'Masonry').getBoundingClientRect().width;
     const columns = width >= 1020 ? 6 : width >= 830 ? 5 : width >= 620 ? 4 : width >= 420 ? 3 : 2;
-    if (columns !== state.columnCount) render(view);
+    if (columns !== state.columnCount) render(view, true);
   });
   function refreshAdult() {
     if (selectedCollection?.items.some(isAdultItem) && !document.body.classList.contains('adult') && $('#collectionDialog').open) {
@@ -867,6 +930,69 @@
     const nav = $('#generatorSubnav');
     if (!nav.hidden) document.documentElement.style.setProperty('--generator-nav-height', nav.offsetHeight + 'px');
   }).observe($('#generatorSubnav'));
+  // 首页内容区：最新作品 + 画廊精选（只展示非成人、非草稿内容），点击直达详情。
+  let homeLoaded = false;
+  async function loadHome() {
+    if (homeLoaded || !$('#homeWorks')) return;
+    homeLoaded = true;
+    const fetchItems = view => fetch(siteFile(datasets[view].path))
+      .then(response => response.ok ? response.json() : [])
+      .then(data => (Array.isArray(data) ? data : []).filter(item => item && typeof item === 'object'))
+      .catch(() => []);
+    const [works, gallery] = await Promise.all([fetchItems('portfolio'), fetchItems('gallery'), imageTransformProbe]);
+    const publicWorks = works.filter(item => !isDraftItem(item));
+    const publicGallery = gallery.filter(item => !isDraftItem(item));
+    const worksEl = $('#homeStatWorks'), galleryEl = $('#homeStatGallery');
+    if (worksEl && publicWorks.length) worksEl.textContent = publicWorks.length;
+    if (galleryEl && publicGallery.length) galleryEl.textContent = publicGallery.length;
+    const renderHomeCards = (container, items, view) => {
+      if (!container) return;
+      container.replaceChildren();
+      items.forEach(item => {
+        const card = element('button', 'home-card');
+        card.type = 'button';
+        const url = safeURL(item.image || item.thumbnail);
+        if (url) {
+          const image = document.createElement('img');
+          image.alt = item.title || '';
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          image.referrerPolicy = 'no-referrer';
+          setImageSource(image, url, 480);
+          card.append(image);
+        }
+        const caption = element('span', 'home-card-caption');
+        caption.append(element('span', 'masonry-cat', itemCategory(item)));
+        caption.append(element('strong', '', item.title || '未命名'));
+        card.append(caption);
+        card.onclick = () => {
+          const search = $('#q');
+          if (search) { search.value = ''; const clear = $('#qx'); if (clear) clear.hidden = true; }
+          datasets[view].filter = '全部';
+          pendingOpen = {view, id:String(item.id)};
+          location.hash = '#' + view;
+          if (viewForHash() === view) load(view);
+        };
+        container.append(card);
+      });
+      const block = container.closest('.home-block');
+      if (block) block.hidden = !items.length;
+    };
+    renderHomeCards($('#homeWorks'), publicWorks.filter(item => !isAdultItem(item)).slice(0, 8), 'portfolio');
+    renderHomeCards($('#homeGallery'), publicGallery.filter(item => !isAdultItem(item) && String(item.prompt_zh || '').trim()).slice(0, 8), 'gallery');
+  }
+  // 视频栏目没有内容时隐藏导航入口；添加第一条视频后自动出现。
+  async function syncVideoNav() {
+    const link = document.querySelector('[data-view-link="video"]');
+    if (!link) return;
+    try {
+      const response = await fetch(siteFile(datasets.video.path));
+      const data = response.ok ? await response.json() : [];
+      const count = (Array.isArray(data) ? data : []).filter(item => item && !isDraftItem(item)).length;
+      link.hidden = count === 0 && viewForHash() !== 'video';
+    } catch { /* 读取失败时保持入口可见 */ }
+  }
   window.SITE_SHELL = {sync, refreshAdult, syncGeneratorFrame, showGeneratorPage, clearGeneratorSearchFromFrame};
   sync();
+  syncVideoNav();
 })();

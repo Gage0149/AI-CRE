@@ -3,14 +3,14 @@
   "categories": [
     {
       "id": "inspiration",
-      "name": "场景灵感·示例",
+      "name": "场景灵感",
       "file": "/gallery/inspiration.json",
       "count": 3,
       "suggestions": []
     },
     {
       "id": "furniture-reference",
-      "name": "家具参考·示例",
+      "name": "家具参考",
       "file": "/gallery/furniture.json",
       "count": 2,
       "suggestions": []

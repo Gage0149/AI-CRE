@@ -527,25 +527,25 @@
       "科幻废土"
     ]
   },
-{
-  "id": "new-1796984518980",
-  "title": "东方国风美学的九尾狐妖插画海报",
-  "subcategory": "人像",
-  "image": "https://img.wyfing.top/r2_1796818824044_k9lou0.jpg",
-  "prompt_zh": "",
-  "prompt_en": "",
-  "adult": false,
-  "tags": [
-    "东方妖怪",
-    "九尾狐",
-    "国风插画",
-    "角色"
-  ],
-  "additional_images": [
-    "https://img.wyfing.top/r2_1796818829821_omojj8.jpg",
-    "https://img.wyfing.top/r2_1796818826820_aaaipq.jpg"
-  ],
-  "collection_cover": true
+  {
+    "id": "new-1796984518980",
+    "title": "东方国风美学的九尾狐妖插画海报",
+    "subcategory": "人像",
+    "image": "https://img.wyfing.top/r2_1796818824044_k9lou0.jpg",
+    "prompt_zh": "",
+    "prompt_en": "",
+    "adult": false,
+    "tags": [
+      "东方妖怪",
+      "九尾狐",
+      "国风插画",
+      "角色"
+    ],
+    "additional_images": [
+      "https://img.wyfing.top/r2_1796818829821_omojj8.jpg",
+      "https://img.wyfing.top/r2_1796818826820_aaaipq.jpg"
+    ],
+    "collection_cover": true
   },
   {
     "id": "new-1796984750347",
@@ -994,23 +994,23 @@
     ]
   },
   {
-  "id": "new-1796988137226",
-  "title": "角色数据海报",
-  "subcategory": "角色",
-  "image": "https://img.wyfing.top/r2_1796818932296_iv1g1e.jpg",
-  "prompt_zh": "使用下面的prompt生成4张图：\n---\n主题：【角色】海报\n风格：半写实日漫风格 + UE5引擎超写实风格\n构图：【角色】半身像占据主要空间；左侧是【角色】粗体竖排名字（英文/罗马字），字母笔画间有不规则划痕，以及角色档案；\n镜头位置：【角色】胸部，平视镜头\n角色动作：角色一只手伸向镜头，强烈的近景透视效果\n色盘：和【角色】衣着配色一致\n细节：【角色】身上的肌肉和血管线条清晰可见\n比例：9:16\n---\n【角色】=这些角色中随机一个{《海贼王》中的弗拉明戈、凯多、黑胡子、ULTI}",
-  "prompt_en": "",
-  "adult": false,
-  "tags": [
-    "CG艺术",
-    "暗黑风格",
-    "电影质感",
-    "角色设计"
-  ],
-  "additional_images": [
-    "https://img.wyfing.top/r2_1796818932306_83tajn.jpg"
-  ]
-},
+    "id": "new-1796988137226",
+    "title": "角色数据海报",
+    "subcategory": "角色",
+    "image": "https://img.wyfing.top/r2_1796818932296_iv1g1e.jpg",
+    "prompt_zh": "使用下面的prompt生成4张图：\n---\n主题：【角色】海报\n风格：半写实日漫风格 + UE5引擎超写实风格\n构图：【角色】半身像占据主要空间；左侧是【角色】粗体竖排名字（英文/罗马字），字母笔画间有不规则划痕，以及角色档案；\n镜头位置：【角色】胸部，平视镜头\n角色动作：角色一只手伸向镜头，强烈的近景透视效果\n色盘：和【角色】衣着配色一致\n细节：【角色】身上的肌肉和血管线条清晰可见\n比例：9:16\n---\n【角色】=这些角色中随机一个{《海贼王》中的弗拉明戈、凯多、黑胡子、ULTI}",
+    "prompt_en": "",
+    "adult": false,
+    "tags": [
+      "CG艺术",
+      "暗黑风格",
+      "电影质感",
+      "角色设计"
+    ],
+    "additional_images": [
+      "https://img.wyfing.top/r2_1796818932306_83tajn.jpg"
+    ]
+  },
   {
     "id": "new-1797158525708",
     "title": "超现实奇幻风格精灵的梦幻形象",
@@ -1077,7 +1077,8 @@
       "科幻UI",
       "角色",
       "赛博朋克"
-    ]
+    ],
+    "subcategory": "海报"
   },
   {
     "id": "new-1797159304479",
@@ -1176,7 +1177,8 @@
       "度假风",
       "日系写真",
       "清新风格"
-    ]
+    ],
+    "subcategory": "海报"
   },
   {
     "id": "new-1797584505983",
@@ -1279,7 +1281,8 @@
       "唯美意境",
       "数字插画",
       "概念视觉"
-    ]
+    ],
+    "subcategory": "海报"
   },
   {
     "id": "new-1797585027264",
