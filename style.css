@@ -1807,45 +1807,9 @@ body[data-view="tags"] #top .search{display:block!important}
 
 @media(max-width:860px){body[data-view="tags"] #pageTags{padding-inline:14px}}
 
-/* ===== P0 优化（2026-12-29）：首页内容区 / 加载更多 / 空栏目隐藏 ===== */
-body[data-view="home"] #pageHome{display:block}
-.page-home{min-height:0;overflow:visible;background:var(--bg);color:var(--tx);text-align:left}
-.home-hero{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;min-height:min(72dvh,760px);overflow:hidden;background:radial-gradient(circle at 70% 10%,#8f8b9a 0,transparent 45%),linear-gradient(135deg,#1e2933,#39434b 42%,#161c29);color:#fff;text-align:center}
-.home-ctas{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
-.home-cta.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.75);box-shadow:none}
-.home-cta.ghost:hover{background:rgba(255,255,255,.14)}
-.home-stats{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:center;margin:34px 0 0;color:rgba(255,255,255,.82);font-size:13px}
-.home-stats b{color:#fff;font-size:16px}
-.home-sections{max-width:1500px;margin:0 auto;padding:44px 30px 90px;display:flex;flex-direction:column;gap:52px}
-.home-block[hidden]{display:none}
-.home-block-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:18px}
-.home-block-head h2{font-size:clamp(20px,2.4vw,27px);font-weight:680;margin:0;color:var(--tx)}
-.home-block-head a{color:var(--mu);font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
-.home-block-head a:hover{color:var(--tx);text-decoration:underline}
-.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
-.home-card{display:flex;flex-direction:column;padding:0;text-align:left;color:inherit;background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 3px 18px rgba(10,20,33,.035);transition:box-shadow .2s,transform .2s}
-.home-card:hover{transform:translateY(-3px);box-shadow:0 12px 34px rgba(10,20,33,.11)}
-.home-card:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
-.home-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:linear-gradient(140deg,#d6dce2,#ebe5dc 48%,#c8d1d3)}
-.home-card-caption{display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px}
-.home-card-caption strong{font-size:15px;font-weight:670;color:var(--tx);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.home-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-.home-cats a{display:flex;flex-direction:column;gap:6px;padding:20px;background:var(--sf);border:1px solid var(--line);border-radius:16px;text-decoration:none;transition:transform .2s,box-shadow .2s}
-.home-cats a:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(10,20,33,.09)}
-.home-cats b{font-size:17px;color:var(--tx)}
-.home-cats span{font-size:12.5px;color:var(--mu)}
+/* ===== P0 优化（2026-12-29）：加载更多 / 空栏目隐藏（首页保持原样） ===== */
 .collection-more{display:flex;justify-content:center;margin:34px 0 6px}
 .collection-more[hidden]{display:none}
 .collection-more button{background:var(--sf);color:var(--tx);border:1px solid var(--line);border-radius:99px;padding:13px 34px;font-size:14px;font-weight:650;cursor:pointer}
 .collection-more button:hover{border-color:var(--tx)}
 .site-main-nav a[hidden]{display:none}
-@media(max-width:800px){
-  .home-hero{min-height:64dvh}
-  .home-sections{padding:34px 16px 70px;gap:40px}
-  .home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .home-card-caption{padding:11px 12px 13px}
-  .home-card-caption strong{font-size:13.5px}
-  .home-cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .home-stats{gap:8px 18px}
-}
-@media(prefers-reduced-motion:reduce){.home-card,.home-cats a{transition:none}}

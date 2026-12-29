@@ -106,7 +106,6 @@
     });
   }
   let selectedItem = null;
-  let pendingOpen = null; // 首页卡片点击后，跳到栏目页并打开对应详情
   let selectedCollection = null;
   let selectedCollectionIndex = 0;
   const safeURL = value => {
@@ -246,7 +245,7 @@
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-    if (view === 'home') { document.title = '绘影 · AI 摄影与视觉叙事'; loadHome(); }
+    if (view === 'home') document.title = '绘影 · AI 摄影与视觉叙事';
     if (view === 'gallery') { document.title = '画廊 · 绘影'; load('gallery'); }
     if (view === 'portfolio') { document.title = '作品 · 绘影'; load('portfolio'); }
     if (view === 'video') { document.title = '视频 · 绘影'; load('video'); }
@@ -273,14 +272,7 @@
         }).finally(() => { state.pending = null; });
     }
     await Promise.all([state.pending, filtersReady, imageTransformProbe]);
-    if (document.body.dataset.view === view) {
-      render(view);
-      if (pendingOpen && pendingOpen.view === view) {
-        const target = state.visible.find(collection => collection.items.some(item => String(item.id) === pendingOpen.id));
-        pendingOpen = null;
-        if (target) openCard(target);
-      }
-    }
+    if (document.body.dataset.view === view) render(view);
   }
   function element(tag, className, content) {
     const node = document.createElement(tag);
@@ -930,57 +922,6 @@
     const nav = $('#generatorSubnav');
     if (!nav.hidden) document.documentElement.style.setProperty('--generator-nav-height', nav.offsetHeight + 'px');
   }).observe($('#generatorSubnav'));
-  // 首页内容区：最新作品 + 画廊精选（只展示非成人、非草稿内容），点击直达详情。
-  let homeLoaded = false;
-  async function loadHome() {
-    if (homeLoaded || !$('#homeWorks')) return;
-    homeLoaded = true;
-    const fetchItems = view => fetch(siteFile(datasets[view].path))
-      .then(response => response.ok ? response.json() : [])
-      .then(data => (Array.isArray(data) ? data : []).filter(item => item && typeof item === 'object'))
-      .catch(() => []);
-    const [works, gallery] = await Promise.all([fetchItems('portfolio'), fetchItems('gallery'), imageTransformProbe]);
-    const publicWorks = works.filter(item => !isDraftItem(item));
-    const publicGallery = gallery.filter(item => !isDraftItem(item));
-    const worksEl = $('#homeStatWorks'), galleryEl = $('#homeStatGallery');
-    if (worksEl && publicWorks.length) worksEl.textContent = publicWorks.length;
-    if (galleryEl && publicGallery.length) galleryEl.textContent = publicGallery.length;
-    const renderHomeCards = (container, items, view) => {
-      if (!container) return;
-      container.replaceChildren();
-      items.forEach(item => {
-        const card = element('button', 'home-card');
-        card.type = 'button';
-        const url = safeURL(item.image || item.thumbnail);
-        if (url) {
-          const image = document.createElement('img');
-          image.alt = item.title || '';
-          image.loading = 'lazy';
-          image.decoding = 'async';
-          image.referrerPolicy = 'no-referrer';
-          setImageSource(image, url, 480);
-          card.append(image);
-        }
-        const caption = element('span', 'home-card-caption');
-        caption.append(element('span', 'masonry-cat', itemCategory(item)));
-        caption.append(element('strong', '', item.title || '未命名'));
-        card.append(caption);
-        card.onclick = () => {
-          const search = $('#q');
-          if (search) { search.value = ''; const clear = $('#qx'); if (clear) clear.hidden = true; }
-          datasets[view].filter = '全部';
-          pendingOpen = {view, id:String(item.id)};
-          location.hash = '#' + view;
-          if (viewForHash() === view) load(view);
-        };
-        container.append(card);
-      });
-      const block = container.closest('.home-block');
-      if (block) block.hidden = !items.length;
-    };
-    renderHomeCards($('#homeWorks'), publicWorks.filter(item => !isAdultItem(item)).slice(0, 8), 'portfolio');
-    renderHomeCards($('#homeGallery'), publicGallery.filter(item => !isAdultItem(item) && String(item.prompt_zh || '').trim()).slice(0, 8), 'gallery');
-  }
   // 视频栏目没有内容时隐藏导航入口；添加第一条视频后自动出现。
   async function syncVideoNav() {
     const link = document.querySelector('[data-view-link="video"]');
