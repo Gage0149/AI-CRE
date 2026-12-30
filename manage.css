@@ -125,3 +125,10 @@
 #panel-tags [hidden]{display:none!important}
 #panel-tags textarea{resize:vertical}
 #panel-tags .tag-manage-list .item-choice{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+
+/* 2026-12-30 后台简化 */
+.intro{padding:30px 0 18px}.intro h1{font-size:clamp(26px,3vw,36px)}
+.quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.manage-tabs .tab-advanced{color:#9aa3ab;font-size:13px}
+.manage-tabs{position:sticky;top:70px;background:var(--canvas);z-index:20;padding-top:10px}
+@media(max-width:620px){.quick-actions{grid-template-columns:1fr}.manage-tabs{top:62px}}

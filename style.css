@@ -1813,3 +1813,10 @@ body[data-view="tags"] #top .search{display:block!important}
 .collection-more button{background:var(--sf);color:var(--tx);border:1px solid var(--line);border-radius:99px;padding:13px 34px;font-size:14px;font-weight:650;cursor:pointer}
 .collection-more button:hover{border-color:var(--tx)}
 .site-main-nav a[hidden]{display:none}
+
+/* ===== 2026-12-30：管理后台显眼入口 / 创作台移除 / 页脚清理 ===== */
+.manage-entry{display:inline-flex;align-items:center;gap:6px;background:var(--ac);color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:9px 20px;border-radius:99px;box-shadow:0 8px 20px -10px rgba(255,36,66,.8);transition:transform .25s,filter .25s;white-space:nowrap}
+.manage-entry:hover{filter:brightness(1.07);transform:translateY(-1px)}
+#studio,#tray,#trayFab,.try,[data-go="studio"]{display:none!important}
+.foot{padding-top:18px}
+@media(max-width:640px){.manage-entry{padding:8px 14px;font-size:13px}}

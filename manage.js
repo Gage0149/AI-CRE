@@ -974,20 +974,20 @@
     $('#clearAllContent').onclick=openClearContent;
     $('#clearContentDialog').addEventListener('close',()=>{if($('#clearContentDialog').returnValue==='proceed')clearAllContent($('#clearIncludeBuiltins').checked);});
     $$('.manage-tabs button').forEach(button=>button.onclick=()=>activatePanel(button.dataset.panel));
-    $('#quickGallery').onclick=()=>quickNew('content/gallery.json');
-    $('#quickPortfolio').onclick=()=>quickNew('content/portfolio.json');
-    $('#quickVideo').onclick=()=>quickNew('content/videos.json');
-    $('#quickCategories').onclick=()=>{
+    if($('#quickGallery')) $('#quickGallery').onclick=()=>quickNew('content/gallery.json');
+    if($('#quickPortfolio')) $('#quickPortfolio').onclick=()=>quickNew('content/portfolio.json');
+    if($('#quickVideo')) $('#quickVideo').onclick=()=>quickNew('content/videos.json');
+    if($('#quickCategories')) $('#quickCategories').onclick=()=>{
       $('#collectionFilterView').value=menuKind(sourcePath)||'gallery';selectCollectionFilter('');activatePanel('collection-menus');
       $('.collection-visibility-section').scrollIntoView({behavior:'smooth',block:'start'});
     };
-    $('#quickPublish').onclick=()=>activatePanel('export');
+    if($('#quickPublish')) $('#quickPublish').onclick=()=>activatePanel('export');
     if(window.TagManager)tagPanel=window.TagManager.mount({
       load:()=>{if(!managerReady)throw Error('后台尚未初始化');return loadSource('content/tags.json');},
       changed:()=>{markDirty('content/tags.json');refreshCopyFileOptions('content/tags.json');},
       toast,export:()=>{activatePanel('export');refreshCopyFileOptions('content/tags.json');renderJsonPreview();}
     });
-    $('#quickEagle').onclick=()=>activatePanel('eagle');
+    if($('#quickEagle')) $('#quickEagle').onclick=()=>activatePanel('eagle');
     if(window.EagleCSV)eaglePanel=window.EagleCSV.mount({
       categories:view=>filterRows(view).map(x=>String(x.name||'').trim()).filter(Boolean),
       toast,copy:copyText,

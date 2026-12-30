@@ -9,19 +9,18 @@
   /* ---------- Command palette ---------- */
   const ACTIONS = [
     {group:'页面', title:'首页', sub:'整屏大图', kind:'页面', hash:'#home'},
-    {group:'页面', title:'提示词', sub:'姿势 / 服装 / 人像素材库', kind:'页面', hash:'#pose'},
+    {group:'页面', title:'参考图库', sub:'姿势 / 服装 / 人像参考图', kind:'页面', hash:'#pose'},
     {group:'页面', title:'画廊', sub:'收藏图片与提示词', kind:'页面', hash:'#gallery'},
     {group:'页面', title:'作品', sub:'个人 AI 作品', kind:'页面', hash:'#portfolio'},
     {group:'页面', title:'TAG 组合工具', sub:'拼装自己的提示词', kind:'页面', hash:'#tags'},
-    {group:'提示词分类', title:'姿势库', sub:'288 个姿势参考', kind:'分类', hash:'#pose'},
-    {group:'提示词分类', title:'深度姿势', sub:'深度图姿势参考', kind:'分类', hash:'#depth'},
-    {group:'提示词分类', title:'服装库', sub:'1,407 套服装', kind:'分类', hash:'#costume'},
-    {group:'提示词分类', title:'动画服装', sub:'1,760 套', kind:'分类', hash:'#anime'},
-    {group:'提示词分类', title:'人像库', sub:'1,499 张人像', kind:'分类', hash:'#portrait'},
-    {group:'提示词分类', title:'表情 / 发型', sub:'人物造型素材', kind:'分类', hash:'#expr'},
-    {group:'提示词分类', title:'场景 / 光影 / 道具', sub:'环境与物件素材', kind:'分类', hash:'#scene'},
-    {group:'提示词分类', title:'历代服饰', sub:'57 套历代服饰', kind:'分类', hash:'#dyn'},
-    {group:'操作', title:'创作工作台', sub:'试穿与生图', kind:'操作', hash:'#studio'},
+    {group:'参考图库分类', title:'姿势库', sub:'288 个姿势参考', kind:'分类', hash:'#pose'},
+    {group:'参考图库分类', title:'深度姿势', sub:'深度图姿势参考', kind:'分类', hash:'#depth'},
+    {group:'参考图库分类', title:'服装库', sub:'1,407 套服装', kind:'分类', hash:'#costume'},
+    {group:'参考图库分类', title:'动画服装', sub:'1,760 套', kind:'分类', hash:'#anime'},
+    {group:'参考图库分类', title:'人像库', sub:'1,499 张人像', kind:'分类', hash:'#portrait'},
+    {group:'参考图库分类', title:'表情 / 发型', sub:'人物造型素材', kind:'分类', hash:'#expr'},
+    {group:'参考图库分类', title:'场景 / 光影 / 道具', sub:'环境与物件素材', kind:'分类', hash:'#scene'},
+    {group:'参考图库分类', title:'历代服饰', sub:'57 套历代服饰', kind:'分类', hash:'#dyn'},
     {group:'操作', title:'我的收藏', sub:'收藏的素材', kind:'操作', hash:'#fav'},
     {group:'操作', title:'切换深色 / 浅色模式', sub:'外观主题', kind:'操作', run:() => window.PoseWearTheme?.toggle()},
     {group:'操作', title:'管理后台', sub:'录入与发布内容', kind:'操作', run:() => { location.href = './manage.html'; }}
@@ -205,6 +204,10 @@
     hint.innerHTML = '<kbd>Ctrl</kbd><kbd>K</kbd>';
     searchBox.append(hint);
   }
+
+  /* studioGuard: 创作台已移除，旧链接自动回到参考图库 */
+  const studioGuard = () => { if (['#studio', '#history'].includes(location.hash)) location.hash = '#pose'; };
+  addEventListener('hashchange', studioGuard); studioGuard();
 
   /* ---------- Reveal on scroll + view transition ---------- */
   if (!reducedMotion && 'IntersectionObserver' in window) {
