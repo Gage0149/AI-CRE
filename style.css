@@ -1820,3 +1820,16 @@ body[data-view="tags"] #top .search{display:block!important}
 #studio,#tray,#trayFab,.try,[data-go="studio"]{display:none!important}
 .foot{padding-top:18px}
 @media(max-width:640px){.manage-entry{padding:8px 14px;font-size:13px}}
+
+/* ===== 2026-12-30 参考图库下拉菜单美化 ===== */
+.shell-pop{border-radius:20px;border:1px solid color-mix(in srgb,var(--tx) 9%,transparent);box-shadow:0 24px 60px -18px rgba(16,24,40,.35),0 4px 16px rgba(16,24,40,.08)}
+.library-menu.solo{width:17rem;padding:10px;gap:2px}
+.library-menu h2{font-size:11px;letter-spacing:.18em;color:var(--mu);margin:6px 12px 8px;text-transform:uppercase}
+.library-menu button,.personal-menu button{min-height:46px;border-radius:13px;padding:10px 14px;font-size:15px;font-weight:550;transition:background .2s,transform .2s}
+.library-menu button:hover,.personal-menu button:hover{background:var(--sf);transform:translateX(2px)}
+.library-menu button.on{background:var(--acs);color:var(--ac);font-weight:700}
+.tabs .shell-pop button i{font-size:12px;background:color-mix(in srgb,var(--tx) 6%,transparent);border-radius:99px;padding:3px 10px;color:var(--tx2)}
+.nav-count{width:auto;text-align:center}
+.nav-count::after{display:none}
+.tabs .shell-pop button.on .nav-count{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.tabs details[open]>.nav-trigger{background:var(--tx);color:var(--bg)}

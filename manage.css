@@ -132,3 +132,19 @@
 .manage-tabs .tab-advanced{color:#9aa3ab;font-size:13px}
 .manage-tabs{position:sticky;top:70px;background:var(--canvas);z-index:20;padding-top:10px}
 @media(max-width:620px){.quick-actions{grid-template-columns:1fr}.manage-tabs{top:62px}}
+
+/* 2026-12-30 后台再简化：新手模式 */
+.manage-main{padding-top:22px}
+.section-head p,.field-hint{display:none}
+.section-head{margin-bottom:16px}
+.manage-tabs .tab-advanced{display:none}
+body.show-advanced .manage-tabs .tab-advanced{display:block}
+.manage-tabs .tab-more{color:#9aa3ab;font-size:13px}
+.id-field{display:none!important}
+.more-fields{border:1px dashed #dfe4e8;border-radius:14px;padding:14px 16px;background:#fbfcfc}
+.more-fields summary{cursor:pointer;font-weight:650;color:#5c6671;font-size:13.5px}
+.more-fields-body{display:grid;gap:15px;margin-top:16px}
+.more-fields-body label{display:grid;gap:7px;font-weight:650;font-size:13px}
+.more-fields-body input,.more-fields-body textarea,.more-fields-body select{background:#fff;border:1px solid #dce1e4;border-radius:10px;padding:11px 12px;width:100%;color:var(--ink);outline:none}
+#copyCurrentItem,#copyCurrentSource{display:none}
+.editor-actions .primary{padding:13px 34px;font-size:15px}

@@ -209,6 +209,38 @@
   const studioGuard = () => { if (['#studio', '#history'].includes(location.hash)) location.hash = '#pose'; };
   addEventListener('hashchange', studioGuard); studioGuard();
 
+  /* pwimgFallback: 参考图第三方图床加载失败/超时时自动切备用源 */
+  const fallbackSrc = src => {
+    try {
+      const url = new URL(src);
+      if (url.hostname !== 'pwimg.0vo.pro') return '';
+      url.hostname = 'posewear.pages.dev';
+      url.pathname = url.pathname.replace(/\/t\//, '/i/');
+      return url.href;
+    } catch { return ''; }
+  };
+  const swapToFallback = img => {
+    if (!img || img.dataset.fallbackTried) return;
+    const next = fallbackSrc(img.currentSrc || img.src);
+    if (!next) return;
+    img.dataset.fallbackTried = '1';
+    img.referrerPolicy = 'no-referrer';
+    const card = img.closest('.ph');
+    if (card) card.classList.remove('err', 'done');
+    img.src = next;
+  };
+  document.addEventListener('error', event => {
+    if (event.target?.tagName === 'IMG') swapToFallback(event.target);
+  }, true);
+  const watchImages = root => root.querySelectorAll?.('img[src*="pwimg.0vo.pro"]:not([data-fallback-watched])').forEach(img => {
+    img.dataset.fallbackWatched = '1';
+    img.referrerPolicy = 'no-referrer';
+    setTimeout(() => { if (!img.complete || !img.naturalWidth) swapToFallback(img); }, 6000);
+  });
+  watchImages(document);
+  new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(n => { if (n.nodeType === 1) watchImages(n.parentElement || document); })))
+    .observe(document.body, {childList: true, subtree: true});
+
   /* ---------- Reveal on scroll + view transition ---------- */
   if (!reducedMotion && 'IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {

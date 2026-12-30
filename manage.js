@@ -973,7 +973,8 @@
     $('#manageToTop').onclick=()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
     $('#clearAllContent').onclick=openClearContent;
     $('#clearContentDialog').addEventListener('close',()=>{if($('#clearContentDialog').returnValue==='proceed')clearAllContent($('#clearIncludeBuiltins').checked);});
-    $$('.manage-tabs button').forEach(button=>button.onclick=()=>activatePanel(button.dataset.panel));
+    $$('.manage-tabs button[data-panel]').forEach(button=>button.onclick=()=>activatePanel(button.dataset.panel));
+    const moreTools=$('#moreTools');if(moreTools)moreTools.onclick=()=>{const open=document.body.classList.toggle('show-advanced');moreTools.setAttribute('aria-expanded',String(open));moreTools.textContent=open?'收起工具 ▴':'更多工具 ▾'};
     if($('#quickGallery')) $('#quickGallery').onclick=()=>quickNew('content/gallery.json');
     if($('#quickPortfolio')) $('#quickPortfolio').onclick=()=>quickNew('content/portfolio.json');
     if($('#quickVideo')) $('#quickVideo').onclick=()=>quickNew('content/videos.json');
