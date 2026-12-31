@@ -10,7 +10,7 @@ const PFX={pose:'p:',depth:'d:',costume:'c:',anime:'a:',portrait:'r:',expr:'e:',
 const st={tab:'pose',q:'',f:{},sort:'def',lang:LS('lang')||'zh',tl:LS('tl')||'zh',fav:new Set(LS('fav')||[]),sel:LS('sel')||[],rec:LS('rec')||[],recT:LS('recT')||{},ang:LS('ang')||{},list:[],n:0,adult:LS('adult')===true};
 const ok=it=>it&&(st.adult||!it.a);
 function load(t){const source=CUSTOM_FILES[t]||{pose:'poses.json',depth:'depths.json',costume:'costumes.json',anime:'anime.json',portrait:'portraits.json',expr:'expressions.json',hair:'hair.json',dyn:'dynasties.json',scene:'scenes.json',light:'lights.json',prop:'props.json',furn:'furniture.json'}[t];
- return LOAD[t]||(LOAD[t]=fetch(source).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(raw=>{const rows=Array.isArray(raw)?raw:(raw.items||[]);const a=CUSTOM_FILES[t]?rows.map((it,i)=>normalizeCustom(it,i,t)):rows;if(t=='depth')DATA.depthMeta=raw.pack||null;a.forEach((it,i)=>{it.type=t;it.k=PFX[t]+it.id;it.ord=i;if(it.angles)it.ai=st.ang[it.k]||0;ITEMS[it.k]=it});DATA[t]=a;counts();return a}).catch(e=>{delete LOAD[t];throw e}))}
+ return LOAD[t]||(LOAD[t]=(async()=>{const attempt=async(url)=>{const c=new AbortController();const timer=setTimeout(()=>c.abort(),8000);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(timer)}};try{return await attempt(source)}catch(e){return attempt(source+(source.includes('?')?'&':'?')+'retry='+Date.now())}})().then(raw=>{const rows=Array.isArray(raw)?raw:(raw.items||[]);const a=CUSTOM_FILES[t]?rows.map((it,i)=>normalizeCustom(it,i,t)):rows;if(t=='depth')DATA.depthMeta=raw.pack||null;a.forEach((it,i)=>{it.type=t;it.k=PFX[t]+it.id;it.ord=i;if(it.angles)it.ai=st.ang[it.k]||0;ITEMS[it.k]=it});DATA[t]=a;counts();return a}).catch(e=>{delete LOAD[t];throw e}))}
 function normalizeCustom(it,index,type){
  const image=it.image||it.thumbnail||'',preview=it.preview||image;
  return {...it,id:String(it.id||index+1),no:String(it.no||index+1),ti:it.title||it.ti||'未命名素材',zh:it.prompt_zh||it.zh||'',en:it.prompt_en||it.en||'',cat:it.subcategory||it.cat||'其他',t:it.thumbnail||image,m:preview,i:it.original||preview,o:it.original||preview,a:!!(it.a||it.adult===true||it.r18===true||it.nsfw===true),ext:0,type,libraryName:TNAME[type]};
@@ -708,7 +708,7 @@ $('.tabs').onclick=e=>{
  const button=e.target.closest('[data-tab]');if(!button)return;
  const tab=button.dataset.tab,menu=button.closest('details');
  if(menu){menu.open=false;menu.querySelector('summary').focus({preventScroll:true})}
- if(tab===st.tab){scrollTo({top:0,behavior:motionPreference.matches?'auto':'smooth'});return}
+ if(tab===st.tab&&st.list.length){scrollTo({top:0,behavior:motionPreference.matches?'auto':'smooth'});return}
  navigate(tab);
 };
 addEventListener('resize',()=>hdr());
@@ -884,7 +884,7 @@ $('#ageN').onclick=$('#ageBox').onclick=e=>{if(e.target.id!='ageN'&&e.target.id!
 document.addEventListener('click',e=>{const b=e.target.closest('[data-age]');if(!b)return;st.adult?(ageSet(false),toast('已隐藏成人内容')):ageAsk()});
 $('#privO').onclick=e=>{e.preventDefault();openDialog($('#privBox'))};$('#privBox').onclick=e=>{if(e.target.id=='privBox'||e.target.closest('[data-close]'))closeDialog($('#privBox'))};
 addEventListener('hashchange',()=>{const id=location.hash.split('/')[1];if(!$('#lb').hidden){if(id)return;lbPushed=false;lbClose();setTimeout(route,closing?280:0);return}route()});
-if(innerWidth<=760)$('#q').placeholder='搜索';setLang(st.lang,true);ageSet(st.adult);hdr();st.tab='';configureCustomGalleries().then(()=>{needKeys([...st.sel]).then(()=>tray()).catch(()=>{});if(Q0&&!location.hash)history.replaceState(null,'','?q='+encodeURIComponent(Q0)+'#'+(TABS.includes(QT)?QT:'costume'));route();window.SITE_SHELL?.sync()});
+if(innerWidth<=760)$('#q').placeholder='搜索';setLang(st.lang,true);ageSet(st.adult);hdr();st.tab='';route();window.SITE_SHELL?.sync();configureCustomGalleries().then(()=>{needKeys([...st.sel]).then(()=>tray()).catch(()=>{});if(Q0&&!location.hash)history.replaceState(null,'','?q='+encodeURIComponent(Q0)+'#'+(TABS.includes(QT)?QT:'costume'));route();window.SITE_SHELL?.sync()});
 if('serviceWorker'in navigator&&location.protocol!='file:')addEventListener('load',()=>navigator.serviceWorker.register(siteAssetUrl('sw.js')).catch(()=>{}));
 
 window.APP={ok,counterpartType,poseCounterpart,cardFace,studioSlot,suggestions:SUGG,sendToStudio,ageAsk,toggleFav,toggleSel,lbOpen,lbClose,previewItem,apply,li:()=>li,load,ITEMS,DATA,thumb,big,ath,title,prompt,toast,esc,setTab:navigate,st,copy,copyBrief,needKeys};
