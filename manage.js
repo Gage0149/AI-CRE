@@ -912,6 +912,106 @@
     finally{button.disabled=false;}
   }
   function download(blob,name){const link=document.createElement('a');const url=URL.createObjectURL(blob);link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
+
+  // 花瓣式发布页：选网站菜单位置 + 二级分类，一键保存并发布；已有内容不在此页出现。
+  const pubDests=()=>[
+    {group:'网站栏目',items:[{path:'content/portfolio.json',name:'作品',kind:'portfolio'},{path:'content/gallery.json',name:'画廊',kind:'gallery'}]},
+    {group:'参考图库',items:builtins.map(([id,name,path])=>({path,name,kind:'builtin',id}))},
+    ...(config.categories.filter(c=>validPath(c.file)).length?[{group:'自定义图库',items:config.categories.filter(c=>validPath(c.file)).map(c=>({path:cleanPath(c.file),name:c.name,kind:'custom'}))}]:[])
+  ];
+  const pubDest=()=>{const v=$('#pubDest').value;for(const g of pubDests())for(const d of g.items)if(d.path===v)return d;return null;};
+  function initPublish(){
+    const select=$('#pubDest');if(!select)return;
+    select.replaceChildren();
+    for(const g of pubDests()){
+      const og=document.createElement('optgroup');og.label=g.group;
+      for(const d of g.items){const o=document.createElement('option');o.value=d.path;o.textContent=d.name;og.append(o);}
+      select.append(og);
+    }
+    select.value='content/portfolio.json';
+    refreshPubSubs();
+  }
+  async function refreshPubSubs(){
+    const dest=pubDest(),sub=$('#pubSub');if(!dest||!sub)return;
+    sub.replaceChildren();
+    const add=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;sub.append(o);};
+    let names=[];
+    if(dest.kind==='portfolio'||dest.kind==='gallery')names=(menuConfig[dest.kind]||[]).map(r=>r.name).filter(Boolean);
+    else{
+      try{const source=await loadSource(dest.path);const info=descriptor(dest.path);
+        names=[...new Set(source.items.map(it=>itemCategoryValue(it,info)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh'));}catch{}
+    }
+    if(dest.kind==='portfolio'||dest.kind==='gallery')add('','不设置分类（仅在「全部」中显示）');
+    for(const n of names)add(n,n);
+    add('__new__','＋ 新建分类…');
+    if(!sub.value&&names.length)sub.value=names[0];
+    $('#pubNewSubWrap').hidden=sub.value!=='__new__';
+  }
+  function pubItem(dest,sub,title,desc,tags,adult,url){
+    const id='u'+Date.now().toString(36);
+    if(dest.kind==='builtin'){
+      const angleTypes=['pose','depth','expr','hair','dyn','scene','light','prop','furn'];
+      const base={id,no:id.toUpperCase(),ti:title,zh:desc||title,en:'',...(adult?{a:1}:{})};
+      const catKey={portrait:'sec',expr:'emo',dyn:'era'}[dest.id]||'cat';
+      base[catKey]=sub||'未分类';
+      if(angleTypes.includes(dest.id)){base.line='';base.angles=[{zh:'正面',en:'front',t:url,m:url,i:url,o:url}];}
+      else{base.t=url;base.m=url;base.i=url;base.o=url;}
+      if(tags.length)base.tags=tags;
+      return base;
+    }
+    return {id,title,subcategory:sub||'',image:url,prompt_zh:desc,prompt_en:'',adult,tags};
+  }
+  async function submitPublish(){
+    const status=$('#pubStatus'),button=$('#pubSubmit');
+    const setStatus=(t,ok)=>{status.textContent=t;status.className='publish-status '+(ok===true?'ok':ok===false?'bad':'');};
+    const dest=pubDest(),url=$('#pubUrl').value.trim(),title=$('#pubTitle').value.trim();
+    let sub=$('#pubSub').value;
+    if(sub==='__new__')sub=$('#pubNewSub').value.trim();
+    if(!dest)return setStatus('请选择发布位置。',false);
+    if(!validUrl(url))return setStatus('请先粘贴有效的图片直链（https://…）。',false);
+    if(!title)return setStatus('请填写标题。',false);
+    if($('#pubSub').value==='__new__'&&!sub)return setStatus('请填写新分类名称。',false);
+    button.disabled=true;setStatus('正在保存…');
+    try{
+      const source=await loadSource(dest.path);
+      const item=pubItem(dest,sub,title,$('#pubDesc').value.trim(),$('#pubTags').value.split(/[,，]/).map(v=>v.trim()).filter(Boolean),$('#pubAdult').checked,url);
+      source.items.push(item);markDirty(dest.path);
+      if((dest.kind==='portfolio'||dest.kind==='gallery')&&sub&&!(menuConfig[dest.kind]||[]).some(r=>r.name===sub)){
+        menuConfig[dest.kind].push({name:sub,adult:$('#pubAdult').checked});markDirty(menuConfigPath);
+      }
+      if(dest.kind==='custom'){
+        const category=config.categories.find(c=>cleanPath(c.file)===dest.path);
+        if(category){category.count=source.items.length;markDirty(configPath);}
+      }
+      const hasToken=!!($('#githubToken')?.value||'').trim();
+      $('#pubUrl').value='';$('#pubTitle').value='';$('#pubDesc').value='';$('#pubTags').value='';$('#pubNewSub').value='';
+      $('#pubPreview').hidden=true;$('#pubDropHint').hidden=false;
+      await refreshPubSubs();if(sub)$('#pubSub').value=sub;$('#pubNewSubWrap').hidden=true;
+      if(hasToken){setStatus('已保存，正在发布到网站…');await publishToGitHub();
+        const ok=$('#publishStatus').classList.contains('ok');
+        setStatus(ok?'发布成功！约 1 分钟后刷新网站即可看到。可以继续发布下一张。':'已保存到待发布，但自动发布没成功：'+$('#publishStatus').textContent,ok);
+      }else setStatus('已保存为待发布。首次使用请到「更多工具 → 发布设置」填一次 GitHub 令牌，之后点发布会自动上网站。',false);
+    }catch(error){setStatus('保存失败：'+error.message,false);}
+    finally{button.disabled=false;}
+  }
+  function bindPublish(){
+    if(!$('#pubDest'))return;
+    $('#pubDest').onchange=refreshPubSubs;
+    $('#pubSub').onchange=()=>{$('#pubNewSubWrap').hidden=$('#pubSub').value!=='__new__';if(!$('#pubNewSubWrap').hidden)$('#pubNewSub').focus();};
+    const preview=()=>{const url=$('#pubUrl').value.trim();const img=$('#pubPreview');
+      if(validUrl(url)){img.src=url;img.hidden=false;$('#pubDropHint').hidden=true;}else{img.hidden=true;$('#pubDropHint').hidden=false;}};
+    $('#pubUrl').addEventListener('input',preview);
+    const drop=$('#pubDrop');
+    drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
+    drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+    drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');
+      const text=(e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text/plain')||'').trim().split(/\s+/)[0];
+      if(validUrl(text)){$('#pubUrl').value=text;preview();}
+      else toast('请把图片直链拖进来；本地文件请先传到图床再粘贴链接');});
+    drop.addEventListener('paste',e=>{const text=(e.clipboardData?.getData('text')||'').trim();
+      if(validUrl(text)){$('#pubUrl').value=text;preview();}});
+    $('#pubSubmit').onclick=submitPublish;
+  }
   function activatePanel(key){
     for(const tab of $$('.manage-tabs button')){
       const active=tab.dataset.panel===key;
@@ -1074,6 +1174,7 @@
     const savedToken=(()=>{try{return localStorage.getItem(TOKEN_KEY)||'';}catch{return '';}})();
     if(savedToken&&$('#githubToken'))$('#githubToken').value=savedToken;
     if($('#publishNow'))$('#publishNow').onclick=publishToGitHub;
+    bindPublish();
     if($('#forgetToken'))$('#forgetToken').onclick=()=>{try{localStorage.removeItem(TOKEN_KEY);}catch{};$('#githubToken').value='';$('#publishStatus').textContent='本机令牌已清除。';};
     window.addEventListener('beforeunload',event=>{if(dirtyPaths().length||formDirty||eaglePanel?.hasPending()||tagPanel?.hasPending()){event.preventDefault();event.returnValue='';}});
   }
@@ -1093,7 +1194,7 @@
       refreshGroupChoices();renderGroups();renderCategories();selectGroup(-1);selectCategory(-1);
       refreshSourceOptions();await changeSource(sourcePath);await renderCollectionFilterList();updateDirty();
       refreshCopyFileOptions(sourcePath);
-      managerReady=true;updateClearContentButton();if(location.hash==='#tags')activatePanel('tags');
+      initPublish();managerReady=true;updateClearContentButton();if(location.hash==='#tags')activatePanel('tags');
     }catch(error){toast('读取分类配置失败：'+error.message);setText('#sourceStatus',error.message);}
   }
   document.addEventListener('DOMContentLoaded',initialize);

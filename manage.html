@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>内容与素材管理 · 绘影 AI-CRE</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="manage.css?v=17">
+  <link rel="stylesheet" href="manage.css?v=18">
 </head>
 <body>
   <header class="manage-top">
@@ -15,16 +15,41 @@
   </header>
   <main class="manage-main">
     <nav class="manage-tabs" aria-label="管理功能">
-      <button class="active" type="button" data-panel="content" aria-selected="true">内容编辑</button>
-      <button type="button" data-panel="collection-menus" aria-selected="false">画廊/作品分类</button>
-      <button type="button" data-panel="categories" aria-selected="false">参考图库分类</button>
-      <button type="button" data-panel="tags" aria-selected="false">TAG 管理</button>
-      <button type="button" data-panel="export" aria-selected="false">发布导出</button>
+      <button class="active" type="button" data-panel="publish" aria-selected="true">发布</button>
+      <button type="button" data-panel="content" aria-selected="false" class="tab-advanced">编辑已有内容</button>
+      <button type="button" data-panel="collection-menus" aria-selected="false" class="tab-advanced">画廊/作品分类</button>
+      <button type="button" data-panel="categories" aria-selected="false" class="tab-advanced">参考图库分类</button>
+      <button type="button" data-panel="tags" aria-selected="false" class="tab-advanced">TAG 管理</button>
+      <button type="button" data-panel="export" aria-selected="false" class="tab-advanced">发布设置</button>
       <button type="button" id="moreTools" class="tab-more" aria-expanded="false">更多工具 ▾</button>
       <button type="button" data-panel="migration" aria-selected="false" class="tab-advanced">高级 · 图床迁移</button>
       <button type="button" data-panel="eagle" aria-selected="false" class="tab-advanced">高级 · Eagle 导入</button>
     </nav>
 
+
+    <section id="panel-publish" class="workspace" aria-labelledby="publishHeading">
+      <div class="publish-head"><h2 id="publishHeading">发布</h2><button id="pubSubmit" type="button" class="primary pub-submit">发布到网站</button></div>
+      <div class="pub-layout">
+        <div class="pub-left">
+          <div id="pubDrop" class="pub-drop" tabindex="0">
+            <img id="pubPreview" alt="" hidden>
+            <div id="pubDropHint"><strong>粘贴图片链接</strong><span>把图床直链粘贴到下方，或把链接拖到这里，自动预览</span></div>
+          </div>
+          <label>图片链接<input id="pubUrl" type="url" placeholder="https://img.wyfing.top/…"></label>
+          <p class="muted small">图片先传到你的图床（img.wyfing.top），再把直链粘贴过来。本地文件不能直接发布到网站。</p>
+        </div>
+        <div class="pub-right">
+          <label>发布到<select id="pubDest"></select></label>
+          <label>二级分类<select id="pubSub"></select></label>
+          <label id="pubNewSubWrap" hidden>新分类名称<input id="pubNewSub" placeholder="如：古风写真" maxlength="40"></label>
+          <label>标题<input id="pubTitle" placeholder="给这张图起个名字" maxlength="80"></label>
+          <label>描述 / 中文提示词<textarea id="pubDesc" rows="4" placeholder="添加描述或提示词"></textarea></label>
+          <label>标签<input id="pubTags" placeholder="用逗号分隔，如：古风, 写真, 红色"></label>
+          <label class="checkbox-line"><input type="checkbox" id="pubAdult">R18 成人向（关闭 18+ 开关时隐藏）</label>
+          <p id="pubStatus" class="publish-status" role="status"></p>
+        </div>
+      </div>
+    </section>
     <section id="panel-categories" class="workspace" hidden aria-labelledby="categoriesHeading">
       <div class="section-head"><div><h2 id="categoriesHeading">管理参考图库菜单</h2><p>原有「姿势、服装、人物造型、环境与物件」保持不变；这里管理以后新增的独立一级菜单和二级图库。</p></div></div>
       <div class="manage-columns">
@@ -78,7 +103,7 @@
 
     </section>
 
-    <section id="panel-content" class="workspace" aria-labelledby="contentHeading">
+    <section id="panel-content" class="workspace" hidden aria-labelledby="contentHeading">
       <div class="section-head"><div><h2 id="contentHeading">编辑画廊、作品与参考图</h2><p>在左侧选择画廊、作品、视频或提示词图库。视频栏目独立使用 content/videos.json，可填写视频直链、封面、标题、分类、介绍和提示词；保存后可导出完整 JSON。</p></div></div>
       <div class="content-layout">
         <aside class="panel content-sidebar">
@@ -262,6 +287,6 @@
   <script src="prompt-generator/tags-nsfw.js" defer></script>
   <script src="tag-content.js?v=1" defer></script>
   <script src="tag-manager.js?v=3" defer></script>
-  <script src="manage.js?v=20261231-publish" defer></script>
+  <script src="manage.js?v=20261231-huaban" defer></script>
 </body>
 </html>

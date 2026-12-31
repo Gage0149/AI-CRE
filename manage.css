@@ -159,3 +159,17 @@ body.show-advanced .manage-tabs .tab-advanced{display:block}
 .publish-status.bad{color:#c7274f;font-weight:650}
 .token-help summary{cursor:pointer;font-weight:650;color:#5c6671;font-size:13.5px}
 .token-help ol{line-height:2;color:#4a5964;padding-left:22px;margin:10px 0 0;font-size:13.5px}
+
+.publish-head{display:flex;align-items:center;justify-content:space-between;max-width:1080px;margin:26px auto 18px}
+.publish-head h2{margin:0;font-size:30px}
+.pub-submit{padding:12px 34px;font-size:15px;border-radius:999px}
+.pub-layout{display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:44px;max-width:1080px;margin:0 auto;align-items:start}
+.pub-left,.pub-right{display:grid;gap:16px}
+.pub-left label,.pub-right label{display:grid;gap:7px;font-weight:650;font-size:13.5px}
+.pub-left input,.pub-right input,.pub-right select,.pub-right textarea{background:#fff;border:1px solid #dce1e4;border-radius:12px;padding:12px 14px;width:100%;color:var(--ink);outline:none;font:inherit}
+.pub-drop{border:2px dashed #d5dbe0;background:#f7f8f9;border-radius:18px;min-height:340px;display:grid;place-items:center;text-align:center;padding:24px;overflow:hidden}
+.pub-drop.over{border-color:#e5486c;background:#fff5f7}
+.pub-drop img{max-width:100%;max-height:460px;border-radius:12px;display:block}
+.pub-drop strong{display:block;font-size:17px;margin-bottom:8px}
+.pub-drop span{color:#7a8590;font-size:13px;line-height:1.7}
+@media(max-width:820px){.pub-layout{grid-template-columns:1fr}}
