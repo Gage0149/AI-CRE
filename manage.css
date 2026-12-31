@@ -148,3 +148,14 @@ body.show-advanced .manage-tabs .tab-advanced{display:block}
 .more-fields-body input,.more-fields-body textarea,.more-fields-body select{background:#fff;border:1px solid #dce1e4;border-radius:10px;padding:11px 12px;width:100%;color:var(--ink);outline:none}
 #copyCurrentItem,#copyCurrentSource{display:none}
 .editor-actions .primary{padding:13px 34px;font-size:15px}
+
+.publish-box{border:2px solid #ffd3de;background:#fff7f9;border-radius:18px;padding:22px;display:grid;gap:14px}
+.publish-box h3{margin:0;font-size:18px}
+.publish-box label{display:grid;gap:7px;font-weight:650;font-size:13px}
+.publish-box input{background:#fff;border:1px solid #dce1e4;border-radius:10px;padding:12px;width:100%;color:var(--ink);outline:none}
+.publish-btn{padding:14px 36px;font-size:15.5px}
+.publish-status{margin:0;font-size:13.5px;line-height:1.7;color:#5c6671}
+.publish-status.ok{color:#1d7a4c;font-weight:650}
+.publish-status.bad{color:#c7274f;font-weight:650}
+.token-help summary{cursor:pointer;font-weight:650;color:#5c6671;font-size:13.5px}
+.token-help ol{line-height:2;color:#4a5964;padding-left:22px;margin:10px 0 0;font-size:13.5px}

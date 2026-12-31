@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <title>内容与素材管理 · 绘影 AI-CRE</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="manage.css?v=16">
+  <link rel="stylesheet" href="manage.css?v=17">
 </head>
 <body>
   <header class="manage-top">
@@ -153,8 +153,22 @@
     </section>
 
     <section id="panel-export" class="workspace" hidden aria-labelledby="exportHeading">
-      <div class="section-head"><div><h2 id="exportHeading">复制 JSON，发布到 GitHub</h2><p>不必每次下载 ZIP。只改一个文件时，直接复制该文件的完整 JSON，粘贴到 GitHub 同名文件的编辑器，再提交即可。</p></div></div>
+      <div class="section-head"><div><h2 id="exportHeading">发布到网站</h2><p>不必每次下载 ZIP。只改一个文件时，直接复制该文件的完整 JSON，粘贴到 GitHub 同名文件的编辑器，再提交即可。</p></div></div>
       <article class="panel export-panel">
+        <div class="publish-box">
+          <h3>一键发布到网站（推荐）</h3>
+          <p class="muted small">在后台改完内容后点下面按钮，修改会自动提交到 GitHub 仓库，网站约 1 分钟后自动更新，不用再手动粘贴代码。首次使用需要填一次 GitHub 令牌，之后保存在本机浏览器里。</p>
+          <label>GitHub 令牌（只保存在本机，不上传到任何服务器）<input id="githubToken" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+          <div class="row-actions"><button id="publishNow" type="button" class="primary publish-btn">一键发布到网站</button><button id="forgetToken" type="button" class="subtle">清除本机令牌</button></div>
+          <p id="publishStatus" class="publish-status" role="status"></p>
+          <details class="token-help"><summary>第一次用？点这里看令牌怎么创建（只需一次）</summary>
+          <ol>
+            <li>打开 GitHub → 右上角头像 → Settings → Developer settings → Fine-grained tokens → Generate new token。</li>
+            <li>Token name 随便填（如 ai-cre-admin）；Expiration 选最长；Repository access 选 Only select repositories，只勾 <strong>Gage0149/AI-CRE</strong> 这一个仓库。</li>
+            <li>Permissions 里把 <strong>Contents</strong> 设为 <strong>Read and write</strong>，其它不用动。</li>
+            <li>点 Generate token，复制生成的令牌（github_pat_ 开头），粘贴到上面输入框。令牌只存在你这台电脑的浏览器里，不要发给任何人。</li>
+          </ol></details>
+        </div>
         <h3>本次待发布的文件</h3><div id="changedFiles" class="changed-files">暂无修改</div>
         <div class="copy-json-panel">
           <label>选择要发布的 JSON 文件<select id="copyFileSelect"></select></label>
@@ -248,6 +262,6 @@
   <script src="prompt-generator/tags-nsfw.js" defer></script>
   <script src="tag-content.js?v=1" defer></script>
   <script src="tag-manager.js?v=3" defer></script>
-  <script src="manage.js?v=17" defer></script>
+  <script src="manage.js?v=20261231-publish" defer></script>
 </body>
 </html>

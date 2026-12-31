@@ -876,6 +876,41 @@
       toast('已打包修改文件；请解压后按相对路径上传到 GitHub');
     }catch(error){toast(error.message);}
   }
+
+  const TOKEN_KEY='aicre_github_token';
+  function utf8Base64(text){const bytes=new TextEncoder().encode(text);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary);}
+  async function publishToGitHub(){
+    const status=$('#publishStatus'),button=$('#publishNow');
+    const setStatus=(text,ok)=>{status.textContent=text;status.className='publish-status '+(ok===true?'ok':ok===false?'bad':'');};
+    if(tagPanel?.hasPending())return setStatus('TAG 发布内容还有未保存的记录，请先到 TAG 管理保存。',false);
+    if(formDirty)return setStatus('当前条目还没保存，请先点「保存当前条目」。',false);
+    const paths=dirtyPaths();
+    if(!paths.length)return setStatus('目前没有待发布的修改。先在内容编辑里改点什么、保存条目，再回来发布。',false);
+    const token=($('#githubToken').value||'').trim();
+    if(!token)return setStatus('请先填写 GitHub 令牌（创建方法在下面折叠说明里，只需一次）。',false);
+    try{localStorage.setItem(TOKEN_KEY,token);}catch{}
+    button.disabled=true;setStatus('正在发布 '+paths.length+' 个文件…');
+    const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+    try{
+      validateExport();
+      for(const path of paths){
+        setStatus('正在发布 '+path+' …');
+        const api='https://api.github.com/repos/Gage0149/AI-CRE/contents/'+path.split('/').map(encodeURIComponent).join('/');
+        let sha='';
+        const existing=await fetch(api+'?ref=main',{headers});
+        if(existing.ok)sha=(await existing.json()).sha||'';
+        else if(existing.status!==404)throw Error('读取 '+path+' 失败：HTTP '+existing.status+'（令牌可能无权限或已过期）');
+        const response=await fetch(api,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({message:'后台更新：'+path,content:utf8Base64(fileText(path)),branch:'main',...(sha?{sha}:{})})});
+        if(!response.ok){const detail=await response.json().catch(()=>({}));throw Error('发布 '+path+' 失败：HTTP '+response.status+' '+(detail.message||''));}
+      }
+      configDirty=false;menuConfigDirty=false;
+      for(const source of states.values())source.dirty=false;
+      updateDirty();refreshCopyFileOptions(paths[0]);
+      setStatus('发布成功！'+paths.length+' 个文件已提交到 GitHub，网站约 1 分钟后自动更新，刷新 ai.wyfing.top 即可看到。',true);
+      toast('发布成功，网站约 1 分钟后更新');
+    }catch(error){setStatus(error.message+'。已发布成功的文件不会重复发布，修正后可再次点击。',false);}
+    finally{button.disabled=false;}
+  }
   function download(blob,name){const link=document.createElement('a');const url=URL.createObjectURL(blob);link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
   function activatePanel(key){
     for(const tab of $$('.manage-tabs button')){
@@ -1036,6 +1071,10 @@
     $('#previewPrefix').onclick=()=>previewPrefix(false);$('#applyPrefix').onclick=()=>previewPrefix(true);
     $('#applyMapping').onclick=applyMapping;$('#exportAll').onclick=exportAll;$('#exportCurrent').onclick=exportCurrent;
     $('#copyFileSelect').onchange=renderJsonPreview;$('#copySelectedFile').onclick=copySelectedFile;
+    const savedToken=(()=>{try{return localStorage.getItem(TOKEN_KEY)||'';}catch{return '';}})();
+    if(savedToken&&$('#githubToken'))$('#githubToken').value=savedToken;
+    if($('#publishNow'))$('#publishNow').onclick=publishToGitHub;
+    if($('#forgetToken'))$('#forgetToken').onclick=()=>{try{localStorage.removeItem(TOKEN_KEY);}catch{};$('#githubToken').value='';$('#publishStatus').textContent='本机令牌已清除。';};
     window.addEventListener('beforeunload',event=>{if(dirtyPaths().length||formDirty||eaglePanel?.hasPending()||tagPanel?.hasPending()){event.preventDefault();event.returnValue='';}});
   }
   async function initialize(){
