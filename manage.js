@@ -886,8 +886,26 @@
     if(formDirty)return setStatus('当前条目还没保存，请先点「保存当前条目」。',false);
     const paths=dirtyPaths();
     if(!paths.length)return setStatus('目前没有待发布的修改。先在内容编辑里改点什么、保存条目，再回来发布。',false);
+    const proxyUrl=(localStorage.getItem('aicre_proxy_url')||'').trim(),proxyPass=sessionStorage.getItem('aicre_admin_pass')||localStorage.getItem('aicre_proxy_pass')||'';
+    if(proxyUrl){
+      if(!proxyPass)return setStatus('已配置后端发布，但还没输入管理员密码，请在上方填写后保存。',false);
+      button.disabled=true;setStatus('正在通过后端发布 '+paths.length+' 个文件…');
+      try{
+        validateExport();
+        const response=await fetch(proxyUrl.replace(/\/+$/,'')+'/publish',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+proxyPass},body:JSON.stringify({files:paths.map(path=>({path,content:fileText(path)}))})});
+        const detail=await response.json().catch(()=>({}));
+        if(!response.ok)throw Error(detail.error||('后端发布失败：HTTP '+response.status));
+        configDirty=false;menuConfigDirty=false;
+        for(const source of states.values())source.dirty=false;
+        updateDirty();refreshCopyFileOptions(paths[0]);
+        setStatus('发布成功！'+paths.length+' 个文件已通过后端提交，网站约 1 分钟后自动更新。',true);
+        toast('发布成功，网站约 1 分钟后更新');
+      }catch(error){setStatus(error.message,false);}
+      finally{button.disabled=false;}
+      return;
+    }
     const token=($('#githubToken').value||'').trim();
-    if(!token)return setStatus('请先填写 GitHub 令牌（创建方法在下面折叠说明里，只需一次）。',false);
+    if(!token)return setStatus('请先填写 GitHub 令牌（创建方法在下面折叠说明里，只需一次），或配置上方后端发布。',false);
     try{localStorage.setItem(TOKEN_KEY,token);}catch{}
     button.disabled=true;setStatus('正在发布 '+paths.length+' 个文件…');
     const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
@@ -946,35 +964,36 @@
     add('__new__','＋ 新建分类…');
     if(!sub.value&&names.length)sub.value=names[0];
     $('#pubNewSubWrap').hidden=sub.value!=='__new__';
+    renderPubSubChips();
   }
-  function pubItem(dest,sub,title,desc,tags,adult,url){
+  function pubItem(dest,sub,title,desc,tags,adult,url,urls){urls=urls&&urls.length?urls:[url];
     const id='u'+Date.now().toString(36);
     if(dest.kind==='builtin'){
       const angleTypes=['pose','depth','expr','hair','dyn','scene','light','prop','furn'];
       const base={id,no:id.toUpperCase(),ti:title,zh:desc||title,en:'',...(adult?{a:1}:{})};
       const catKey={portrait:'sec',expr:'emo',dyn:'era'}[dest.id]||'cat';
       base[catKey]=sub||'未分类';
-      if(angleTypes.includes(dest.id)){base.line='';base.angles=[{zh:'正面',en:'front',t:url,m:url,i:url,o:url}];}
+      if(angleTypes.includes(dest.id)){base.line='';base.angles=urls.map((u,i)=>({zh:i===0?'正面':'图'+(i+1),en:i===0?'front':'image '+(i+1),t:u,m:u,i:u,o:u}));}
       else{base.t=url;base.m=url;base.i=url;base.o=url;}
       if(tags.length)base.tags=tags;
       return base;
     }
-    return {id,title,subcategory:sub||'',image:url,prompt_zh:desc,prompt_en:'',adult,tags};
+    return {id,title,subcategory:sub||'',image:url,...(urls.length>1?{additional_images:urls.slice(1)}:{}),prompt_zh:desc,prompt_en:'',adult,tags};
   }
   async function submitPublish(){
     const status=$('#pubStatus'),button=$('#pubSubmit');
     const setStatus=(t,ok)=>{status.textContent=t;status.className='publish-status '+(ok===true?'ok':ok===false?'bad':'');};
-    const dest=pubDest(),url=$('#pubUrl').value.trim(),title=$('#pubTitle').value.trim();
+    const dest=pubDest(),urls=$('#pubUrl').value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean),url=urls[0]||'',title=$('#pubTitle').value.trim();
     let sub=$('#pubSub').value;
     if(sub==='__new__')sub=$('#pubNewSub').value.trim();
     if(!dest)return setStatus('请选择发布位置。',false);
-    if(!validUrl(url))return setStatus('请先粘贴有效的图片直链（https://…）。',false);
+    if(!urls.length||urls.some(u=>!validUrl(u)))return setStatus('请粘贴有效的图片直链（https://…），多图每行一张。',false);
     if(!title)return setStatus('请填写标题。',false);
     if($('#pubSub').value==='__new__'&&!sub)return setStatus('请填写新分类名称。',false);
     button.disabled=true;setStatus('正在保存…');
     try{
       const source=await loadSource(dest.path);
-      const item=pubItem(dest,sub,title,$('#pubDesc').value.trim(),$('#pubTags').value.split(/[,，]/).map(v=>v.trim()).filter(Boolean),$('#pubAdult').checked,url);
+      const item=pubItem(dest,sub,title,$('#pubDesc').value.trim(),pubTags.slice(),$('#pubAdult').checked,url,urls);
       source.items.push(item);markDirty(dest.path);
       if((dest.kind==='portfolio'||dest.kind==='gallery')&&sub&&!(menuConfig[dest.kind]||[]).some(r=>r.name===sub)){
         menuConfig[dest.kind].push({name:sub,adult:$('#pubAdult').checked});markDirty(menuConfigPath);
@@ -983,8 +1002,8 @@
         const category=config.categories.find(c=>cleanPath(c.file)===dest.path);
         if(category){category.count=source.items.length;markDirty(configPath);}
       }
-      const hasToken=!!($('#githubToken')?.value||'').trim();
-      $('#pubUrl').value='';$('#pubTitle').value='';$('#pubDesc').value='';$('#pubTags').value='';$('#pubNewSub').value='';
+      const hasToken=!!($('#githubToken')?.value||'').trim()||!!(localStorage.getItem('aicre_proxy_url')||'').trim();
+      $('#pubUrl').value='';$('#pubTitle').value='';$('#pubDesc').value='';pubTags=[];renderPubTags();$('#pubThumbs').replaceChildren();$('#pubNewSub').value='';
       $('#pubPreview').hidden=true;$('#pubDropHint').hidden=false;
       await refreshPubSubs();if(sub)$('#pubSub').value=sub;$('#pubNewSubWrap').hidden=true;
       if(hasToken){setStatus('已保存，正在发布到网站…');await publishToGitHub();
@@ -994,23 +1013,71 @@
     }catch(error){setStatus('保存失败：'+error.message,false);}
     finally{button.disabled=false;}
   }
+
+  let pubTags=[];
+  function renderPubTags(){
+    const wrap=$('#pubTagChips');if(!wrap)return;wrap.replaceChildren();
+    pubTags.forEach((tag,i)=>{const b=document.createElement('button');b.type='button';b.className='chip on';b.textContent=tag+' ×';b.title='点击移除';
+      b.onclick=()=>{pubTags.splice(i,1);renderPubTags();};wrap.append(b);});
+  }
+  function renderPubSubChips(){
+    const wrap=$('#pubSubChips');if(!wrap)return;wrap.replaceChildren();
+    for(const option of $('#pubSub').options){
+      if(!option.value||option.value==='__new__')continue;
+      const b=document.createElement('button');b.type='button';b.className='chip'+($('#pubSub').value===option.value?' on':'');b.textContent=option.textContent;
+      b.onclick=()=>{$('#pubSub').value=option.value;$('#pubNewSubWrap').hidden=true;renderPubSubChips();};
+      wrap.append(b);
+    }
+  }
   function bindPublish(){
     if(!$('#pubDest'))return;
     $('#pubDest').onchange=refreshPubSubs;
     $('#pubSub').onchange=()=>{$('#pubNewSubWrap').hidden=$('#pubSub').value!=='__new__';if(!$('#pubNewSubWrap').hidden)$('#pubNewSub').focus();};
-    const preview=()=>{const url=$('#pubUrl').value.trim();const img=$('#pubPreview');
-      if(validUrl(url)){img.src=url;img.hidden=false;$('#pubDropHint').hidden=true;}else{img.hidden=true;$('#pubDropHint').hidden=false;}};
+    const preview=()=>{const urls=$('#pubUrl').value.split(/\r?\n/).map(v=>v.trim()).filter(validUrl);const img=$('#pubPreview');
+      if(urls.length){img.src=urls[0];img.hidden=false;$('#pubDropHint').hidden=true;}else{img.hidden=true;$('#pubDropHint').hidden=false;}
+      const thumbs=$('#pubThumbs');thumbs.replaceChildren();
+      urls.forEach((u,i)=>{const t=document.createElement('img');t.src=u;t.alt='第'+(i+1)+'张';t.title='第'+(i+1)+'张'+(i===0?'（封面）':'');thumbs.append(t);});
+      if(urls.length>1){const n=document.createElement('span');n.className='muted small';n.textContent='共 '+urls.length+' 张图，将共用一个卡片，第一张为封面';thumbs.append(n);}};
     $('#pubUrl').addEventListener('input',preview);
     const drop=$('#pubDrop');
     drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
     drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
     drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');
       const text=(e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text/plain')||'').trim().split(/\s+/)[0];
-      if(validUrl(text)){$('#pubUrl').value=text;preview();}
+      if(validUrl(text)){$('#pubUrl').value=($('#pubUrl').value.trim()?$('#pubUrl').value.trim()+'\n':'')+text;preview();}
       else toast('请把图片直链拖进来；本地文件请先传到图床再粘贴链接');});
     drop.addEventListener('paste',e=>{const text=(e.clipboardData?.getData('text')||'').trim();
-      if(validUrl(text)){$('#pubUrl').value=text;preview();}});
+      if(validUrl(text)){$('#pubUrl').value=($('#pubUrl').value.trim()?$('#pubUrl').value.trim()+'\n':'')+text;preview();}});
+    const tagInput=$('#pubTagInput');
+    tagInput.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===','){e.preventDefault();const v=tagInput.value.trim().replace(/[,，]$/,'');
+        if(v&&!pubTags.includes(v)){pubTags.push(v);renderPubTags();}tagInput.value='';}
+    });
+    const suggest=$('#pubTagSuggest');
+    for(const tag of ['古风','写真','二次元','性感','旗袍','人像','壁纸','参考图']){
+      const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='# '+tag;
+      b.onclick=()=>{if(!pubTags.includes(tag)){pubTags.push(tag);renderPubTags();}};suggest.append(b);
+    }
     $('#pubSubmit').onclick=submitPublish;
+  }
+
+  async function initLockGate(){
+    const proxyUrl=(localStorage.getItem('aicre_proxy_url')||'').trim();
+    if(!proxyUrl||sessionStorage.getItem('aicre_admin_pass'))return;
+    const gate=$('#lockGate');if(!gate)return;
+    gate.hidden=false;$('#lockPass').focus();
+    const tryUnlock=async()=>{
+      const pass=$('#lockPass').value;if(!pass)return;
+      $('#lockMsg').textContent='正在验证…';
+      try{
+        const response=await fetch(proxyUrl.replace(/\/+$/,'')+'/verify',{method:'POST',headers:{Authorization:'Bearer '+pass}});
+        if(!response.ok)throw Error('密码不对');
+        sessionStorage.setItem('aicre_admin_pass',pass);localStorage.setItem('aicre_proxy_pass',pass);
+        gate.hidden=true;
+      }catch(error){$('#lockMsg').textContent=error.message==='密码不对'?'密码不对，请重试':'连不上后端：'+error.message;$('#lockMsg').className='publish-status bad';}
+    };
+    $('#lockBtn').onclick=tryUnlock;
+    $('#lockPass').addEventListener('keydown',e=>{if(e.key==='Enter')tryUnlock();});
   }
   function activatePanel(key){
     for(const tab of $$('.manage-tabs button')){
@@ -1175,6 +1242,16 @@
     if(savedToken&&$('#githubToken'))$('#githubToken').value=savedToken;
     if($('#publishNow'))$('#publishNow').onclick=publishToGitHub;
     bindPublish();
+    const savedProxy=localStorage.getItem('aicre_proxy_url')||'';
+    if(savedProxy&&$('#proxyUrl'))$('#proxyUrl').value=savedProxy;
+    if($('#saveProxy'))$('#saveProxy').onclick=()=>{
+      const url=$('#proxyUrl').value.trim(),pass=$('#proxyPass').value;
+      if(url&&!validUrl(url)){$('#proxyStatus').textContent='后端地址格式不对';return;}
+      if(url)localStorage.setItem('aicre_proxy_url',url);else localStorage.removeItem('aicre_proxy_url');
+      if(pass){localStorage.setItem('aicre_proxy_pass',pass);sessionStorage.setItem('aicre_admin_pass',pass);}
+      $('#proxyStatus').textContent=url?'已保存。之后发布将通过后端进行，换设备只需填后端地址和管理员密码。':'已清除后端设置。';
+    };
+    initLockGate();
     if($('#forgetToken'))$('#forgetToken').onclick=()=>{try{localStorage.removeItem(TOKEN_KEY);}catch{};$('#githubToken').value='';$('#publishStatus').textContent='本机令牌已清除。';};
     window.addEventListener('beforeunload',event=>{if(dirtyPaths().length||formDirty||eaglePanel?.hasPending()||tagPanel?.hasPending()){event.preventDefault();event.returnValue='';}});
   }
